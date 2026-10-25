@@ -420,7 +420,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;font-family:system-ui,-apple
 <button class="nav-btn more-nav" data-page="4"><span>➕</span><span>Total Digit</span></button>
 <button class="nav-btn more-nav" data-page="5"><span>⚖️</span><span>Odd / Even</span></button>
 <button class="nav-btn more-nav" data-page="7"><span>➖</span><span>Difference Digit</span></button>
-<button class="nav-btn more-nav" data-page="13"><span>📊</span><span>Open Digit Backtest</span></button>
+<button class="nav-btn more-nav" data-page="13"><span>📊</span><span>Open Digit Backtest</span></button><button class="nav-btn more-nav" data-page="14"><span>📉</span><span>Top 10 Delayed Jodi</span></button>
 </aside>
 <main class="content">
 <div class="local-empty-overlay" id="localEmptyOverlay">
@@ -1312,7 +1312,7 @@ load();
 (function(){
   function install(){
     const api=parent &amp;&amp; parent.LocalDB;
-    if(!api) throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);
+    if(!api) throw new Error('Parent LocalDB is not initialized');
     window.__LocalDBProxy=api;
     window.LocalDB=api;
   }
@@ -1354,19 +1354,19 @@ load();
 &lt;div id=&quot;jodiLast30Wrap&quot; class=&quot;mt-3 rounded-xl border border-slate-200 p-3&quot;&gt;&lt;div class=&quot;text-xs font-black&quot;&gt;LAST 30 GAMES • JODI PASS / MISS&lt;/div&gt;&lt;div class=&quot;text-[10px] text-slate-500 mt-1 mb-2&quot;&gt;Actual Jodi ne te game pela na data thi banela shortlist sathe compare karse.&lt;/div&gt;&lt;div id=&quot;jodiLast30Table&quot; class=&quot;space-y-2&quot;&gt;&lt;div class=&quot;text-xs text-slate-400&quot;&gt;Loading results…&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;div class=&quot;mt-2 text-[9px] text-slate-400&quot;&gt;Ranking uses current delay, max gap, historical hits and recent frequency. Historical patterns do not guarantee future outcomes.&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div id=&quot;playPanaPanel&quot; class=&quot;play-placeholder&quot;&gt;PANA PAGE&lt;br&gt;&lt;span style=&quot;font-weight:600&quot;&gt;Structure will be added next.&lt;/span&gt;&lt;/div&gt;&lt;script type=&quot;module&quot;&gt;
 const {collection,getDocs}=window.__LocalDBProxy; const db=window.__LocalDBProxy; const $=id=&gt;document.getElementById(id);
-let rows=[],markets=[],jodiScopeRows=null,jodiPerDigit=3,jodiOtcLogic=&#x27;sum&#x27;;
-const dig=v=&gt;{if(v===undefined||v===null||v===&#x27;&#x27;)return null;let n=parseInt(v,10);return Number.isFinite(n)?((n%10)+10)%10:null};
-const tmin=v=&gt;{let m=String(v||&#x27;&#x27;).match(/(\d{1,2})\s*[:.]\s*(\d{2})/);return m?Number(m[1])*60+Number(m[2]):1439};
-const dt=v=&gt;{if(v&amp;&amp;typeof v.toDate===&#x27;function&#x27;)return v.toDate().getTime();let x=new Date(v);return isNaN(x)?0:x.getTime()};
+let rows=[],markets=[],jodiScopeRows=null,jodiPerDigit=3,jodiOtcLogic='sum';
+const dig=v=&gt;{if(v===undefined||v===null||v==='')return null;let n=parseInt(v,10);return Number.isFinite(n)?((n%10)+10)%10:null};
+const tmin=v=&gt;{let m=String(v||'').match(/(\d{1,2})\s*[:.]\s*(\d{2})/);return m?Number(m[1])*60+Number(m[2]):1439};
+const dt=v=&gt;{if(v&amp;&amp;typeof v.toDate==='function')return v.toDate().getTime();let x=new Date(v);return isNaN(x)?0:x.getTime()};
 function marketFor(name){return markets.find(m=&gt;String(m.name)===String(name))||{}}
 function marketResultTime(r){const m=marketFor(r.marketName);return tmin(r.closeTime||r.closeBitTime||r.closeBit||m.closeTime||m.closeBitTime||m.closeBit||r.openTime||m.openTime)}
 function sort(a){return a.slice().sort((a,b)=&gt;dt(a.date)-dt(b.date)||marketResultTime(a)-marketResultTime(b)||tmin(a.openTime||marketFor(a.marketName).openTime)-tmin(b.openTime||marketFor(b.marketName).openTime)||String(a.marketName).localeCompare(String(b.marketName)))}
 function completed(r){return dig(r.openAnk)!==null&amp;&amp;dig(r.closeAnk)!==null}
 const jodiOf=r=&gt;{const o=dig(r.openAnk),c=dig(r.closeAnk);return o===null||c===null?null:`${o}${c}`};
-function digitStats(h,side){let n=h.length,a=Array.from({length:10},(_,d)=&gt;({d,last:-1,hits:0,delay:n,maxDelay:0}));h.forEach((r,i)=&gt;{let d=dig(side===&#x27;OPEN&#x27;?r.openAnk:r.closeAnk);if(d!==null){a[d].last=i;a[d].hits++}});a.forEach(x=&gt;{x.delay=x.last&gt;=0?n-1-x.last:n;let occ=[];h.forEach((r,i)=&gt;{let d=dig(side===&#x27;OPEN&#x27;?r.openAnk:r.closeAnk);if(d===x.d)occ.push(i)});let gaps=occ.length?[occ[0]]:[n];for(let i=1;i&lt;occ.length;i++)gaps.push(occ[i]-occ[i-1]-1);if(occ.length)gaps.push(n-1-occ[occ.length-1]);x.maxDelay=Math.max(0,...gaps)});return a}
+function digitStats(h,side){let n=h.length,a=Array.from({length:10},(_,d)=&gt;({d,last:-1,hits:0,delay:n,maxDelay:0}));h.forEach((r,i)=&gt;{let d=dig(side==='OPEN'?r.openAnk:r.closeAnk);if(d!==null){a[d].last=i;a[d].hits++}});a.forEach(x=&gt;{x.delay=x.last&gt;=0?n-1-x.last:n;let occ=[];h.forEach((r,i)=&gt;{let d=dig(side==='OPEN'?r.openAnk:r.closeAnk);if(d===x.d)occ.push(i)});let gaps=occ.length?[occ[0]]:[n];for(let i=1;i&lt;occ.length;i++)gaps.push(occ[i]-occ[i-1]-1);if(occ.length)gaps.push(n-1-occ[occ.length-1]);x.maxDelay=Math.max(0,...gaps)});return a}
 function familyKey(j){const G={&quot;11&quot;:[&quot;11&quot;,&quot;16&quot;,&quot;61&quot;,&quot;66&quot;],&quot;12&quot;:[&quot;12&quot;,&quot;17&quot;,&quot;21&quot;,&quot;26&quot;,&quot;62&quot;,&quot;67&quot;,&quot;71&quot;,&quot;76&quot;],&quot;13&quot;:[&quot;13&quot;,&quot;18&quot;,&quot;31&quot;,&quot;36&quot;,&quot;63&quot;,&quot;68&quot;,&quot;81&quot;,&quot;86&quot;],&quot;14&quot;:[&quot;14&quot;,&quot;19&quot;,&quot;41&quot;,&quot;46&quot;,&quot;64&quot;,&quot;69&quot;,&quot;91&quot;,&quot;96&quot;],&quot;15&quot;:[&quot;10&quot;,&quot;15&quot;,&quot;60&quot;,&quot;65&quot;,&quot;01&quot;,&quot;06&quot;,&quot;51&quot;,&quot;56&quot;],&quot;22&quot;:[&quot;22&quot;,&quot;27&quot;,&quot;72&quot;,&quot;77&quot;],&quot;23&quot;:[&quot;23&quot;,&quot;28&quot;,&quot;32&quot;,&quot;37&quot;,&quot;73&quot;,&quot;78&quot;,&quot;82&quot;,&quot;87&quot;],&quot;24&quot;:[&quot;24&quot;,&quot;29&quot;,&quot;42&quot;,&quot;47&quot;,&quot;74&quot;,&quot;79&quot;,&quot;92&quot;,&quot;97&quot;],&quot;25&quot;:[&quot;20&quot;,&quot;25&quot;,&quot;52&quot;,&quot;57&quot;,&quot;70&quot;,&quot;75&quot;,&quot;02&quot;,&quot;07&quot;],&quot;33&quot;:[&quot;33&quot;,&quot;38&quot;,&quot;83&quot;,&quot;88&quot;],&quot;34&quot;:[&quot;34&quot;,&quot;39&quot;,&quot;43&quot;,&quot;48&quot;,&quot;84&quot;,&quot;89&quot;,&quot;93&quot;,&quot;98&quot;],&quot;35&quot;:[&quot;30&quot;,&quot;35&quot;,&quot;53&quot;,&quot;58&quot;,&quot;80&quot;,&quot;85&quot;,&quot;03&quot;,&quot;08&quot;],&quot;44&quot;:[&quot;44&quot;,&quot;49&quot;,&quot;94&quot;,&quot;99&quot;],&quot;45&quot;:[&quot;40&quot;,&quot;45&quot;,&quot;54&quot;,&quot;59&quot;,&quot;90&quot;,&quot;95&quot;,&quot;04&quot;,&quot;09&quot;],&quot;55&quot;:[&quot;00&quot;,&quot;05&quot;,&quot;50&quot;,&quot;55&quot;]};for(const [k,v] of Object.entries(G))if(v.includes(j))return k;return null}
 function metricDelay(occ,n){const a=occ||[];return a.length?n-1-a[a.length-1]:n}
-function mergedJodiStats(){const h=sort((jodiScopeRows!==null?jodiScopeRows:rows.filter(completed)).filter(completed)),n=h.length;const keys=Array.from({length:100},(_,i)=&gt;String(i).padStart(2,&#x27;0&#x27;));const j=Object.fromEntries(keys.map(k=&gt;[k,{jodi:k,last:-1,hits:0,delay:n,maxDelay:0,totalDelay:n,diffDelay:n,fam:familyKey(k),famDelay:n,delayOpen:n,delayClose:n}]));const totalOcc=Array.from({length:10},()=&gt;[]),diffOcc=Array.from({length:10},()=&gt;[]),famOcc={},openOcc=Array.from({length:10},()=&gt;[]),closeOcc=Array.from({length:10},()=&gt;[]);h.forEach((r,i)=&gt;{const o=dig(r.openAnk),c=dig(r.closeAnk);if(o===null||c===null)return;const jd=String(o)+String(c),s=j[jd];s.last=i;s.hits++;openOcc[o].push(i);closeOcc[c].push(i);totalOcc[(o+c)%10].push(i);diffOcc[(c-o+10)%10].push(i);const fk=familyKey(jd);if(fk)(famOcc[fk]||(famOcc[fk]=[])).push(i)});const metric=occ=&gt;occ.map(a=&gt;metricDelay(a,n));const td=metric(totalOcc),dd=metric(diffOcc),od=metric(openOcc),cd=metric(closeOcc);const fd={};for(const [k,a] of Object.entries(famOcc))fd[k]=metricDelay(a,n);for(const k of keys){const s=j[k],o=Number(k[0]),c=Number(k[1]);const occ=[];h.forEach((r,i)=&gt;{if(dig(r.openAnk)===o&amp;&amp;dig(r.closeAnk)===c)occ.push(i)});const gaps=occ.length?[occ[0]]:[n];for(let i=1;i&lt;occ.length;i++)gaps.push(occ[i]-occ[i-1]-1);if(occ.length)gaps.push(n-1-occ[occ.length-1]);s.delay=s.last&gt;=0?n-1-s.last:n;s.maxDelay=Math.max(0,...gaps);s.delayOpen=od[o];s.delayClose=cd[c];s.totalDelay=td[(o+c)%10];s.diffDelay=dd[(c-o+10)%10];s.famDelay=fd[s.fam]??n}return j}
+function mergedJodiStats(){const h=sort((jodiScopeRows!==null?jodiScopeRows:rows.filter(completed)).filter(completed)),n=h.length;const keys=Array.from({length:100},(_,i)=&gt;String(i).padStart(2,'0'));const j=Object.fromEntries(keys.map(k=&gt;[k,{jodi:k,last:-1,hits:0,delay:n,maxDelay:0,totalDelay:n,diffDelay:n,fam:familyKey(k),famDelay:n,delayOpen:n,delayClose:n}]));const totalOcc=Array.from({length:10},()=&gt;[]),diffOcc=Array.from({length:10},()=&gt;[]),famOcc={},openOcc=Array.from({length:10},()=&gt;[]),closeOcc=Array.from({length:10},()=&gt;[]);h.forEach((r,i)=&gt;{const o=dig(r.openAnk),c=dig(r.closeAnk);if(o===null||c===null)return;const jd=String(o)+String(c),s=j[jd];s.last=i;s.hits++;openOcc[o].push(i);closeOcc[c].push(i);totalOcc[(o+c)%10].push(i);diffOcc[(c-o+10)%10].push(i);const fk=familyKey(jd);if(fk)(famOcc[fk]||(famOcc[fk]=[])).push(i)});const metric=occ=&gt;occ.map(a=&gt;metricDelay(a,n));const td=metric(totalOcc),dd=metric(diffOcc),od=metric(openOcc),cd=metric(closeOcc);const fd={};for(const [k,a] of Object.entries(famOcc))fd[k]=metricDelay(a,n);for(const k of keys){const s=j[k],o=Number(k[0]),c=Number(k[1]);const occ=[];h.forEach((r,i)=&gt;{if(dig(r.openAnk)===o&amp;&amp;dig(r.closeAnk)===c)occ.push(i)});const gaps=occ.length?[occ[0]]:[n];for(let i=1;i&lt;occ.length;i++)gaps.push(occ[i]-occ[i-1]-1);if(occ.length)gaps.push(n-1-occ[occ.length-1]);s.delay=s.last&gt;=0?n-1-s.last:n;s.maxDelay=Math.max(0,...gaps);s.delayOpen=od[o];s.delayClose=cd[c];s.totalDelay=td[(o+c)%10];s.diffDelay=dd[(c-o+10)%10];s.famDelay=fd[s.fam]??n}return j}
 function norm(values){const f=values.filter(v=&gt;Number.isFinite(v));if(!f.length)return()=&gt;50;const lo=Math.min(...f),hi=Math.max(...f);if(hi===lo)return()=&gt;50;return v=&gt;((Number(v)-lo)/(hi-lo))*100}
 function rankFilteredJodiByOpenDigits(st,openTop3){const out=[];for(const d of openTop3){const arr=Object.values(st).filter(x=&gt;Number(x.jodi[0])===Number(d));const nJ=norm(arr.map(x=&gt;x.delay)),nC=norm(arr.map(x=&gt;x.delayClose)),nT=norm(arr.map(x=&gt;x.totalDelay)),nD=norm(arr.map(x=&gt;x.diffDelay)),nF=norm(arr.map(x=&gt;x.famDelay));arr.forEach(x=&gt;x.score=nJ(x.delay)*.20+nC(x.delayClose)*.20+nT(x.totalDelay)*.20+nD(x.diffDelay)*.20+nF(x.famDelay)*.20);arr.sort((a,b)=&gt;b.score-a.score||b.delay-a.delay||b.hits-a.hits||a.jodi.localeCompare(b.jodi));out.push(...arr.slice(0,3).map((x,i)=&gt;({...x,openDigit:Number(d),rank:i+1})))}return out}
 function getTop3OpenDigitsAtHistory(h){
@@ -1427,26 +1427,26 @@ function getFilteredJodiAtHistory(h){
 }
 function renderOpenDelayAndPassing(){
   const selected=$(&quot;marketSelect&quot;)?.value||&quot;ALL_MERGED&quot;;
-  const h=sort(rows.filter(completed).filter(r=&gt;selected===&#x27;ALL_MERGED&#x27;||r.marketName===selected));
+  const h=sort(rows.filter(completed).filter(r=&gt;selected==='ALL_MERGED'||r.marketName===selected));
   const currentTop3=getTop3OpenDigitsAtHistory(h);
-  $(&quot;openDelayScope&quot;).textContent=selected===&#x27;ALL_MERGED&#x27;?&#x27;ALL MARKETS • CURRENT OPEN-SIDE DELAY&#x27;:&#x27;CURRENT OPEN-SIDE DELAY • &#x27;+selected;
-  $(&quot;top3OpenDigits&quot;).innerHTML=currentTop3.map(x=&gt;`&lt;div class=&quot;rounded-xl border border-slate-200 bg-slate-50 p-2 text-center&quot;&gt;&lt;div class=&quot;text-[8px] font-black text-slate-400&quot;&gt;DIGIT&lt;/div&gt;&lt;div class=&quot;text-2xl font-black text-indigo-700&quot;&gt;${x.d}&lt;/div&gt;&lt;div class=&quot;text-[9px] font-black text-slate-600&quot;&gt;DELAY ${x.delay}&lt;/div&gt;&lt;div class=&quot;text-[8px] font-bold text-slate-400&quot;&gt;MAX DELAY ${x.maxDelay} • HITS ${x.hits}&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;)||&#x27;&lt;div class=&quot;col-span-3 py-5 text-center text-[10px] font-bold text-slate-400&quot;&gt;No completed data found&lt;/div&gt;&#x27;;
+  $(&quot;openDelayScope&quot;).textContent=selected==='ALL_MERGED'?'ALL MARKETS • CURRENT OPEN-SIDE DELAY':'CURRENT OPEN-SIDE DELAY • '+selected;
+  $(&quot;top3OpenDigits&quot;).innerHTML=currentTop3.map(x=&gt;`&lt;div class=&quot;rounded-xl border border-slate-200 bg-slate-50 p-2 text-center&quot;&gt;&lt;div class=&quot;text-[8px] font-black text-slate-400&quot;&gt;DIGIT&lt;/div&gt;&lt;div class=&quot;text-2xl font-black text-indigo-700&quot;&gt;${x.d}&lt;/div&gt;&lt;div class=&quot;text-[9px] font-black text-slate-600&quot;&gt;DELAY ${x.delay}&lt;/div&gt;&lt;div class=&quot;text-[8px] font-bold text-slate-400&quot;&gt;MAX DELAY ${x.maxDelay} • HITS ${x.hits}&lt;/div&gt;&lt;/div&gt;`).join('')||'&lt;div class=&quot;col-span-3 py-5 text-center text-[10px] font-bold text-slate-400&quot;&gt;No completed data found&lt;/div&gt;';
   const replay=buildDynamicOpenTop4Passing(h,30).reverse();let pass=0;
   $(&quot;passingRows&quot;).innerHTML=replay.map((x,i)=&gt;{
     if(x.hit)pass++;
-    const topText=x.prediction.length?x.prediction.join(&#x27; • &#x27;):&#x27;—&#x27;;
-    return `&lt;tr class=&quot;border-b border-slate-100&quot;&gt;&lt;td class=&quot;py-1.5&quot;&gt;${i+1}&lt;/td&gt;&lt;td class=&quot;py-1.5 whitespace-nowrap&quot;&gt;${x.r.date||&#x27;&#x27;}&lt;/td&gt;&lt;td class=&quot;py-1.5&quot;&gt;${x.r.marketName||&#x27;&#x27;}&lt;/td&gt;&lt;td class=&quot;py-1.5 text-center font-black&quot;&gt;${x.actual===null?&#x27;—&#x27;:x.actual}&lt;/td&gt;&lt;td class=&quot;py-1.5 text-center font-black&quot;&gt;${topText}&lt;/td&gt;&lt;td class=&quot;py-1.5 text-right font-black ${x.hit?&#x27;text-emerald-600&#x27;:&#x27;text-rose-600&#x27;}&quot;&gt;${x.hit?&#x27;PASS&#x27;:&#x27;MISS&#x27;}&lt;/td&gt;&lt;/tr&gt;`;
-  }).join(&#x27;&#x27;)||&#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot; class=&quot;py-5 text-center text-[10px] font-bold text-slate-400&quot;&gt;No completed data found&lt;/td&gt;&lt;/tr&gt;&#x27;;
+    const topText=x.prediction.length?x.prediction.join(' • '):'—';
+    return `&lt;tr class=&quot;border-b border-slate-100&quot;&gt;&lt;td class=&quot;py-1.5&quot;&gt;${i+1}&lt;/td&gt;&lt;td class=&quot;py-1.5 whitespace-nowrap&quot;&gt;${x.r.date||''}&lt;/td&gt;&lt;td class=&quot;py-1.5&quot;&gt;${x.r.marketName||''}&lt;/td&gt;&lt;td class=&quot;py-1.5 text-center font-black&quot;&gt;${x.actual===null?'—':x.actual}&lt;/td&gt;&lt;td class=&quot;py-1.5 text-center font-black&quot;&gt;${topText}&lt;/td&gt;&lt;td class=&quot;py-1.5 text-right font-black ${x.hit?'text-emerald-600':'text-rose-600'}&quot;&gt;${x.hit?'PASS':'MISS'}&lt;/td&gt;&lt;/tr&gt;`;
+  }).join('')||'&lt;tr&gt;&lt;td colspan=&quot;6&quot; class=&quot;py-5 text-center text-[10px] font-bold text-slate-400&quot;&gt;No completed data found&lt;/td&gt;&lt;/tr&gt;';
   const pct=replay.length?(pass/replay.length*100):0;
   $(&quot;passingSummary&quot;).innerHTML=`&lt;span class=&quot;text-emerald-600&quot;&gt;PASS ${pass}&lt;/span&gt; / ${replay.length} • &lt;span class=&quot;text-indigo-600&quot;&gt;${pct.toFixed(1)}%&lt;/span&gt;`;
   return currentTop3;
 }
-function renderJodi(top4){const st=mergedJodiStats();const all=rankFilteredJodiByOpenDigits(st,top4.map(x=&gt;x.d));$(&quot;filterLabel&quot;).textContent=&#x27;OPEN TOP 4 DIGITS → TOP 3 JODI EACH&#x27;;$(&quot;jodiWindow&quot;).innerHTML=all.length?`&lt;div class=&quot;grid grid-cols-3 sm:grid-cols-6 gap-1.5&quot;&gt;${all.map(x=&gt;`&lt;div class=&quot;rounded-lg border border-indigo-200 bg-indigo-50 p-2 text-center&quot;&gt;&lt;div class=&quot;flex items-center justify-between&quot;&gt;&lt;span class=&quot;text-[7px] font-black text-slate-400&quot;&gt;${x.openDigit} • #${x.rank}&lt;/span&gt;&lt;span class=&quot;text-[8px] font-black text-emerald-600&quot;&gt;${x.score.toFixed(1)}&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-sm font-black text-indigo-700&quot;&gt;${x.jodi}&lt;/div&gt;&lt;div class=&quot;text-[7px] font-bold text-slate-500&quot;&gt;J ${x.delay} • H ${x.hits}&lt;/div&gt;&lt;div class=&quot;text-[7px] font-bold text-slate-400&quot;&gt;C ${x.delayClose} • T ${x.totalDelay}&lt;/div&gt;&lt;div class=&quot;text-[7px] font-bold text-slate-400&quot;&gt;D ${x.diffDelay} • FAM ${x.famDelay}&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`:&#x27;&lt;div class=&quot;py-8 text-center text-[10px] font-bold text-slate-400&quot;&gt;No filtered Jodi found&lt;/div&gt;&#x27;;return all}
+function renderJodi(top4){const st=mergedJodiStats();const all=rankFilteredJodiByOpenDigits(st,top4.map(x=&gt;x.d));$(&quot;filterLabel&quot;).textContent='OPEN TOP 4 DIGITS → TOP 3 JODI EACH';$(&quot;jodiWindow&quot;).innerHTML=all.length?`&lt;div class=&quot;grid grid-cols-3 sm:grid-cols-6 gap-1.5&quot;&gt;${all.map(x=&gt;`&lt;div class=&quot;rounded-lg border border-indigo-200 bg-indigo-50 p-2 text-center&quot;&gt;&lt;div class=&quot;flex items-center justify-between&quot;&gt;&lt;span class=&quot;text-[7px] font-black text-slate-400&quot;&gt;${x.openDigit} • #${x.rank}&lt;/span&gt;&lt;span class=&quot;text-[8px] font-black text-emerald-600&quot;&gt;${x.score.toFixed(1)}&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-sm font-black text-indigo-700&quot;&gt;${x.jodi}&lt;/div&gt;&lt;div class=&quot;text-[7px] font-bold text-slate-500&quot;&gt;J ${x.delay} • H ${x.hits}&lt;/div&gt;&lt;div class=&quot;text-[7px] font-bold text-slate-400&quot;&gt;C ${x.delayClose} • T ${x.totalDelay}&lt;/div&gt;&lt;div class=&quot;text-[7px] font-bold text-slate-400&quot;&gt;D ${x.diffDelay} • FAM ${x.famDelay}&lt;/div&gt;&lt;/div&gt;`).join('')}&lt;/div&gt;`:'&lt;div class=&quot;py-8 text-center text-[10px] font-bold text-slate-400&quot;&gt;No filtered Jodi found&lt;/div&gt;';return all}
 function renderFilteredJodiPassing(filtered){
   const selected=$(&quot;marketSelect&quot;)?.value||&quot;ALL_MERGED&quot;;
-  const h=sort(rows.filter(completed).filter(r=&gt;selected===&#x27;ALL_MERGED&#x27;||r.marketName===selected));
+  const h=sort(rows.filter(completed).filter(r=&gt;selected==='ALL_MERGED'||r.marketName===selected));
   const list=[...new Set(filtered.map(x=&gt;String(x.jodi)))];
-  $(&quot;filteredJodiList&quot;).textContent=list.length?`FILTERED ${list.length}: ${list.join(&#x27; • &#x27;)}`:&#x27;FILTERED: —&#x27;;
+  $(&quot;filteredJodiList&quot;).textContent=list.length?`FILTERED ${list.length}: ${list.join(' • ')}`:'FILTERED: —';
   const last30=h.slice(-30).reverse();let pass=0;
   $(&quot;filteredJodiPassingRows&quot;).innerHTML=last30.map((r,i)=&gt;{
     const originalIndex=h.indexOf(r);
@@ -1455,96 +1455,96 @@ function renderFilteredJodiPassing(filtered){
     const histList=[...new Set(histFiltered.map(x=&gt;String(x.jodi)))];
     const actual=jodiOf(r),hit=actual!==null&amp;&amp;histList.includes(String(actual));
     if(hit)pass++;
-    return `&lt;tr class=&quot;border-b border-slate-100&quot;&gt;&lt;td class=&quot;py-1.5&quot;&gt;${i+1}&lt;/td&gt;&lt;td class=&quot;py-1.5 whitespace-nowrap&quot;&gt;${r.date||&#x27;&#x27;}&lt;/td&gt;&lt;td class=&quot;py-1.5&quot;&gt;${r.marketName||&#x27;&#x27;}&lt;/td&gt;&lt;td class=&quot;py-1.5 text-center font-black&quot;&gt;${actual===null?&#x27;—&#x27;:actual}&lt;/td&gt;&lt;td class=&quot;py-1.5 text-center font-black&quot;&gt;${histList.join(&#x27; • &#x27;)||&#x27;—&#x27;}&lt;/td&gt;&lt;td class=&quot;py-1.5 text-right font-black ${hit?&#x27;text-emerald-600&#x27;:&#x27;text-rose-600&#x27;}&quot;&gt;${hit?&#x27;PASS&#x27;:&#x27;MISS&#x27;}&lt;/td&gt;&lt;/tr&gt;`;
-  }).join(&#x27;&#x27;)||&#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot; class=&quot;py-5 text-center text-[10px] font-bold text-slate-400&quot;&gt;No completed data found&lt;/td&gt;&lt;/tr&gt;&#x27;;
+    return `&lt;tr class=&quot;border-b border-slate-100&quot;&gt;&lt;td class=&quot;py-1.5&quot;&gt;${i+1}&lt;/td&gt;&lt;td class=&quot;py-1.5 whitespace-nowrap&quot;&gt;${r.date||''}&lt;/td&gt;&lt;td class=&quot;py-1.5&quot;&gt;${r.marketName||''}&lt;/td&gt;&lt;td class=&quot;py-1.5 text-center font-black&quot;&gt;${actual===null?'—':actual}&lt;/td&gt;&lt;td class=&quot;py-1.5 text-center font-black&quot;&gt;${histList.join(' • ')||'—'}&lt;/td&gt;&lt;td class=&quot;py-1.5 text-right font-black ${hit?'text-emerald-600':'text-rose-600'}&quot;&gt;${hit?'PASS':'MISS'}&lt;/td&gt;&lt;/tr&gt;`;
+  }).join('')||'&lt;tr&gt;&lt;td colspan=&quot;6&quot; class=&quot;py-5 text-center text-[10px] font-bold text-slate-400&quot;&gt;No completed data found&lt;/td&gt;&lt;/tr&gt;';
   const pct=last30.length?(pass/last30.length*100):0;
   $(&quot;filteredJodiPassingSummary&quot;).innerHTML=`&lt;span class=&quot;text-emerald-600&quot;&gt;PASS ${pass}&lt;/span&gt; / ${last30.length} • &lt;span class=&quot;text-indigo-600&quot;&gt;${pct.toFixed(1)}%&lt;/span&gt;`;
 }
-let jodiMode=&#x27;first&#x27;;
-const jodiModeHelp={first:&#x27;Digit Jodi ના પહેલા અંકમાં જ હોવો જોઈએ. ઉદાહરણ: 4 → 40–49.&#x27;,either:&#x27;Digit Jodi ના પહેલા અથવા છેલ્લા અંકમાં હોઈ શકે. ઉદાહરણ: 4 → 04, 14, 40, 45.&#x27;,otc:&#x27;OTC calculation પસંદ કરો: Sum, Difference અથવા Hybrid.&#x27;};
-const otcLogicHelp={sum:&#x27;Sum OTC: (Open digit + Close digit) mod 10. Jodiમાં બંને અંકોનો સરવાળો પણ એ digit થવો જોઈએ.&#x27;,difference:&#x27;Difference OTC: Open અને Close digit વચ્ચેનો absolute difference. Jodiના બંને અંકોનો તફાવત એ digit હોવો જોઈએ.&#x27;,hybrid:&#x27;Hybrid OTC: Sum અને Difference બંને ઇતિહાસ જોડીને digit rank થાય છે; Jodi sum અથવા differenceમાંથી કોઈ એક નિયમ મેળવે છે.&#x27;};
-function otcDigit(r,logic){const o=dig(r.openAnk),c=dig(r.closeAnk);if(o===null||c===null)return null;if(logic===&#x27;difference&#x27;)return Math.abs(o-c);return (o+c)%10;}
+let jodiMode='first';
+const jodiModeHelp={first:'Digit Jodi ના પહેલા અંકમાં જ હોવો જોઈએ. ઉદાહરણ: 4 → 40–49.',either:'Digit Jodi ના પહેલા અથવા છેલ્લા અંકમાં હોઈ શકે. ઉદાહરણ: 4 → 04, 14, 40, 45.',otc:'OTC calculation પસંદ કરો: Sum, Difference અથવા Hybrid.'};
+const otcLogicHelp={sum:'Sum OTC: (Open digit + Close digit) mod 10. Jodiમાં બંને અંકોનો સરવાળો પણ એ digit થવો જોઈએ.',difference:'Difference OTC: Open અને Close digit વચ્ચેનો absolute difference. Jodiના બંને અંકોનો તફાવત એ digit હોવો જોઈએ.',hybrid:'Hybrid OTC: Sum અને Difference બંને ઇતિહાસ જોડીને digit rank થાય છે; Jodi sum અથવા differenceમાંથી કોઈ એક નિયમ મેળવે છે.'};
+function otcDigit(r,logic){const o=dig(r.openAnk),c=dig(r.closeAnk);if(o===null||c===null)return null;if(logic==='difference')return Math.abs(o-c);return (o+c)%10;}
 function statForDigitSeries(h,logic){const n=h.length;return Array.from({length:10},(_,d)=&gt;{const occ=[];h.forEach((r,i)=&gt;{if(otcDigit(r,logic)===d)occ.push(i)});const delay=occ.length?n-1-occ[occ.length-1]:n;const gaps=occ.length?[occ[0]]:[n];for(let i=1;i&lt;occ.length;i++)gaps.push(occ[i]-occ[i-1]-1);if(occ.length)gaps.push(n-1-occ[occ.length-1]);return {d,delay,maxGap:Math.max(0,...gaps),hits:occ.length}})}
 function getTopOTCDigits(h,logic){
- const sum=statForDigitSeries(h,&#x27;sum&#x27;),diff=statForDigitSeries(h,&#x27;difference&#x27;);
- if(logic===&#x27;hybrid&#x27;){
+ const sum=statForDigitSeries(h,'sum'),diff=statForDigitSeries(h,'difference');
+ if(logic==='hybrid'){
   const maxN=Math.max(1,h.length);
   const norm=(v,m)=&gt;m?Math.min(1,v/m):0;
   const combined=Array.from({length:10},(_,d)=&gt;{const s=sum[d],f=diff[d];const score=.40*((norm(s.delay,maxN)+norm(f.delay,maxN))/2)+.30*((norm(s.maxGap,maxN)+norm(f.maxGap,maxN))/2)+.30*(1-((norm(s.hits,maxN)+norm(f.hits,maxN))/2));return {d,delay:Math.round((s.delay+f.delay)/2),maxGap:Math.round((s.maxGap+f.maxGap)/2),hits:s.hits+f.hits,score}});
   return combined.sort((a,b)=&gt;b.score-a.score||b.delay-a.delay||b.maxGap-a.maxGap||a.hits-b.hits||a.d-b.d).slice(0,4);
  }
- const src=logic===&#x27;difference&#x27;?diff:sum;
+ const src=logic==='difference'?diff:sum;
  return src.sort((a,b)=&gt;b.delay-a.delay||b.maxGap-a.maxGap||a.hits-b.hits||a.d-b.d).slice(0,4);
 }
 function rankJodiForDigit(h,d,mode,logic=jodiOtcLogic){
  const eligible=[];
  for(let n=0;n&lt;100;n++){
-  const j=String(n).padStart(2,&#x27;0&#x27;),a=Number(j[0]),b=Number(j[1]);
-  if(mode===&#x27;first&#x27;&amp;&amp;a!==d)continue;
-  if(mode===&#x27;either&#x27;&amp;&amp;a!==d&amp;&amp;b!==d)continue;
-  if(mode===&#x27;otc&#x27;){
+  const j=String(n).padStart(2,'0'),a=Number(j[0]),b=Number(j[1]);
+  if(mode==='first'&amp;&amp;a!==d)continue;
+  if(mode==='either'&amp;&amp;a!==d&amp;&amp;b!==d)continue;
+  if(mode==='otc'){
    const sum=(a+b)%10,difference=Math.abs(a-b);
-   if(logic===&#x27;sum&#x27;&amp;&amp;sum!==d)continue;
-   if(logic===&#x27;difference&#x27;&amp;&amp;difference!==d)continue;
-   if(logic===&#x27;hybrid&#x27;&amp;&amp;sum!==d&amp;&amp;difference!==d)continue;
+   if(logic==='sum'&amp;&amp;sum!==d)continue;
+   if(logic==='difference'&amp;&amp;difference!==d)continue;
+   if(logic==='hybrid'&amp;&amp;sum!==d&amp;&amp;difference!==d)continue;
   }
   const occ=[],recentOcc=[];h.forEach((r,i)=&gt;{if(jodiOf(r)===j){occ.push(i);if(i&gt;=Math.max(0,h.length-20))recentOcc.push(i)}});
   const delay=occ.length?h.length-1-occ[occ.length-1]:h.length;
   let maxGap=h.length;if(occ.length){const gaps=[occ[0]];for(let i=1;i&lt;occ.length;i++)gaps.push(occ[i]-occ[i-1]-1);gaps.push(h.length-1-occ[occ.length-1]);maxGap=Math.max(...gaps)}
   const hits=occ.length,recentHits=recentOcc.length,norm=(v,m)=&gt;m?Math.min(1,v/m):0;
   let score=100*(.35*norm(delay,h.length)+.25*norm(maxGap,h.length)+.25*(1-norm(hits,Math.max(1,h.length)))+.15*(1-norm(recentHits,20)));
-  if(mode===&#x27;otc&#x27;&amp;&amp;logic===&#x27;hybrid&#x27;&amp;&amp;((a+b)%10===d)&amp;&amp;Math.abs(a-b)===d)score+=0.5;
+  if(mode==='otc'&amp;&amp;logic==='hybrid'&amp;&amp;((a+b)%10===d)&amp;&amp;Math.abs(a-b)===d)score+=0.5;
   eligible.push({jodi:j,delay,maxGap,hits,recentHits,score});
  }
  return eligible.sort((a,b)=&gt;b.score-a.score||b.delay-a.delay||a.hits-b.hits||a.jodi.localeCompare(b.jodi)).slice(0,jodiPerDigit);
 }
 function renderJodiResearch(){
- const selected=$(&#x27;jodiMarketSelect&#x27;)?.value||&#x27;ALL_MERGED&#x27;;
- const h=sort(rows.filter(completed).filter(r=&gt;selected===&#x27;ALL_MERGED&#x27;||r.marketName===selected));
+ const selected=$('jodiMarketSelect')?.value||'ALL_MERGED';
+ const h=sort(rows.filter(completed).filter(r=&gt;selected==='ALL_MERGED'||r.marketName===selected));
  const top=getTopOTCDigits(h,jodiOtcLogic);
- $(&#x27;jodiTopDigits&#x27;).textContent=top.map(x=&gt;`${x.d} (${x.delay})`).join(&#x27; • &#x27;)||&#x27;—&#x27;;
+ $('jodiTopDigits').textContent=top.map(x=&gt;`${x.d} (${x.delay})`).join(' • ')||'—';
  const result=top.map(x=&gt;({digit:x.d,delay:x.delay,picks:rankJodiForDigit(h,x.d,jodiMode,jodiOtcLogic)}));
- $(&#x27;jodiTotalCount&#x27;).textContent=`${result.reduce((s,x)=&gt;s+x.picks.length,0)} Jodi`;
- $(&#x27;jodiModeHelp&#x27;).textContent=jodiModeHelp[jodiMode];
- const logicWrap=$(&#x27;otcLogicWrap&#x27;);if(logicWrap)logicWrap.style.display=jodiMode===&#x27;otc&#x27;?&#x27;block&#x27;:&#x27;none&#x27;;
- $(&#x27;otcLogicHelp&#x27;).textContent=otcLogicHelp[jodiOtcLogic];
- document.querySelectorAll(&#x27;[data-jmode]&#x27;).forEach(b=&gt;{const a=b.dataset.jmode===jodiMode;b.className=&#x27;jmode rounded-xl border-2 p-2 text-[10px] font-black &#x27;+(a?&#x27;border-indigo-600 bg-indigo-50 text-indigo-700&#x27;:&#x27;border-slate-200 bg-white text-slate-700&#x27;)});
- document.querySelectorAll(&#x27;[data-otclogic]&#x27;).forEach(b=&gt;{const a=b.dataset.otclogic===jodiOtcLogic;b.className=&#x27;otclogic rounded-lg border-2 p-2 text-[10px] font-black &#x27;+(a?&#x27;border-indigo-600 bg-indigo-50 text-indigo-700&#x27;:&#x27;border-slate-200 bg-white text-slate-700&#x27;)});
- $(&#x27;jodiResults&#x27;).innerHTML=result.map(x=&gt;`&lt;div class=&quot;rounded-xl border border-slate-200 bg-white p-3&quot;&gt;&lt;div class=&quot;flex items-center justify-between mb-2&quot;&gt;&lt;div class=&quot;text-sm font-black&quot;&gt;DIGIT ${x.digit}&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-slate-500&quot;&gt;OTC DELAY: ${x.delay}&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;grid grid-cols-2 gap-2&quot;&gt;${x.picks.map((p,i)=&gt;`&lt;div class=&quot;rounded-lg ${i===0?&#x27;bg-indigo-50 border-indigo-200&#x27;:&#x27;bg-slate-50 border-slate-200&#x27;} border p-2&quot;&gt;&lt;div class=&quot;flex items-center justify-between&quot;&gt;&lt;span class=&quot;text-xl font-black&quot;&gt;${p.jodi}&lt;/span&gt;&lt;span class=&quot;text-[9px] font-black&quot;&gt;#${i+1}&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-[9px] text-slate-600 mt-1&quot;&gt;Score ${p.score.toFixed(1)} • Delay ${p.delay}&lt;/div&gt;&lt;div class=&quot;text-[9px] text-slate-500&quot;&gt;Max gap ${p.maxGap} • Hits ${p.hits} • Recent 20: ${p.recentHits}&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;)||&#x27;&lt;div class=&quot;text-center text-xs text-slate-400 py-6&quot;&gt;No completed records found&lt;/div&gt;&#x27;;
+ $('jodiTotalCount').textContent=`${result.reduce((s,x)=&gt;s+x.picks.length,0)} Jodi`;
+ $('jodiModeHelp').textContent=jodiModeHelp[jodiMode];
+ const logicWrap=$('otcLogicWrap');if(logicWrap)logicWrap.style.display=jodiMode==='otc'?'block':'none';
+ $('otcLogicHelp').textContent=otcLogicHelp[jodiOtcLogic];
+ document.querySelectorAll('[data-jmode]').forEach(b=&gt;{const a=b.dataset.jmode===jodiMode;b.className='jmode rounded-xl border-2 p-2 text-[10px] font-black '+(a?'border-indigo-600 bg-indigo-50 text-indigo-700':'border-slate-200 bg-white text-slate-700')});
+ document.querySelectorAll('[data-otclogic]').forEach(b=&gt;{const a=b.dataset.otclogic===jodiOtcLogic;b.className='otclogic rounded-lg border-2 p-2 text-[10px] font-black '+(a?'border-indigo-600 bg-indigo-50 text-indigo-700':'border-slate-200 bg-white text-slate-700')});
+ $('jodiResults').innerHTML=result.map(x=&gt;`&lt;div class=&quot;rounded-xl border border-slate-200 bg-white p-3&quot;&gt;&lt;div class=&quot;flex items-center justify-between mb-2&quot;&gt;&lt;div class=&quot;text-sm font-black&quot;&gt;DIGIT ${x.digit}&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-slate-500&quot;&gt;OTC DELAY: ${x.delay}&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;grid grid-cols-2 gap-2&quot;&gt;${x.picks.map((p,i)=&gt;`&lt;div class=&quot;rounded-lg ${i===0?'bg-indigo-50 border-indigo-200':'bg-slate-50 border-slate-200'} border p-2&quot;&gt;&lt;div class=&quot;flex items-center justify-between&quot;&gt;&lt;span class=&quot;text-xl font-black&quot;&gt;${p.jodi}&lt;/span&gt;&lt;span class=&quot;text-[9px] font-black&quot;&gt;#${i+1}&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-[9px] text-slate-600 mt-1&quot;&gt;Score ${p.score.toFixed(1)} • Delay ${p.delay}&lt;/div&gt;&lt;div class=&quot;text-[9px] text-slate-500&quot;&gt;Max gap ${p.maxGap} • Hits ${p.hits} • Recent 20: ${p.recentHits}&lt;/div&gt;&lt;/div&gt;`).join('')}&lt;/div&gt;&lt;/div&gt;`).join('')||'&lt;div class=&quot;text-center text-xs text-slate-400 py-6&quot;&gt;No completed records found&lt;/div&gt;';
  // The selector changes ONLY the summary window. The detailed game list stays at the latest 30.
- const windowControl=$(&#x27;jodiBacktestWindow&#x27;);
- const windowValue=windowControl?windowControl.value:&#x27;30&#x27;;
- const requested=windowValue===&#x27;ALL&#x27;?h.length:Number(windowValue)||30;
+ const windowControl=$('jodiBacktestWindow');
+ const windowValue=windowControl?windowControl.value:'30';
+ const requested=windowValue==='ALL'?h.length:Number(windowValue)||30;
  const summaryRows=h.slice(-requested);let hits=0,checked=0,misses=0,noData=0;
  summaryRows.forEach(r=&gt;{const idx=h.indexOf(r),past=idx&gt;=0?h.slice(0,idx):[];const actual=jodiOf(r);if(!past.length||actual===null){noData++;return}const pd=getTopOTCDigits(past,jodiOtcLogic);const pred=[...new Set(pd.flatMap(x=&gt;rankJodiForDigit(past,x.d,jodiMode,jodiOtcLogic).map(p=&gt;p.jodi)))];if(pred.includes(actual))hits++;else misses++;checked++});
- const title=windowValue===&#x27;ALL&#x27;?&#x27;ALL DAYS&#x27;:`LAST ${windowValue} RECORDS`;
- $(&#x27;jodiBacktestTitle&#x27;).textContent=`BACKTEST • ${title}`;
- $(&#x27;jodiBacktestSummary&#x27;).textContent=checked?`${hits}/${checked} games PASS (${(hits/checked*100).toFixed(1)}%) • ${misses} MISS • ${noData} NO DATA excluded`:`Not enough history to backtest • ${noData} NO DATA`;
- const detailRows=h.slice(-30);const audit=detailRows.map(r=&gt;{const idx=h.indexOf(r),past=idx&gt;=0?h.slice(0,idx):[];const actual=jodiOf(r);if(!past.length||actual===null)return {r,actual,pred:[],status:&#x27;NO DATA&#x27;};const pd=getTopOTCDigits(past,jodiOtcLogic);const pred=[...new Set(pd.flatMap(x=&gt;rankJodiForDigit(past,x.d,jodiMode,jodiOtcLogic).map(p=&gt;p.jodi)))];return {r,actual,pred,status:pred.includes(actual)?&#x27;PASS&#x27;:&#x27;MISS&#x27;};}).reverse();
- $(&#x27;jodiLast30Table&#x27;).innerHTML=audit.length?audit.map(x=&gt;`&lt;div class=&quot;rounded-lg border border-slate-200 p-2.5&quot;&gt;&lt;div class=&quot;flex items-start justify-between gap-2&quot;&gt;&lt;div class=&quot;min-w-0&quot;&gt;&lt;div class=&quot;text-[10px] font-bold text-slate-500&quot;&gt;${x.r.date||&#x27;—&#x27;} • ${x.r.marketName||&#x27;—&#x27;}&lt;/div&gt;&lt;div class=&quot;text-sm font-black mt-0.5&quot;&gt;Actual Jodi: &lt;span class=&quot;text-indigo-700&quot;&gt;${x.actual||&#x27;—&#x27;}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;span class=&quot;shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-black ${x.status===&#x27;PASS&#x27;?&#x27;bg-emerald-100 text-emerald-700&#x27;:x.status===&#x27;MISS&#x27;?&#x27;bg-rose-100 text-rose-700&#x27;:&#x27;bg-slate-100 text-slate-500&#x27;}&quot;&gt;${x.status}&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-slate-500 mt-2 mb-1&quot;&gt;PREVIOUS-DATA SHORTLIST (${x.pred.length})&lt;/div&gt;&lt;div class=&quot;flex flex-wrap gap-1&quot;&gt;${x.pred.length?x.pred.map(j=&gt;`&lt;span class=&quot;rounded-md px-1.5 py-1 text-[10px] font-black ${j===x.actual?&#x27;bg-emerald-100 text-emerald-800&#x27;:&#x27;bg-slate-100 text-slate-700&#x27;}&quot;&gt;${j}&lt;/span&gt;`).join(&#x27;&#x27;):&#x27;&lt;span class=&quot;text-[10px] text-slate-400&quot;&gt;Not enough previous data&lt;/span&gt;&#x27;}&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;):&#x27;&lt;div class=&quot;text-xs text-slate-400 py-3 text-center&quot;&gt;No completed games found&lt;/div&gt;&#x27;;
+ const title=windowValue==='ALL'?'ALL DAYS':`LAST ${windowValue} RECORDS`;
+ $('jodiBacktestTitle').textContent=`BACKTEST • ${title}`;
+ $('jodiBacktestSummary').textContent=checked?`${hits}/${checked} games PASS (${(hits/checked*100).toFixed(1)}%) • ${misses} MISS • ${noData} NO DATA excluded`:`Not enough history to backtest • ${noData} NO DATA`;
+ const detailRows=h.slice(-30);const audit=detailRows.map(r=&gt;{const idx=h.indexOf(r),past=idx&gt;=0?h.slice(0,idx):[];const actual=jodiOf(r);if(!past.length||actual===null)return {r,actual,pred:[],status:'NO DATA'};const pd=getTopOTCDigits(past,jodiOtcLogic);const pred=[...new Set(pd.flatMap(x=&gt;rankJodiForDigit(past,x.d,jodiMode,jodiOtcLogic).map(p=&gt;p.jodi)))];return {r,actual,pred,status:pred.includes(actual)?'PASS':'MISS'};}).reverse();
+ $('jodiLast30Table').innerHTML=audit.length?audit.map(x=&gt;`&lt;div class=&quot;rounded-lg border border-slate-200 p-2.5&quot;&gt;&lt;div class=&quot;flex items-start justify-between gap-2&quot;&gt;&lt;div class=&quot;min-w-0&quot;&gt;&lt;div class=&quot;text-[10px] font-bold text-slate-500&quot;&gt;${x.r.date||'—'} • ${x.r.marketName||'—'}&lt;/div&gt;&lt;div class=&quot;text-sm font-black mt-0.5&quot;&gt;Actual Jodi: &lt;span class=&quot;text-indigo-700&quot;&gt;${x.actual||'—'}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;span class=&quot;shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-black ${x.status==='PASS'?'bg-emerald-100 text-emerald-700':x.status==='MISS'?'bg-rose-100 text-rose-700':'bg-slate-100 text-slate-500'}&quot;&gt;${x.status}&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-slate-500 mt-2 mb-1&quot;&gt;PREVIOUS-DATA SHORTLIST (${x.pred.length})&lt;/div&gt;&lt;div class=&quot;flex flex-wrap gap-1&quot;&gt;${x.pred.length?x.pred.map(j=&gt;`&lt;span class=&quot;rounded-md px-1.5 py-1 text-[10px] font-black ${j===x.actual?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-700'}&quot;&gt;${j}&lt;/span&gt;`).join(''):'&lt;span class=&quot;text-[10px] text-slate-400&quot;&gt;Not enough previous data&lt;/span&gt;'}&lt;/div&gt;&lt;/div&gt;`).join(''):'&lt;div class=&quot;text-xs text-slate-400 py-3 text-center&quot;&gt;No completed games found&lt;/div&gt;';
 }
-document.querySelectorAll(&#x27;[data-jmode]&#x27;).forEach(b=&gt;b.addEventListener(&#x27;click&#x27;,()=&gt;{jodiMode=b.dataset.jmode;renderJodiResearch()}));
-document.querySelectorAll(&#x27;[data-otclogic]&#x27;).forEach(b=&gt;b.addEventListener(&#x27;click&#x27;,()=&gt;{jodiOtcLogic=b.dataset.otclogic;renderJodiResearch()}));
-const jodiCountSelect=$(&#x27;jodiPerDigitSelect&#x27;);if(jodiCountSelect){jodiCountSelect.value=String(jodiPerDigit);jodiCountSelect.addEventListener(&#x27;change&#x27;,()=&gt;{jodiPerDigit=Math.max(2,Math.min(4,Number(jodiCountSelect.value)||3));renderJodiResearch()})}
-$(&#x27;jodiRefresh&#x27;)?.addEventListener(&#x27;click&#x27;,renderJodiResearch);
-$(&#x27;jodiBacktestWindow&#x27;)?.addEventListener(&#x27;change&#x27;,renderJodiResearch);
-function calculate(){const selected=$(&quot;marketSelect&quot;).value||&#x27;ALL_MERGED&#x27;;const marketRows=sort(rows.filter(completed).filter(r=&gt;selected===&#x27;ALL_MERGED&#x27;||r.marketName===selected));jodiScopeRows=marketRows.slice();const top4=digitStats(marketRows,&#x27;OPEN&#x27;).sort((a,b)=&gt;b.delay-a.delay||b.maxDelay-a.maxDelay||b.hits-a.hits||a.d-b.d).slice(0,4);renderOpenDelayAndPassing();const filtered=renderJodi(top4);renderFilteredJodiPassing(filtered);renderJodiResearch()}
-async function load(){try{$(&#x27;status&#x27;).textContent=&#x27;Loading local database...&#x27;;const [ms,rs]=await Promise.all([getDocs(collection(db,&#x27;markets&#x27;)),getDocs(collection(db,&#x27;matka_records&#x27;))]);markets=[];ms.forEach(d=&gt;{const m={id:d.id,...d.data()};if(m.enabled!==false)markets.push(m)});markets.sort((a,b)=&gt;tmin(a.openTime)-tmin(b.openTime));const jsel=$(&#x27;jodiMarketSelect&#x27;);if(jsel){const jold=jsel.value||&#x27;ALL_MERGED&#x27;;jsel.innerHTML=&#x27;&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MARKETS (MERGED)&lt;/option&gt;&#x27;+markets.filter(m=&gt;m.name).map(m=&gt;`&lt;option value=&quot;${String(m.name).replace(/&quot;/g,&#x27;&amp;quot;&#x27;)}&quot;&gt;${String(m.name)}&lt;/option&gt;`).join(&#x27;&#x27;);if([...jsel.options].some(o=&gt;o.value===jold))jsel.value=jold;jsel.onchange=()=&gt;renderJodiResearch()}const old=$(&#x27;marketSelect&#x27;).value||&#x27;ALL_MERGED&#x27;;$(&#x27;marketSelect&#x27;).innerHTML=&#x27;&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MARKETS (MERGED)&lt;/option&gt;&#x27;+markets.filter(m=&gt;m.name).map(m=&gt;`&lt;option value=&quot;${String(m.name).replace(/&quot;/g,&#x27;&amp;quot;&#x27;)}&quot;&gt;${String(m.name)}&lt;/option&gt;`).join(&#x27;&#x27;);if(markets.some(m=&gt;m.name===old))$(&#x27;marketSelect&#x27;).value=old;rows=[];rs.forEach(d=&gt;{const r=d.data();if(r.date&amp;&amp;r.marketName&amp;&amp;markets.some(m=&gt;m.name===r.marketName)){const m=markets.find(m=&gt;m.name===r.marketName)||{};rows.push({...r,id:d.id,openTime:r.openTime||m.openTime||&#x27;00:00&#x27;,closeTime:r.closeTime||r.closeBitTime||r.closeBit||m.closeTime||m.closeBitTime||m.closeBit||m.openTime||&#x27;23:59&#x27;})}});rows=sort(rows);calculate();$(&#x27;status&#x27;).textContent=`${rows.filter(completed).length} completed games • OPEN TOP 3 DIGITS • 3 JODI EACH • 5 FACTORS × 20%`}catch(e){console.error(e);$(&#x27;status&#x27;).textContent=&#x27;ERROR: &#x27;+(e.message||e)}}
-$(&#x27;marketSelect&#x27;).onchange=()=&gt;calculate();$(&#x27;refreshBtn&#x27;).onclick=()=&gt;load();load();
+document.querySelectorAll('[data-jmode]').forEach(b=&gt;b.addEventListener('click',()=&gt;{jodiMode=b.dataset.jmode;renderJodiResearch()}));
+document.querySelectorAll('[data-otclogic]').forEach(b=&gt;b.addEventListener('click',()=&gt;{jodiOtcLogic=b.dataset.otclogic;renderJodiResearch()}));
+const jodiCountSelect=$('jodiPerDigitSelect');if(jodiCountSelect){jodiCountSelect.value=String(jodiPerDigit);jodiCountSelect.addEventListener('change',()=&gt;{jodiPerDigit=Math.max(2,Math.min(4,Number(jodiCountSelect.value)||3));renderJodiResearch()})}
+$('jodiRefresh')?.addEventListener('click',renderJodiResearch);
+$('jodiBacktestWindow')?.addEventListener('change',renderJodiResearch);
+function calculate(){const selected=$(&quot;marketSelect&quot;).value||'ALL_MERGED';const marketRows=sort(rows.filter(completed).filter(r=&gt;selected==='ALL_MERGED'||r.marketName===selected));jodiScopeRows=marketRows.slice();const top4=digitStats(marketRows,'OPEN').sort((a,b)=&gt;b.delay-a.delay||b.maxDelay-a.maxDelay||b.hits-a.hits||a.d-b.d).slice(0,4);renderOpenDelayAndPassing();const filtered=renderJodi(top4);renderFilteredJodiPassing(filtered);renderJodiResearch()}
+async function load(){try{$('status').textContent='Loading local database...';const [ms,rs]=await Promise.all([getDocs(collection(db,'markets')),getDocs(collection(db,'matka_records'))]);markets=[];ms.forEach(d=&gt;{const m={id:d.id,...d.data()};if(m.enabled!==false)markets.push(m)});markets.sort((a,b)=&gt;tmin(a.openTime)-tmin(b.openTime));const jsel=$('jodiMarketSelect');if(jsel){const jold=jsel.value||'ALL_MERGED';jsel.innerHTML='&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MARKETS (MERGED)&lt;/option&gt;'+markets.filter(m=&gt;m.name).map(m=&gt;`&lt;option value=&quot;${String(m.name).replace(/&quot;/g,'&amp;quot;')}&quot;&gt;${String(m.name)}&lt;/option&gt;`).join('');if([...jsel.options].some(o=&gt;o.value===jold))jsel.value=jold;jsel.onchange=()=&gt;renderJodiResearch()}const old=$('marketSelect').value||'ALL_MERGED';$('marketSelect').innerHTML='&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MARKETS (MERGED)&lt;/option&gt;'+markets.filter(m=&gt;m.name).map(m=&gt;`&lt;option value=&quot;${String(m.name).replace(/&quot;/g,'&amp;quot;')}&quot;&gt;${String(m.name)}&lt;/option&gt;`).join('');if(markets.some(m=&gt;m.name===old))$('marketSelect').value=old;rows=[];rs.forEach(d=&gt;{const r=d.data();if(r.date&amp;&amp;r.marketName&amp;&amp;markets.some(m=&gt;m.name===r.marketName)){const m=markets.find(m=&gt;m.name===r.marketName)||{};rows.push({...r,id:d.id,openTime:r.openTime||m.openTime||'00:00',closeTime:r.closeTime||r.closeBitTime||r.closeBit||m.closeTime||m.closeBitTime||m.closeBit||m.openTime||'23:59'})}});rows=sort(rows);calculate();$('status').textContent=`${rows.filter(completed).length} completed games • OPEN TOP 3 DIGITS • 3 JODI EACH • 5 FACTORS × 20%`}catch(e){console.error(e);$('status').textContent='ERROR: '+(e.message||e)}}
+$('marketSelect').onchange=()=&gt;calculate();$('refreshBtn').onclick=()=&gt;load();load();
 &lt;/script&gt;
 &lt;script&gt;
 (function(){
- const tabs=[...document.querySelectorAll(&#x27;[data-playtab]&#x27;)];
- const digit=document.getElementById(&#x27;playDigitPanel&#x27;), jodi=document.getElementById(&#x27;playJodiPanel&#x27;), pana=document.getElementById(&#x27;playPanaPanel&#x27;);
+ const tabs=[...document.querySelectorAll('[data-playtab]')];
+ const digit=document.getElementById('playDigitPanel'), jodi=document.getElementById('playJodiPanel'), pana=document.getElementById('playPanaPanel');
  function show(name){
    if(!digit||!jodi||!pana)return;
-   digit.style.display=name===&#x27;digit&#x27;?&#x27;block&#x27;:&#x27;none&#x27;;
-   jodi.style.display=name===&#x27;jodi&#x27;?&#x27;block&#x27;:&#x27;none&#x27;;
-   pana.style.display=name===&#x27;pana&#x27;?&#x27;block&#x27;:&#x27;none&#x27;;
-   tabs.forEach(t=&gt;t.classList.toggle(&#x27;active&#x27;,t.dataset.playtab===name));
+   digit.style.display=name==='digit'?'block':'none';
+   jodi.style.display=name==='jodi'?'block':'none';
+   pana.style.display=name==='pana'?'block':'none';
+   tabs.forEach(t=&gt;t.classList.toggle('active',t.dataset.playtab===name));
  }
- tabs.forEach(t=&gt;t.addEventListener(&#x27;click&#x27;,()=&gt;show(t.dataset.playtab)));
- show(&#x27;digit&#x27;);
+ tabs.forEach(t=&gt;t.addEventListener('click',()=&gt;show(t.dataset.playtab)));
+ show('digit');
 })();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" id="page-8" style="display:none" title="Play Result Test"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;gu&quot;&gt;
@@ -1919,7 +1919,28 @@ $(&quot;successOk&quot;).onclick=hideSuccess;$(&quot;successModal&quot;).onclick
 try{await loadMarkets();if($(&quot;market&quot;).value)await loadRecords();chooseAutomaticMarket();await loadRecords()}catch(e){msg(&quot;ERROR: &quot;+(e.message||e),1)}
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" id="page-9" style="display:none" title="Panna Logger"></iframe></main>
+&lt;/html&gt;" id="page-9" style="display:none" title="Panna Logger"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1.0&quot;&gt;&lt;title&gt;Top 10 Delayed Jodi Backtest&lt;/title&gt;&lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;&lt;style&gt;body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif}.num{font-variant-numeric:tabular-nums}&lt;/style&gt;&lt;script&gt;(function(){function install(){const api=parent&amp;&amp;parent.LocalDB;if(!api)throw new Error('Parent LocalDB is not initialized');window.__LocalDBProxy=api;window.LocalDB=api}try{install()}catch(e){if(parent&amp;&amp;parent.LocalDBReady)parent.LocalDBReady.then(install).catch(()=&gt;{});else setTimeout(()=&gt;{try{install()}catch(_){ }},50)}})();&lt;/script&gt;&lt;/head&gt;&lt;body class=&quot;bg-slate-100 min-h-screen p-3 text-slate-800&quot;&gt;&lt;main class=&quot;max-w-5xl mx-auto space-y-3 pb-10&quot;&gt;
+&lt;section class=&quot;bg-white rounded-2xl border p-3 shadow-sm&quot;&gt;&lt;div class=&quot;flex items-center justify-between gap-2&quot;&gt;&lt;div&gt;&lt;h1 class=&quot;text-lg font-black text-indigo-700&quot;&gt;TOP 10 DELAYED JODI BACKTEST&lt;/h1&gt;&lt;p class=&quot;text-[10px] text-slate-500 font-semibold&quot;&gt;JODI DELAY ONLY • NO OPEN/CLOSE SIDE MODE&lt;/p&gt;&lt;/div&gt;&lt;button id=&quot;run&quot; class=&quot;bg-indigo-600 text-white rounded-xl px-4 py-2 text-xs font-black&quot;&gt;↻ RUN BACKTEST&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3&quot;&gt;&lt;select id=&quot;scope&quot; class=&quot;border rounded-xl p-2.5 text-sm font-bold&quot;&gt;&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MERGED MARKETS&lt;/option&gt;&lt;option value=&quot;MARKET_WISE&quot;&gt;SEPARATE MARKET-WISE&lt;/option&gt;&lt;/select&gt;&lt;select id=&quot;topCount&quot; class=&quot;border rounded-xl p-2.5 text-sm font-bold&quot;&gt;&lt;option value=&quot;1&quot;&gt;TOP DELAYED SINGLE&lt;/option&gt;&lt;option value=&quot;5&quot;&gt;TOP 5 DELAYED JODI&lt;/option&gt;&lt;option value=&quot;10&quot; selected&gt;TOP 10 DELAYED JODI&lt;/option&gt;&lt;/select&gt;&lt;select id=&quot;window&quot; class=&quot;border rounded-xl p-2.5 text-sm font-bold&quot;&gt;&lt;option value=&quot;30&quot;&gt;LAST 30 TARGET RECORDS&lt;/option&gt;&lt;option value=&quot;60&quot;&gt;LAST 60 TARGET RECORDS&lt;/option&gt;&lt;option value=&quot;90&quot;&gt;LAST 90 TARGET RECORDS&lt;/option&gt;&lt;option value=&quot;ALL&quot; selected&gt;ALL AVAILABLE TARGET RECORDS&lt;/option&gt;&lt;/select&gt;&lt;select id=&quot;market&quot; class=&quot;border rounded-xl p-2.5 text-sm font-bold&quot; style=&quot;display:none&quot;&gt;&lt;option value=&quot;&quot;&gt;All markets&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;div id=&quot;status&quot; class=&quot;mt-2 text-[10px] font-bold text-slate-500&quot;&gt;Loading local database...&lt;/div&gt;&lt;/section&gt;
+&lt;section class=&quot;grid grid-cols-2 sm:grid-cols-5 gap-2&quot;&gt;&lt;div class=&quot;bg-white border rounded-xl p-3&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-slate-400&quot;&gt;TARGETS TESTED&lt;/div&gt;&lt;div id=&quot;tests&quot; class=&quot;text-2xl font-black&quot;&gt;-&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;bg-white border rounded-xl p-3&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-emerald-600&quot;&gt;TOP 10 HIT&lt;/div&gt;&lt;div id=&quot;hits&quot; class=&quot;text-2xl font-black text-emerald-700&quot;&gt;-&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;bg-white border rounded-xl p-3&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-rose-600&quot;&gt;MISS&lt;/div&gt;&lt;div id=&quot;miss&quot; class=&quot;text-2xl font-black text-rose-700&quot;&gt;-&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;bg-white border rounded-xl p-3&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-indigo-600&quot;&gt;HIT %&lt;/div&gt;&lt;div id=&quot;pct&quot; class=&quot;text-2xl font-black text-indigo-700&quot;&gt;-&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;bg-white border rounded-xl p-3&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-slate-400&quot;&gt;UNIQUE JODI&lt;/div&gt;&lt;div id=&quot;unique&quot; class=&quot;text-2xl font-black&quot;&gt;100&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;
+&lt;section class=&quot;bg-white border rounded-2xl p-3&quot;&gt;&lt;div id=&quot;topHeading&quot; class=&quot;font-black text-sm mb-2&quot;&gt;TOP 10 CURRENT DELAYED JODI&lt;/div&gt;&lt;div id=&quot;top&quot; class=&quot;grid grid-cols-2 sm:grid-cols-5 gap-2&quot;&gt;&lt;div class=&quot;text-xs text-slate-400&quot;&gt;Calculating...&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;
+&lt;section class=&quot;bg-white border rounded-2xl p-3&quot;&gt;&lt;div class=&quot;flex justify-between items-center mb-2&quot;&gt;&lt;div class=&quot;font-black text-sm&quot;&gt;HISTORICAL BACKTEST&lt;/div&gt;&lt;div id=&quot;label&quot; class=&quot;text-[9px] font-black text-slate-400&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;overflow-auto&quot;&gt;&lt;table class=&quot;w-full text-[10px]&quot;&gt;&lt;thead&gt;&lt;tr class=&quot;bg-slate-100&quot;&gt;&lt;th class=&quot;p-2 text-left&quot;&gt;DATE&lt;/th&gt;&lt;th class=&quot;p-2 text-left&quot;&gt;MARKET&lt;/th&gt;&lt;th class=&quot;p-2&quot;&gt;ACTUAL JODI&lt;/th&gt;&lt;th class=&quot;p-2&quot;&gt;TOP 10 HIT?&lt;/th&gt;&lt;th class=&quot;p-2 text-left&quot;&gt;TOP 10 JODI AT THAT TIME&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;history&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;5&quot; class=&quot;p-5 text-center text-slate-400&quot;&gt;Loading...&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;/section&gt;&lt;/main&gt;
+&lt;script&gt;
+const db=window.__LocalDBProxy;const $=id=&gt;document.getElementById(id);let records=[],markets=[];
+const val=(r,...keys)=&gt;{for(const k of keys){if(r&amp;&amp;r[k]!==undefined&amp;&amp;r[k]!==null&amp;&amp;r[k]!=='')return r[k]}return ''};
+const time=v=&gt;{if(v&amp;&amp;typeof v.toDate==='function')return v.toDate().getTime();let n=new Date(v).getTime();return Number.isFinite(n)?n:0};
+const dateText=r=&gt;{let v=val(r,'date','resultDate','createdAt');if(v&amp;&amp;typeof v.toDate==='function')v=v.toDate();let d=new Date(v);return Number.isNaN(d.getTime())?String(v||'—'):d.toISOString().slice(0,10)};
+const marketName=r=&gt;String(val(r,'marketName','market','market_name','name')||'Unknown Market');
+const ank=(r,side)=&gt;{let v=val(r,side==='open'?'openAnk':'closeAnk',side==='open'?'openDigit':'closeDigit');if(v==='')return null;let n=Number(v);return Number.isInteger(n)&amp;&amp;n&gt;=0&amp;&amp;n&lt;=9?n:null};
+const jodi=r=&gt;{let o=ank(r,'open'),c=ank(r,'close');return o===null||c===null?null:''+o+c};
+const sort=a=&gt;a.slice().sort((a,b)=&gt;time(val(a,'date','resultDate','createdAt'))-time(val(b,'date','resultDate','createdAt'))||String(val(a,'openTime')).localeCompare(String(val(b,'openTime')))||marketName(a).localeCompare(marketName(b)));
+function ranking(history){const n=history.length,last=Array(100).fill(-1),hits=Array(100).fill(0);history.forEach((r,i)=&gt;{const j=jodi(r);if(j!==null){const x=Number(j);last[x]=i;hits[x]++}});return Array.from({length:100},(_,i)=&gt;({jodi:String(i).padStart(2,'0'),delay:last[i]&lt;0?n:n-1-last[i],hits:hits[i]})).sort((a,b)=&gt;b.delay-a.delay||a.hits-b.hits||a.jodi.localeCompare(b.jodi)).slice(0,Number($('topCount')?.value||10))}
+function groups(){const mode=$('scope').value,chosen=$('market').value;const good=records.filter(r=&gt;jodi(r)!==null);if(mode==='ALL_MERGED')return [{name:'ALL MERGED',rows:sort(good)}];let names=[...new Set(good.map(marketName))].sort();if(chosen)names=names.filter(n=&gt;n===chosen);return names.map(name=&gt;({name,rows:sort(good.filter(r=&gt;marketName(r)===name))}));}
+function renderTop(){const g=groups();let h=[];if($('scope').value==='ALL_MERGED'){const a=g[0]?.rows||[];h=ranking(a);$('top').innerHTML=h.map((x,i)=&gt;`&lt;div class=&quot;rounded-xl border bg-indigo-50 p-2 text-center&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-indigo-500&quot;&gt;#${i+1} • DELAY ${x.delay}&lt;/div&gt;&lt;div class=&quot;text-2xl font-black text-indigo-800&quot;&gt;${x.jodi}&lt;/div&gt;&lt;div class=&quot;text-[9px] text-slate-500&quot;&gt;hits in history: ${x.hits}&lt;/div&gt;&lt;/div&gt;`).join('')}else{$('top').innerHTML=g.map(gr=&gt;{let t=ranking(gr.rows);return `&lt;div class=&quot;col-span-full font-black text-xs mt-2&quot;&gt;${gr.name}&lt;/div&gt;`+t.map((x,i)=&gt;`&lt;div class=&quot;rounded-xl border bg-indigo-50 p-2 text-center&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-indigo-500&quot;&gt;#${i+1} • ${gr.name} • D${x.delay}&lt;/div&gt;&lt;div class=&quot;text-xl font-black text-indigo-800&quot;&gt;${x.jodi}&lt;/div&gt;&lt;/div&gt;`).join('')}).join('')||'&lt;div class=&quot;text-xs text-slate-400&quot;&gt;No market records.&lt;/div&gt;'}}
+function run(){const gs=groups(),limit=$('window').value,results=[];const n=Number($('topCount').value||10);$('topHeading').textContent=`TOP ${n===1?'DELAYED SINGLE':n+' DELAYED JODI'} • CURRENT`;const histHeading=document.querySelector('#history')?.closest('section')?.querySelector('h2, h3, [data-history-heading]');if(histHeading)histHeading.textContent=`HISTORICAL BACKTEST • TOP ${n}`;for(const gr of gs){let target=gr.rows;if(limit!=='ALL')target=target.slice(-Number(limit));for(const targetRow of target){const idx=gr.rows.indexOf(targetRow);if(idx&lt;1)continue;const hist=gr.rows.slice(0,idx);const top=ranking(hist);const actual=jodi(targetRow);results.push({date:dateText(targetRow),market:marketName(targetRow),actual,hit:top.some(x=&gt;x.jodi===actual),top:top.map(x=&gt;x.jodi).join(', '),scope:gr.name})}}
+const hits=results.filter(x=&gt;x.hit).length,miss=results.length-hits;$('tests').textContent=results.length;$('hits').textContent=hits;$('miss').textContent=miss;$('pct').textContent=(results.length?(hits/results.length*100).toFixed(2):'0.00')+'%';$('label').textContent=$('scope').value==='ALL_MERGED'?'ALL MERGED':'MARKET-WISE';$('history').innerHTML=results.slice().reverse().map(x=&gt;`&lt;tr class=&quot;border-b&quot;&gt;&lt;td class=&quot;p-2 whitespace-nowrap&quot;&gt;${x.date}&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;${x.market}&lt;/td&gt;&lt;td class=&quot;p-2 text-center font-black&quot;&gt;${x.actual}&lt;/td&gt;&lt;td class=&quot;p-2 text-center&quot;&gt;&lt;span class=&quot;rounded px-2 py-1 font-black ${x.hit?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}&quot;&gt;${x.hit?'HIT':'MISS'}&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;${x.top}&lt;/td&gt;&lt;/tr&gt;`).join('')||'&lt;tr&gt;&lt;td colspan=&quot;5&quot; class=&quot;p-5 text-center text-slate-400&quot;&gt;No historical targets found.&lt;/td&gt;&lt;/tr&gt;';$('status').textContent=`${records.length} records loaded • ${results.length} target tests • walk-forward ranking uses only earlier records.`;renderTop()}
+async function load(){try{$('status').textContent='Loading local database...';await parent.LocalDBReady;const [ms,rs]=await Promise.all([db.getDocs(db.collection(db,'markets')),db.getDocs(db.collection(db,'matka_records'))]);markets=(ms.docs||[]).map(d=&gt;d.data());records=(rs.docs||[]).map(d=&gt;d.data());const sel=$('market');sel.innerHTML='&lt;option value=&quot;&quot;&gt;ALL MARKETS&lt;/option&gt;'+[...new Set(records.map(marketName))].sort().map(n=&gt;`&lt;option&gt;${n}&lt;/option&gt;`).join('');run()}catch(e){$('status').textContent='LOAD ERROR: '+(e.message||e)}}
+$('run').onclick=run;$('topCount').onchange=run;$('scope').onchange=()=&gt;{$('market').style.display=$('scope').value==='MARKET_WISE'?'block':'none';run()};$('window').onchange=run;$('market').onchange=run;window.addEventListener('message',e=&gt;{if(e.data&amp;&amp;e.data.type==='TOP_DELAYED_JODI_ACTIVATE')load()});load();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" id="page-14" style="display:none" title="Top 10 Delayed Jodi Backtest"></iframe></main>
 </div>
 <iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;en&quot;&gt;&lt;head&gt;
@@ -1935,7 +1956,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;
 (function(){
   function install(){
     const api=parent&amp;&amp;parent.LocalDB;
-    if(!api) throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);
+    if(!api) throw new Error('Parent LocalDB is not initialized');
     window.__LocalDBProxy=api; window.LocalDB=api;
   }
   try{install()}catch(e){
@@ -2009,27 +2030,27 @@ const db=window.__LocalDBProxy;
 const $=id=&gt;document.getElementById(id);
 let rows=[],markets=[],dataReady=false,loadingPromise=null;
 
-const dig=v=&gt;{if(v===undefined||v===null||v===&#x27;&#x27;)return null;let n=parseInt(v,10);return Number.isFinite(n)?((n%10)+10)%10:null};
-const dt=v=&gt;{if(v&amp;&amp;typeof v.toDate===&#x27;function&#x27;)return v.toDate().getTime();let x=new Date(v);return isNaN(x)?0:x.getTime()};
-const tmin=v=&gt;{let m=String(v||&#x27;&#x27;).match(/(\d{1,2})\s*[:.]\s*(\d{2})/);return m?Number(m[1])*60+Number(m[2]):1439};
-const sort=a=&gt;a.slice().sort((a,b)=&gt;dt(a.date)-dt(b.date)||tmin(a.openTime)-tmin(b.openTime)||String(a.marketName||&#x27;&#x27;).localeCompare(String(b.marketName||&#x27;&#x27;)));
+const dig=v=&gt;{if(v===undefined||v===null||v==='')return null;let n=parseInt(v,10);return Number.isFinite(n)?((n%10)+10)%10:null};
+const dt=v=&gt;{if(v&amp;&amp;typeof v.toDate==='function')return v.toDate().getTime();let x=new Date(v);return isNaN(x)?0:x.getTime()};
+const tmin=v=&gt;{let m=String(v||'').match(/(\d{1,2})\s*[:.]\s*(\d{2})/);return m?Number(m[1])*60+Number(m[2]):1439};
+const sort=a=&gt;a.slice().sort((a,b)=&gt;dt(a.date)-dt(b.date)||tmin(a.openTime)-tmin(b.openTime)||String(a.marketName||'').localeCompare(String(b.marketName||'')));
 const completed=r=&gt;dig(r.openAnk)!==null&amp;&amp;dig(r.closeAnk)!==null;
-const enabledMarket=m=&gt;!(m&amp;&amp;((Object.prototype.hasOwnProperty.call(m,&#x27;isEnabled&#x27;)&amp;&amp;m.isEnabled===false)||(Object.prototype.hasOwnProperty.call(m,&#x27;enabled&#x27;)&amp;&amp;m.enabled===false)||(Object.prototype.hasOwnProperty.call(m,&#x27;active&#x27;)&amp;&amp;m.active===false)));
+const enabledMarket=m=&gt;!(m&amp;&amp;((Object.prototype.hasOwnProperty.call(m,'isEnabled')&amp;&amp;m.isEnabled===false)||(Object.prototype.hasOwnProperty.call(m,'enabled')&amp;&amp;m.enabled===false)||(Object.prototype.hasOwnProperty.call(m,'active')&amp;&amp;m.active===false)));
 const norm=(arr,inverse=false)=&gt;{const a=arr.filter(Number.isFinite),lo=a.length?Math.min(...a):0,hi=a.length?Math.max(...a):0;return v=&gt;{if(!Number.isFinite(v))return 0;if(hi===lo)return .5;const z=(v-lo)/(hi-lo);return inverse?1-z:z}};
 const familyKey=j=&gt;{
- const a=Number(j[0]),b=Number(j[1]); if(!Number.isFinite(a)||!Number.isFinite(b))return &#x27;&#x27;;
- const s=[a,b].sort((x,y)=&gt;x-y).join(&#x27;&#x27;);
- const map={&#x27;00&#x27;:&#x27;00&#x27;,&#x27;11&#x27;:&#x27;11&#x27;,&#x27;22&#x27;:&#x27;22&#x27;,&#x27;33&#x27;:&#x27;33&#x27;,&#x27;44&#x27;:&#x27;44&#x27;,&#x27;55&#x27;:&#x27;55&#x27;,&#x27;66&#x27;:&#x27;66&#x27;,&#x27;77&#x27;:&#x27;77&#x27;,&#x27;88&#x27;:&#x27;88&#x27;,&#x27;99&#x27;:&#x27;99&#x27;,
- &#x27;01&#x27;:&#x27;01-16&#x27;,&#x27;12&#x27;:&#x27;12-27&#x27;,&#x27;23&#x27;:&#x27;23-38&#x27;,&#x27;34&#x27;:&#x27;34-49&#x27;,&#x27;45&#x27;:&#x27;45-50&#x27;,&#x27;56&#x27;:&#x27;56-61&#x27;,&#x27;67&#x27;:&#x27;67-72&#x27;,&#x27;78&#x27;:&#x27;78-83&#x27;,&#x27;89&#x27;:&#x27;89-94&#x27;};
+ const a=Number(j[0]),b=Number(j[1]); if(!Number.isFinite(a)||!Number.isFinite(b))return '';
+ const s=[a,b].sort((x,y)=&gt;x-y).join('');
+ const map={'00':'00','11':'11','22':'22','33':'33','44':'44','55':'55','66':'66','77':'77','88':'88','99':'99',
+ '01':'01-16','12':'12-27','23':'23-38','34':'34-49','45':'45-50','56':'56-61','67':'67-72','78':'78-83','89':'89-94'};
  return map[s]||s;
 };
 
 function jodiStats(history){
  const h=sort(history.filter(completed)), n=h.length;
- const keys=Array.from({length:100},(_,i)=&gt;String(i).padStart(2,&#x27;0&#x27;));
+ const keys=Array.from({length:100},(_,i)=&gt;String(i).padStart(2,'0'));
  const s=Object.fromEntries(keys.map(k=&gt;({jodi:k,last:-1,hits:0,delay:n,maxDelay:0,closeDelay:n,totalDelay:n,diffDelay:n,famDelay:n,recentHits:0,avgGap:n,repeatGap:n,reverseDelay:n,openCondHits:0,openCondDelay:n})).map(x=&gt;[x.jodi,x]));
  const totalOcc=Array.from({length:10},()=&gt;[]),diffOcc=Array.from({length:10},()=&gt;[]),famOcc={};
- const recentN=Math.min(Number($(&#x27;recentWindow&#x27;).value)||30,n), recentStart=Math.max(0,n-recentN);
+ const recentN=Math.min(Number($('recentWindow').value)||30,n), recentStart=Math.max(0,n-recentN);
  h.forEach((r,i)=&gt;{
    const o=dig(r.openAnk),c=dig(r.closeAnk); if(o===null||c===null)return;
    const jd=String(o)+String(c),x=s[jd]; x.last=i;x.hits++;if(i&gt;=recentStart)x.recentHits++;
@@ -2097,13 +2118,13 @@ function rankSingleFactor(history,d,factor){
  const st=jodiStats(history),arr=Object.values(st).filter(x=&gt;Number(x.jodi[0])===Number(d));
  const get=x=&gt;({delay:x.delay,closeDelay:x.closeDelay,totalDelay:x.totalDelay,diffDelay:x.diffDelay,famDelay:x.famDelay,
  recentHits:x.recentHits,openCondDelay:x.openCondDelay,openCondHits:x.openCondHits,reverseDelay:x.reverseDelay,repeatGap:x.repeatGap}[factor]);
- const higher=[&#x27;recentHits&#x27;,&#x27;openCondHits&#x27;].includes(factor);
+ const higher=['recentHits','openCondHits'].includes(factor);
  arr.sort((a,b)=&gt;(higher?get(b)-get(a):get(b)-get(a))||b.hits-a.hits||a.jodi.localeCompare(b.jodi));
  return arr.slice(0,3);
 }
 
-function pct(a,b){return b?((a/b)*100).toFixed(1)+&#x27;%&#x27;:&#x27;—&#x27;}
-function esc(v){return String(v??&#x27;&#x27;).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,c=&gt;({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;,&quot;&#x27;&quot;:&#x27;&amp;#39;&#x27;}[c]))}
+function pct(a,b){return b?((a/b)*100).toFixed(1)+'%':'—'}
+function esc(v){return String(v??'').replace(/[&amp;&lt;&gt;&quot;']/g,c=&gt;({'&amp;':'&amp;amp;','&lt;':'&amp;lt;','&gt;':'&amp;gt;','&quot;':'&amp;quot;',&quot;'&quot;:'&amp;#39;'}[c]))}
 
 function evaluate(history,target){
  const open=dig(target.openAnk), close=dig(target.closeAnk);
@@ -2114,7 +2135,7 @@ function evaluate(history,target){
  const r={date:target.date,market:target.marketName,open,actual,qualified,top3,hit9,top1:top3[0]?.jodi===actual,top2:top3.slice(0,2).some(x=&gt;x.jodi===actual),top3hit:hit9};
  if(qualified){
    r.factor={};
-   for(const f of [&#x27;delay&#x27;,&#x27;closeDelay&#x27;,&#x27;totalDelay&#x27;,&#x27;diffDelay&#x27;,&#x27;famDelay&#x27;,&#x27;recentHits&#x27;,&#x27;openCondDelay&#x27;,&#x27;openCondHits&#x27;,&#x27;reverseDelay&#x27;,&#x27;repeatGap&#x27;]){
+   for(const f of ['delay','closeDelay','totalDelay','diffDelay','famDelay','recentHits','openCondDelay','openCondHits','reverseDelay','repeatGap']){
      const list=rankSingleFactor(history,open,f);
      r.factor[f]={top1:list[0]?.jodi===actual,top2:list.slice(0,2).some(x=&gt;x.jodi===actual),top3:list.some(x=&gt;x.jodi===actual),list};
    }
@@ -2124,71 +2145,71 @@ function evaluate(history,target){
 
 function rowsForScope(selected){
  const enabledNames=new Set(markets.filter(enabledMarket).map(m=&gt;String(m.name)));
- return sort(rows.filter(completed).filter(r=&gt;enabledNames.has(String(r.marketName))).filter(r=&gt;selected===&#x27;ALL_MERGED&#x27;||r.marketName===selected));
+ return sort(rows.filter(completed).filter(r=&gt;enabledNames.has(String(r.marketName))).filter(r=&gt;selected==='ALL_MERGED'||r.marketName===selected));
 }
 
 function renderSummary(res){
  const q=res.filter(x=&gt;x.qualified),n=q.length;
- $(&#x27;tests&#x27;).textContent=res.length;$(&#x27;qualified&#x27;).textContent=n;
- $(&#x27;nineHit&#x27;).textContent=pct(q.filter(x=&gt;x.hit9).length,n);
- $(&#x27;top1&#x27;).textContent=pct(q.filter(x=&gt;x.top1).length,n);
- $(&#x27;top2&#x27;).textContent=pct(q.filter(x=&gt;x.top2).length,n);
- $(&#x27;top3&#x27;).textContent=pct(q.filter(x=&gt;x.top3hit).length,n);
- const factors=[&#x27;delay&#x27;,&#x27;closeDelay&#x27;,&#x27;totalDelay&#x27;,&#x27;diffDelay&#x27;,&#x27;famDelay&#x27;,&#x27;recentHits&#x27;,&#x27;openCondDelay&#x27;,&#x27;openCondHits&#x27;,&#x27;reverseDelay&#x27;,&#x27;repeatGap&#x27;];
- const names={delay:&#x27;JODI DELAY&#x27;,closeDelay:&#x27;CLOSE DIGIT DELAY&#x27;,totalDelay:&#x27;TOTAL DIGIT DELAY&#x27;,diffDelay:&#x27;DIFFERENCE DELAY&#x27;,famDelay:&#x27;FAMILY DELAY&#x27;,recentHits:&#x27;RECENT HITS&#x27;,openCondDelay:&#x27;OPEN-CONDITIONAL DELAY&#x27;,openCondHits:&#x27;OPEN-CONDITIONAL HITS&#x27;,reverseDelay:&#x27;REVERSE JODI DELAY&#x27;,repeatGap:&#x27;OPEN-CONDITIONAL GAP&#x27;};
- $(&#x27;factorRows&#x27;).innerHTML=factors.map(f=&gt;{
+ $('tests').textContent=res.length;$('qualified').textContent=n;
+ $('nineHit').textContent=pct(q.filter(x=&gt;x.hit9).length,n);
+ $('top1').textContent=pct(q.filter(x=&gt;x.top1).length,n);
+ $('top2').textContent=pct(q.filter(x=&gt;x.top2).length,n);
+ $('top3').textContent=pct(q.filter(x=&gt;x.top3hit).length,n);
+ const factors=['delay','closeDelay','totalDelay','diffDelay','famDelay','recentHits','openCondDelay','openCondHits','reverseDelay','repeatGap'];
+ const names={delay:'JODI DELAY',closeDelay:'CLOSE DIGIT DELAY',totalDelay:'TOTAL DIGIT DELAY',diffDelay:'DIFFERENCE DELAY',famDelay:'FAMILY DELAY',recentHits:'RECENT HITS',openCondDelay:'OPEN-CONDITIONAL DELAY',openCondHits:'OPEN-CONDITIONAL HITS',reverseDelay:'REVERSE JODI DELAY',repeatGap:'OPEN-CONDITIONAL GAP'};
+ $('factorRows').innerHTML=factors.map(f=&gt;{
    const a=q.map(x=&gt;x.factor?.[f]).filter(Boolean);
    return `&lt;tr class=&quot;border-t&quot;&gt;&lt;td class=&quot;p-2 font-black&quot;&gt;${names[f]}&lt;/td&gt;&lt;td class=&quot;p-2 text-center&quot;&gt;${pct(a.filter(x=&gt;x.top1).length,a.length)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center&quot;&gt;${pct(a.filter(x=&gt;x.top2).length,a.length)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center&quot;&gt;${pct(a.filter(x=&gt;x.top3).length,a.length)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center&quot;&gt;${pct(a.filter(x=&gt;x.top3).length,a.length)}&lt;/td&gt;&lt;/tr&gt;`;
- }).join(&#x27;&#x27;);
+ }).join('');
 }
 
 function renderResults(res){
  const q=res.filter(x=&gt;x.qualified).slice().reverse();
- $(&#x27;resultLabel&#x27;).textContent=`${res.length} TARGETS • ${q.length} OPEN-QUALIFIED`;
- $(&#x27;results&#x27;).innerHTML=q.map((x,i)=&gt;`
- &lt;div class=&quot;rounded-xl border ${x.hit9?&#x27;border-emerald-300 bg-emerald-50&#x27;:&#x27;border-slate-200 bg-white&#x27;} p-2&quot;&gt;
+ $('resultLabel').textContent=`${res.length} TARGETS • ${q.length} OPEN-QUALIFIED`;
+ $('results').innerHTML=q.map((x,i)=&gt;`
+ &lt;div class=&quot;rounded-xl border ${x.hit9?'border-emerald-300 bg-emerald-50':'border-slate-200 bg-white'} p-2&quot;&gt;
   &lt;div class=&quot;flex items-center justify-between gap-2&quot;&gt;
    &lt;div class=&quot;text-[9px] font-black&quot;&gt;${esc(x.date)} • ${esc(x.market)}&lt;/div&gt;
-   &lt;span class=&quot;badge ${x.hit9?&#x27;bg-emerald-600 text-white&#x27;:&#x27;bg-rose-100 text-rose-700&#x27;}&quot;&gt;${x.hit9?&#x27;JODI HIT&#x27;:&#x27;JODI MISS&#x27;}&lt;/span&gt;
+   &lt;span class=&quot;badge ${x.hit9?'bg-emerald-600 text-white':'bg-rose-100 text-rose-700'}&quot;&gt;${x.hit9?'JODI HIT':'JODI MISS'}&lt;/span&gt;
   &lt;/div&gt;
   &lt;div class=&quot;grid grid-cols-3 gap-1 mt-2 text-center&quot;&gt;
    &lt;div class=&quot;rounded-lg bg-white border p-1&quot;&gt;&lt;div class=&quot;text-[7px] text-slate-400&quot;&gt;OPEN&lt;/div&gt;&lt;b&gt;${x.open}&lt;/b&gt;&lt;/div&gt;
    &lt;div class=&quot;rounded-lg bg-white border p-1&quot;&gt;&lt;div class=&quot;text-[7px] text-slate-400&quot;&gt;ACTUAL JODI&lt;/div&gt;&lt;b&gt;${x.actual}&lt;/b&gt;&lt;/div&gt;
-   &lt;div class=&quot;rounded-lg bg-white border p-1&quot;&gt;&lt;div class=&quot;text-[7px] text-slate-400&quot;&gt;TOP 3 JODI&lt;/div&gt;&lt;b&gt;${x.top3.map(z=&gt;z.jodi).join(&#x27; • &#x27;)}&lt;/b&gt;&lt;/div&gt;
+   &lt;div class=&quot;rounded-lg bg-white border p-1&quot;&gt;&lt;div class=&quot;text-[7px] text-slate-400&quot;&gt;TOP 3 JODI&lt;/div&gt;&lt;b&gt;${x.top3.map(z=&gt;z.jodi).join(' • ')}&lt;/b&gt;&lt;/div&gt;
   &lt;/div&gt;
- &lt;/div&gt;`).join(&#x27;&#x27;)||&#x27;&lt;div class=&quot;py-8 text-center text-[10px] text-slate-400&quot;&gt;No OPEN-qualified targets.&lt;/div&gt;&#x27;;
+ &lt;/div&gt;`).join('')||'&lt;div class=&quot;py-8 text-center text-[10px] text-slate-400&quot;&gt;No OPEN-qualified targets.&lt;/div&gt;';
 }
 
 async function load(){
  if(loadingPromise)return loadingPromise;
  loadingPromise=(async()=&gt;{
-  $(&#x27;status&#x27;).textContent=&#x27;Loading local database...&#x27;;
+  $('status').textContent='Loading local database...';
   const [ms,rs]=await Promise.all([
-   db.getDocs(db.collection(db,&#x27;markets&#x27;)),
-   db.getDocs(db.collection(db,&#x27;matka_records&#x27;))
+   db.getDocs(db.collection(db,'markets')),
+   db.getDocs(db.collection(db,'matka_records'))
   ]);
   markets=(ms.docs||[]).map(d=&gt;d.data());
   rows=(rs.docs||[]).map(d=&gt;d.data());
-  const sel=$(&#x27;marketSelect&#x27;),old=sel.value;
-  sel.innerHTML=&#x27;&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL ENABLED MARKETS (MERGED)&lt;/option&gt;&#x27;;
+  const sel=$('marketSelect'),old=sel.value;
+  sel.innerHTML='&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL ENABLED MARKETS (MERGED)&lt;/option&gt;';
   markets.filter(enabledMarket).sort((a,b)=&gt;String(a.name).localeCompare(String(b.name))).forEach(m=&gt;{
-   const o=document.createElement(&#x27;option&#x27;);o.value=m.name;o.textContent=m.name;sel.appendChild(o);
+   const o=document.createElement('option');o.value=m.name;o.textContent=m.name;sel.appendChild(o);
   });
   if([...sel.options].some(o=&gt;o.value===old))sel.value=old;
   dataReady=true;
-  $(&#x27;status&#x27;).textContent=`${rows.filter(completed).length} completed records loaded • disabled markets excluded`;
+  $('status').textContent=`${rows.filter(completed).length} completed records loaded • disabled markets excluded`;
   runBacktest();
- })().catch(e=&gt;{$(&#x27;status&#x27;).textContent=&#x27;ERROR: &#x27;+(e.message||e);throw e}).finally(()=&gt;{loadingPromise=null});
+ })().catch(e=&gt;{$('status').textContent='ERROR: '+(e.message||e);throw e}).finally(()=&gt;{loadingPromise=null});
  return loadingPromise;
 }
 
 function runBacktest(){
  if(!dataReady)return;
- const selected=$(&#x27;marketSelect&#x27;).value||&#x27;ALL_MERGED&#x27;;
+ const selected=$('marketSelect').value||'ALL_MERGED';
  let h=rowsForScope(selected);
- const win=$(&#x27;windowSelect&#x27;).value;
+ const win=$('windowSelect').value;
  let targets=h;
- if(win!==&#x27;ALL&#x27;)targets=h.slice(-Number(win));
+ if(win!=='ALL')targets=h.slice(-Number(win));
  const results=[];
  for(const target of targets){
    const idx=h.indexOf(target);
@@ -2197,14 +2218,14 @@ function runBacktest(){
    const r=evaluate(history,target);if(r)results.push(r);
  }
  renderSummary(results);renderResults(results);
- $(&#x27;status&#x27;).textContent=`${results.length} target games tested • ${results.filter(x=&gt;x.qualified).length} OPEN-qualified • ${selected===&#x27;ALL_MERGED&#x27;?&#x27;ALL ENABLED MARKETS&#x27;:selected}`;
+ $('status').textContent=`${results.length} target games tested • ${results.filter(x=&gt;x.qualified).length} OPEN-qualified • ${selected==='ALL_MERGED'?'ALL ENABLED MARKETS':selected}`;
 }
 
-$(&#x27;refreshBtn&#x27;).onclick=()=&gt;load().catch(()=&gt;{});
-$(&#x27;marketSelect&#x27;).onchange=()=&gt;{if(dataReady)runBacktest()};
-$(&#x27;windowSelect&#x27;).onchange=()=&gt;{if(dataReady)runBacktest()};
-$(&#x27;recentWindow&#x27;).onchange=()=&gt;{if(dataReady)runBacktest()};
-window.addEventListener(&#x27;message&#x27;,e=&gt;{if(e.data&amp;&amp;e.data.type===&#x27;BACKTEST_ACTIVATE&#x27;)load().catch(()=&gt;{})});
+$('refreshBtn').onclick=()=&gt;load().catch(()=&gt;{});
+$('marketSelect').onchange=()=&gt;{if(dataReady)runBacktest()};
+$('windowSelect').onchange=()=&gt;{if(dataReady)runBacktest()};
+$('recentWindow').onchange=()=&gt;{if(dataReady)runBacktest()};
+window.addEventListener('message',e=&gt;{if(e.data&amp;&amp;e.data.type==='BACKTEST_ACTIVATE')load().catch(()=&gt;{})});
 load().catch(()=&gt;{});
 &lt;/script&gt;
 &lt;/body&gt;&lt;/html&gt;" id="page-11" style="display:none" title="Backtest"></iframe> <iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;
@@ -2212,7 +2233,7 @@ load().catch(()=&gt;{});
 &lt;title&gt;Auto Result Fetch&lt;/title&gt;&lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
 &lt;style&gt;body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif}.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}&lt;/style&gt;
 &lt;script&gt;
-(function(){function install(){const api=parent&amp;&amp;parent.LocalDB;if(!api)throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);window.__LocalDBProxy=api;window.LocalDB=api;}try{install()}catch(e){if(parent&amp;&amp;parent.LocalDBReady)parent.LocalDBReady.then(install).catch(()=&gt;{});else setTimeout(()=&gt;{try{install()}catch(_){}},80)}})();
+(function(){function install(){const api=parent&amp;&amp;parent.LocalDB;if(!api)throw new Error('Parent LocalDB is not initialized');window.__LocalDBProxy=api;window.LocalDB=api;}try{install()}catch(e){if(parent&amp;&amp;parent.LocalDBReady)parent.LocalDBReady.then(install).catch(()=&gt;{});else setTimeout(()=&gt;{try{install()}catch(_){}},80)}})();
 &lt;/script&gt;&lt;/head&gt;
 &lt;body class=&quot;bg-slate-100 min-h-screen p-3 text-slate-800&quot;&gt;
 &lt;div class=&quot;max-w-4xl mx-auto space-y-3 pb-12&quot;&gt;
@@ -2228,21 +2249,21 @@ load().catch(()=&gt;{});
 &lt;/div&gt;
 &lt;script&gt;
 const $=id=&gt;document.getElementById(id); let timer=null;
-function today(){const d=new Date();return d.getFullYear()+&#x27;-&#x27;+String(d.getMonth()+1).padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+String(d.getDate()).padStart(2,&#x27;0&#x27;)}
-function dateShift(base,n){const d=new Date(base+&#x27;T12:00:00&#x27;);d.setDate(d.getDate()+n);return d.getFullYear()+&#x27;-&#x27;+String(d.getMonth()+1).padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+String(d.getDate()).padStart(2,&#x27;0&#x27;)}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dateShift(base,n){const d=new Date(base+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function targetDateForMarket(market,hasClose){
  const now=new Date();
- const closeTime=String(market.closeTime||&#x27;&#x27;).trim();
+ const closeTime=String(market.closeTime||'').trim();
  const isMidnightClose=/^0[0-2]:[0-5]\d$/.test(closeTime);
  // A result arriving after midnight belongs to the previous market day.
  // MAIN BAZAR is explicitly handled because its close is around 12:10 AM.
- if((norm(market.name)===&#x27;MAIN BAZAR&#x27; || (hasClose &amp;&amp; isMidnightClose)) &amp;&amp; now.getHours()&lt;6){
+ if((norm(market.name)==='MAIN BAZAR' || (hasClose &amp;&amp; isMidnightClose)) &amp;&amp; now.getHours()&lt;6){
    return dateShift(today(),-1);
  }
  return today();
 }
 function mergeResultParts(existing,x,market,targetDate){
- const patch={date:targetDate,marketName:market.name,updatedAt:new Date().toISOString(),source:&#x27;Sara777 Auto Fetch&#x27;};
+ const patch={date:targetDate,marketName:market.name,updatedAt:new Date().toISOString(),source:'Sara777 Auto Fetch'};
  if(/^\d{3}$/.test(x.open)){
    patch.openPana=x.open;
    patch.openAnk=ank(x.open);
@@ -2257,168 +2278,99 @@ function mergeResultParts(existing,x,market,targetDate){
    patch.jodi=String(openAnk)+String(closeAnk);
    patch.difference=(closeAnk-openAnk+10)%10;
  }
- patch.openTime=market.openTime||existing&amp;&amp;existing.openTime||&#x27;00:00&#x27;;
- patch.closeTime=market.closeTime||existing&amp;&amp;existing.closeTime||&#x27;&#x27;;
+ patch.openTime=market.openTime||existing&amp;&amp;existing.openTime||'00:00';
+ patch.closeTime=market.closeTime||existing&amp;&amp;existing.closeTime||'';
  return patch;
 }
-function norm(s){return String(s||&#x27;&#x27;).replace(/&amp;amp;/g,&#x27;&amp;&#x27;).replace(/&amp;#39;/g,&quot;&#x27;&quot;).replace(/&amp;quot;/g,&#x27;&quot;&#x27;).replace(/&amp;nbsp;/g,&#x27; &#x27;).replace(/&lt;[^&gt;]*&gt;/g,&#x27; &#x27;).replace(/\s+/g,&#x27; &#x27;).trim().toUpperCase()}
-function esc(s){return String(s||&#x27;&#x27;).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,m=&gt;({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;,&quot;&#x27;&quot;:&#x27;&amp;#39;&#x27;}[m]))}
+function norm(s){return String(s||'').replace(/&amp;amp;/g,'&amp;').replace(/&amp;#39;/g,&quot;'&quot;).replace(/&amp;quot;/g,'&quot;').replace(/&amp;nbsp;/g,' ').replace(/&lt;[^&gt;]*&gt;/g,' ').replace(/\s+/g,' ').trim().toUpperCase()}
+function esc(s){return String(s||'').replace(/[&amp;&lt;&gt;&quot;']/g,m=&gt;({'&amp;':'&amp;amp;','&lt;':'&amp;lt;','&gt;':'&amp;gt;','&quot;':'&amp;quot;',&quot;'&quot;:'&amp;#39;'}[m]))}
 function ank(p){if(!/^\d{3}$/.test(p))return null;return (Number(p[0])+Number(p[1])+Number(p[2]))%10}
 function parseMarkets(text){
- const clean=text.replace(/&lt;[^&gt;]+&gt;/g,&#x27; &#x27;).replace(/\r/g,&#x27;&#x27;).replace(/\t/g,&#x27; &#x27;);
+ const clean=text.replace(/&lt;[^&gt;]+&gt;/g,' ').replace(/\r/g,'').replace(/\t/g,' ');
  const names=[];
  const rx=/([A-Z][A-Z0-9]*(?:\s+[A-Z0-9]+){0,3})\s+(\d{3})-(\d{2}|\*\*)-(\d{3}|\*{3})/g;
  let m; while((m=rx.exec(clean))){let name=norm(m[1]); if(!names.some(x=&gt;name===x.name)){names.push({name,open:m[2],jodi:m[3],close:m[4]})}}
  return names;
 }
-async function getMarkets(){const s=await LocalDB.getDocs(LocalDB.collection(null,&#x27;markets&#x27;));const a=[];s.forEach(d=&gt;a.push({id:d.id,...d.data()}));return a}
-async function getRecords(){const s=await LocalDB.getDocs(LocalDB.collection(null,&#x27;matka_records&#x27;));const a=[];s.forEach(d=&gt;a.push({id:d.id,...d.data()}));return a}
+async function getMarkets(){const s=await LocalDB.getDocs(LocalDB.collection(null,'markets'));const a=[];s.forEach(d=&gt;a.push({id:d.id,...d.data()}));return a}
+async function getRecords(){const s=await LocalDB.getDocs(LocalDB.collection(null,'matka_records'));const a=[];s.forEach(d=&gt;a.push({id:d.id,...d.data()}));return a}
 function fetchJsonp(api){
  return new Promise((resolve,reject)=&gt;{
-  const cb=&#x27;__sara777_cb_&#x27;+Date.now()+&#x27;_&#x27;+Math.floor(Math.random()*100000);
-  const script=document.createElement(&#x27;script&#x27;);
-  const url=api+(api.includes(&#x27;?&#x27;)?&#x27;&amp;&#x27;:&#x27;?&#x27;)+&#x27;action=fetch&amp;callback=&#x27;+encodeURIComponent(cb)+&#x27;&amp;_=&#x27;+Date.now();
+  const cb='__sara777_cb_'+Date.now()+'_'+Math.floor(Math.random()*100000);
+  const script=document.createElement('script');
+  const url=api+(api.includes('?')?'&amp;':'?')+'action=fetch&amp;callback='+encodeURIComponent(cb)+'&amp;_='+Date.now();
   let done=false;
   const finish=(fn,v)=&gt;{if(done)return;done=true;try{delete window[cb]}catch(_){window[cb]=undefined}if(script.parentNode)script.parentNode.removeChild(script);fn(v)};
   window[cb]=(data)=&gt;finish(resolve,{data,url});
-  script.onerror=()=&gt;finish(reject,new Error(&#x27;JSONP request failed&#x27;));
-  setTimeout(()=&gt;finish(reject,new Error(&#x27;JSONP timeout (20s)&#x27;)),20000);
+  script.onerror=()=&gt;finish(reject,new Error('JSONP request failed'));
+  setTimeout(()=&gt;finish(reject,new Error('JSONP timeout (20s)')),20000);
   script.src=url;
   document.head.appendChild(script);
  });
 }
 async function fetchHtml(){
- const api=$(&#x27;sourceUrl&#x27;).value.trim();
- if(!api)throw new Error(&#x27;Apps Script URL missing&#x27;);
- let last=&#x27;&#x27;;
+ const api=$('sourceUrl').value.trim();
+ if(!api)throw new Error('Apps Script URL missing');
+ let last='';
  try{
   const r=await fetchJsonp(api);
   const data=r.data;
-  if(!data||data.ok!==true)throw new Error(data&amp;&amp;data.error?data.error:&#x27;Invalid API response&#x27;);
-  if(!Array.isArray(data.markets))throw new Error(&#x27;API response has no markets array&#x27;);
+  if(!data||data.ok!==true)throw new Error(data&amp;&amp;data.error?data.error:'Invalid API response');
+  if(!Array.isArray(data.markets))throw new Error('API response has no markets array');
   return r;
  }catch(e){last=e.message||String(e)}
  try{
-  const url=api+(api.includes(&#x27;?&#x27;)?&#x27;&amp;&#x27;:&#x27;?&#x27;)+&#x27;action=fetch&amp;_=&#x27;+Date.now();
-  const r=await fetch(url,{cache:&#x27;no-store&#x27;,redirect:&#x27;follow&#x27;});
-  if(!r.ok)throw new Error(&#x27;HTTP &#x27;+r.status);
+  const url=api+(api.includes('?')?'&amp;':'?')+'action=fetch&amp;_='+Date.now();
+  const r=await fetch(url,{cache:'no-store',redirect:'follow'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
   const data=await r.json();
-  if(!data||data.ok!==true)throw new Error(data&amp;&amp;data.error?data.error:&#x27;Invalid API response&#x27;);
-  if(!Array.isArray(data.markets))throw new Error(&#x27;API response has no markets array&#x27;);
+  if(!data||data.ok!==true)throw new Error(data&amp;&amp;data.error?data.error:'Invalid API response');
+  if(!Array.isArray(data.markets))throw new Error('API response has no markets array');
   return {data,url};
- }catch(e){throw new Error(&#x27;Apps Script: &#x27;+last+&#x27; | Direct: &#x27;+(e.message||e))}
+ }catch(e){throw new Error('Apps Script: '+last+' | Direct: '+(e.message||e))}
 }
-function render(rows){$(&#x27;count&#x27;).textContent=rows.length+&#x27; RESULTS&#x27;;$(&#x27;rows&#x27;).innerHTML=rows.map(x=&gt;`&lt;tr class=&quot;border-b&quot;&gt;&lt;td class=&quot;p-2 font-black&quot;&gt;${esc(x.market)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.date||&#x27;--&#x27;)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.open||&#x27;--&#x27;)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.jodi||&#x27;--&#x27;)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.close||&#x27;--&#x27;)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center font-black ${x.ok?&#x27;text-emerald-600&#x27;:&#x27;text-amber-600&#x27;}&quot;&gt;${esc(x.status)}&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;)}
+function render(rows){$('count').textContent=rows.length+' RESULTS';$('rows').innerHTML=rows.map(x=&gt;`&lt;tr class=&quot;border-b&quot;&gt;&lt;td class=&quot;p-2 font-black&quot;&gt;${esc(x.market)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.date||'--')}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.open||'--')}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.jodi||'--')}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.close||'--')}&lt;/td&gt;&lt;td class=&quot;p-2 text-center font-black ${x.ok?'text-emerald-600':'text-amber-600'}&quot;&gt;${esc(x.status)}&lt;/td&gt;&lt;/tr&gt;`).join('')}
 async function run(testOnly=false){
- $(&#x27;fetchBtn&#x27;).disabled=true;$(&#x27;fetchBtn&#x27;).textContent=&#x27;FETCHING...&#x27;;$(&#x27;status&#x27;).textContent=&#x27;Fetching Sara777...&#x27;;let out=[];
- try{const {data,url}=await fetchHtml();const parsed=(data.markets||[]).map(x=&gt;({name:x.market||x.name||&#x27;&#x27;,open:x.openPanna||x.open||&#x27;&#x27;,jodi:x.jodi||&#x27;&#x27;,close:x.closePanna||x.close||&#x27;&#x27;,complete:x.complete!==false}));if(testOnly){$(&#x27;status&#x27;).textContent=&#x27;✓ Source reachable • &#x27;+parsed.length+&#x27; market results detected • &#x27;+url;render(parsed.map(x=&gt;({...x,market:x.name,status:x.complete?&#x27;DETECTED&#x27;:&#x27;INCOMPLETE&#x27;,ok:!!x.complete})));return}
+ $('fetchBtn').disabled=true;$('fetchBtn').textContent='FETCHING...';$('status').textContent='Fetching Sara777...';let out=[];
+ try{const {data,url}=await fetchHtml();const parsed=(data.markets||[]).map(x=&gt;({name:x.market||x.name||'',open:x.openPanna||x.open||'',jodi:x.jodi||'',close:x.closePanna||x.close||'',complete:x.complete!==false}));if(testOnly){$('status').textContent='✓ Source reachable • '+parsed.length+' market results detected • '+url;render(parsed.map(x=&gt;({...x,market:x.name,status:x.complete?'DETECTED':'INCOMPLETE',ok:!!x.complete})));return}
  const markets=await getMarkets(), records=await getRecords();
  const configured=new Map(markets.map(m=&gt;[norm(m.name),m]));
  for(const x of parsed){
    const market=configured.get(norm(x.name));
    if(!market){continue}
-   const hasOpen=/^\d{3}$/.test(x.open||&#x27;&#x27;);
-   const hasClose=/^\d{3}$/.test(x.close||&#x27;&#x27;);
+   const hasOpen=/^\d{3}$/.test(x.open||'');
+   const hasClose=/^\d{3}$/.test(x.close||'');
    const hasAny=hasOpen||hasClose;
-   const row={market:market.name,open:x.open||&#x27;&#x27;,jodi:x.jodi||&#x27;&#x27;,close:x.close||&#x27;&#x27;,ok:false,status:&#x27;SKIPPED&#x27;,date:&#x27;&#x27;};
-   if(!hasAny){row.status=&#x27;NO RESULT&#x27;;out.push(row);continue}
+   const row={market:market.name,open:x.open||'',jodi:x.jodi||'',close:x.close||'',ok:false,status:'SKIPPED',date:''};
+   if(!hasAny){row.status='NO RESULT';out.push(row);continue}
    const targetDate=targetDateForMarket(market,hasClose);
    row.date=targetDate;
    const found=records.find(r=&gt;r.date===targetDate&amp;&amp;norm(r.marketName)===norm(market.name));
    try{
      const patch=mergeResultParts(found,x,market,targetDate);
      if(found){
-       await LocalDB.updateDoc(LocalDB.doc(null,&#x27;matka_records&#x27;,found.id),patch);
-       row.status=hasOpen&amp;&amp;hasClose?&#x27;UPDATED&#x27;:&#x27;PARTIAL UPDATED&#x27;;
+       await LocalDB.updateDoc(LocalDB.doc(null,'matka_records',found.id),patch);
+       row.status=hasOpen&amp;&amp;hasClose?'UPDATED':'PARTIAL UPDATED';
        row.ok=true;
      }else{
-       await LocalDB.addDoc(LocalDB.collection(null,&#x27;matka_records&#x27;),patch);
-       row.status=hasOpen&amp;&amp;hasClose?&#x27;SAVED&#x27;:&#x27;OPEN SAVED&#x27;;
+       await LocalDB.addDoc(LocalDB.collection(null,'matka_records'),patch);
+       row.status=hasOpen&amp;&amp;hasClose?'SAVED':'OPEN SAVED';
        row.ok=true;
      }
-     row.detail=(hasOpen&amp;&amp;hasClose)?&#x27;OPEN + CLOSE&#x27;:(hasOpen?&#x27;OPEN ONLY&#x27;:&#x27;CLOSE ONLY&#x27;);
-   }catch(e){row.status=&#x27;ERROR&#x27;;row.error=e.message}
+     row.detail=(hasOpen&amp;&amp;hasClose)?'OPEN + CLOSE':(hasOpen?'OPEN ONLY':'CLOSE ONLY');
+   }catch(e){row.status='ERROR';row.error=e.message}
    out.push(row);
  }
- render(out);const good=out.filter(x=&gt;x.ok).length,partial=out.filter(x=&gt;x.ok&amp;&amp;x.status.includes(&#x27;PARTIAL&#x27;)||x.status===&#x27;OPEN SAVED&#x27;).length;const dates=[...new Set(out.filter(x=&gt;x.date).map(x=&gt;x.date))];$(&#x27;status&#x27;).textContent=`✓ ${good} saved/updated • ${partial} partial • ${out.length} configured results checked • ${dates.join(&#x27;, &#x27;)||today()}`;
- }catch(e){$(&#x27;status&#x27;).textContent=&#x27;✕ FETCH ERROR: &#x27;+(e.message||e);render([])}finally{$(&#x27;fetchBtn&#x27;).disabled=false;$(&#x27;fetchBtn&#x27;).textContent=&#x27;FETCH NOW&#x27;}
+ render(out);const good=out.filter(x=&gt;x.ok).length,partial=out.filter(x=&gt;x.ok&amp;&amp;x.status.includes('PARTIAL')||x.status==='OPEN SAVED').length;const dates=[...new Set(out.filter(x=&gt;x.date).map(x=&gt;x.date))];$('status').textContent=`✓ ${good} saved/updated • ${partial} partial • ${out.length} configured results checked • ${dates.join(', ')||today()}`;
+ }catch(e){$('status').textContent='✕ FETCH ERROR: '+(e.message||e);render([])}finally{$('fetchBtn').disabled=false;$('fetchBtn').textContent='FETCH NOW'}
 }
-$(&#x27;fetchBtn&#x27;).onclick=()=&gt;run(false);$(&#x27;testBtn&#x27;).onclick=()=&gt;run(true);
-$(&#x27;autoRefresh&#x27;).onchange=()=&gt;{clearInterval(timer);timer=null;if($(&#x27;autoRefresh&#x27;).checked){timer=setInterval(()=&gt;run(false),Number($(&#x27;interval&#x27;).value)*60000);$(&#x27;status&#x27;).textContent=&#x27;AUTO REFRESH ON • every &#x27;+$(&#x27;interval&#x27;).value+&#x27; min&#x27;}};
-$(&#x27;interval&#x27;).onchange=()=&gt;{if($(&#x27;autoRefresh&#x27;).checked){clearInterval(timer);timer=setInterval(()=&gt;run(false),Number($(&#x27;interval&#x27;).value)*60000)}};
-window.addEventListener(&#x27;message&#x27;,e=&gt;{if(e.data&amp;&amp;e.data.type===&#x27;AUTO_RESULT_ACTIVATE&#x27;)run(false).catch(()=&gt;{})});
-&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" id="page-12" style="display:none" title="Auto Result Fetch"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;
-&lt;html lang=&quot;gu&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1.0&quot;&gt;&lt;title&gt;Weekly Open Digit Backtest&lt;/title&gt;
-&lt;style&gt;
-*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#0f172a;font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif;font-size:13px}.wrap{max-width:1100px;margin:auto;padding:12px}.head,.card{background:#fff;border:1px solid #e2e8f0;border-radius:17px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(15,23,42,.035)}h1{font-size:19px;margin:0 0 5px;font-weight:950;color:#4338ca}.sub{font-size:11px;color:#64748b;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.field label{display:block;font-size:10px;font-weight:900;color:#64748b;margin:0 0 5px}.field select,.field input{width:100%;min-height:40px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;padding:8px;font-size:12px;font-weight:750;color:#0f172a}.btn{border:0;border-radius:11px;background:#4f46e5;color:white;font-weight:950;padding:12px 14px;width:100%;margin-top:10px}.btn.secondary{background:#e2e8f0;color:#334155}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:13px;padding:12px}.stat small{display:block;font-size:10px;color:#64748b;font-weight:850}.stat strong{font-size:23px;display:block;margin-top:3px}.digits{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.digit{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;font-weight:950;background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe}.digit.skip{background:#fff1f2;color:#be123c;border-color:#fecdd3}.status{font-size:11px;color:#64748b;font-weight:750;line-height:1.5;margin-top:8px}.tablewrap{overflow:auto;max-width:100%}table{width:100%;border-collapse:collapse;min-width:750px;font-size:11px}th,td{padding:9px 8px;text-align:left;border-bottom:1px solid #e2e8f0;white-space:nowrap}th{background:#f8fafc;color:#475569;font-size:10px;position:sticky;top:0}.pill{display:inline-block;padding:4px 7px;border-radius:7px;font-size:9px;font-weight:950}.pass{background:#dcfce7;color:#166534}.fail{background:#fee2e2;color:#991b1b}.skipTag{background:#f1f5f9;color:#475569}.muted{color:#64748b}.note{font-size:10px;line-height:1.6;color:#64748b}.hidden{display:none!important}@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.wrap{padding:18px}}
-&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;wrap&quot;&gt;
-&lt;div class=&quot;head&quot;&gt;&lt;h1&gt;📊 Weekly Open Digit Backtest&lt;/h1&gt;&lt;div class=&quot;sub&quot;&gt;દરેક માર્કેટ અને દરેક weekday નો અલગ ટેસ્ટ. માત્ર Open ANK (એક digit) ચેક થશે — Open Pannaના ત્રણ અંકોને નહીં.&lt;/div&gt;&lt;/div&gt;
-&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;grid&quot;&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;MARKET&lt;/label&gt;&lt;select id=&quot;market&quot;&gt;&lt;option value=&quot;ALL&quot;&gt;ALL MARKETS — SEPARATE RESULTS&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;WEEKDAY&lt;/label&gt;&lt;select id=&quot;weekday&quot;&gt;&lt;option value=&quot;ALL&quot;&gt;ALL WEEKDAYS&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;Monday&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;Tuesday&lt;/option&gt;&lt;option value=&quot;3&quot;&gt;Wednesday&lt;/option&gt;&lt;option value=&quot;4&quot;&gt;Thursday&lt;/option&gt;&lt;option value=&quot;5&quot;&gt;Friday&lt;/option&gt;&lt;option value=&quot;6&quot;&gt;Saturday&lt;/option&gt;&lt;option value=&quot;0&quot;&gt;Sunday&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;PANEL TYPE&lt;/label&gt;&lt;select id=&quot;panelType&quot;&gt;&lt;option value=&quot;SP&quot;&gt;SP — SINGLE PANNA&lt;/option&gt;&lt;option value=&quot;DP&quot;&gt;DP — DOUBLE PANNA&lt;/option&gt;&lt;option value=&quot;DIGIT&quot;&gt;DIGIT ONLY — ANY PANEL&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;FROM DATE&lt;/label&gt;&lt;input id=&quot;from&quot; type=&quot;date&quot;&gt;&lt;/div&gt;&lt;div class=&quot;field&quot;&gt;&lt;label&gt;TO DATE&lt;/label&gt;&lt;input id=&quot;to&quot; type=&quot;date&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;button id=&quot;run&quot; class=&quot;btn&quot;&gt;RUN BACKTEST&lt;/button&gt;&lt;button id=&quot;refresh&quot; class=&quot;btn secondary&quot;&gt;REFRESH LOCAL DATABASE&lt;/button&gt;&lt;div id=&quot;status&quot; class=&quot;status&quot;&gt;Local database લોડ થઈ રહ્યું છે…&lt;/div&gt;&lt;/div&gt;
-&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Digit rule — example: previous valid same weekday Jodi = 15&lt;/b&gt;&lt;div class=&quot;sub&quot; style=&quot;margin-top:5px&quot;&gt;Jodi digits 1,5 અને તેમના cutting digits 6,0 છોડવાના. બાકીના 6 digits રમવાના. પછીના valid same weekday નો Open ANK આ 6 માં હોય તો PASS, નહીં તો FAIL.&lt;/div&gt;&lt;div class=&quot;digits&quot; id=&quot;skipDigits&quot;&gt;&lt;/div&gt;&lt;div class=&quot;sub&quot; style=&quot;margin-top:8px&quot;&gt;PLAY DIGITS&lt;/div&gt;&lt;div class=&quot;digits&quot; id=&quot;playDigits&quot;&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;div class=&quot;stats&quot;&gt;&lt;div class=&quot;stat&quot;&gt;&lt;small&gt;TESTED&lt;/small&gt;&lt;strong id=&quot;tested&quot;&gt;0&lt;/strong&gt;&lt;/div&gt;&lt;div class=&quot;stat&quot;&gt;&lt;small&gt;PASS&lt;/small&gt;&lt;strong id=&quot;passed&quot; style=&quot;color:#15803d&quot;&gt;0&lt;/strong&gt;&lt;/div&gt;&lt;div class=&quot;stat&quot;&gt;&lt;small&gt;FAIL&lt;/small&gt;&lt;strong id=&quot;failed&quot; style=&quot;color:#b91c1c&quot;&gt;0&lt;/strong&gt;&lt;/div&gt;&lt;div class=&quot;stat&quot;&gt;&lt;small&gt;PASSING %&lt;/small&gt;&lt;strong id=&quot;rate&quot;&gt;0%&lt;/strong&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Market-wise summary&lt;/b&gt;&lt;div class=&quot;tablewrap&quot; style=&quot;margin-top:8px&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Market&lt;/th&gt;&lt;th&gt;Tested&lt;/th&gt;&lt;th&gt;Pass&lt;/th&gt;&lt;th&gt;Fail&lt;/th&gt;&lt;th&gt;Pass %&lt;/th&gt;&lt;th&gt;Skipped / Missing&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;summary&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;6&quot; class=&quot;muted&quot;&gt;Backtest ચલાવો.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Detailed backtest history&lt;/b&gt;&lt;div class=&quot;note&quot; style=&quot;margin:5px 0 9px&quot;&gt;Source Jodi = એ જ માર્કેટના અગાઉના valid same-weekday recordની Jodi. રજા/record ન હોય તો તે dateનું test ગણાશે નહીં; આગળના valid record માટે જૂના same weekday સુધી પાછા શોધાશે. Target date પર Open ANK ન હોય તો SKIP.&lt;/div&gt;&lt;div class=&quot;tablewrap&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Target Date&lt;/th&gt;&lt;th&gt;Weekday&lt;/th&gt;&lt;th&gt;Market&lt;/th&gt;&lt;th&gt;Source Date&lt;/th&gt;&lt;th&gt;Source Jodi&lt;/th&gt;&lt;th&gt;Skipped Digits&lt;/th&gt;&lt;th&gt;Play Digits&lt;/th&gt;&lt;th&gt;Open Panna&lt;/th&gt;&lt;th&gt;Panel Type&lt;/th&gt;&lt;th&gt;Open ANK&lt;/th&gt;&lt;th&gt;Result&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;history&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;11&quot; class=&quot;muted&quot;&gt;No backtest results yet.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;/div&gt;
-&lt;script&gt;
-(async function(){
- const $=id=&gt;document.getElementById(id);let markets=[],records=[],results=[];
- const days=[&#x27;Sunday&#x27;,&#x27;Monday&#x27;,&#x27;Tuesday&#x27;,&#x27;Wednesday&#x27;,&#x27;Thursday&#x27;,&#x27;Friday&#x27;,&#x27;Saturday&#x27;];
- const pad=n=&gt;String(n).padStart(2,&#x27;0&#x27;);
- const dateObj=s=&gt;{const m=String(s||&#x27;&#x27;).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):null};
- const weekday=s=&gt;{const d=dateObj(s);return d?d.getUTCDay():-1};
- const sumDigit=p=&gt;/^\d{3}$/.test(String(p||&#x27;&#x27;))?(String(p).split(&#x27;&#x27;).reduce((a,b)=&gt;a+Number(b),0)%10):null;
- const ank=(r,side)=&gt;{const direct=r[side+&#x27;Ank&#x27;];if(direct!==undefined&amp;&amp;direct!==null&amp;&amp;String(direct).trim()!==&#x27;&#x27;&amp;&amp;Number.isFinite(Number(direct))&amp;&amp;Number(direct)&gt;=0&amp;&amp;Number(direct)&lt;=9)return Number(direct);return sumDigit(r[side===&#x27;open&#x27;?&#x27;openPana&#x27;:&#x27;closePana&#x27;]??r[side===&#x27;open&#x27;?&#x27;openPanna&#x27;:&#x27;closePanna&#x27;]);};
- const getJodi=r=&gt;{let j=String(r.jodi??&#x27;&#x27;).trim();if(/^\d{2}$/.test(j))return j;const o=ank(r,&#x27;open&#x27;),c=ank(r,&#x27;close&#x27;);return o!==null&amp;&amp;c!==null?String(o)+String(c):null;};
- const cutting=d=&gt;(Number(d)+5)%10;
- // SP = all three panna digits are different; DP = exactly one pair repeats. Triple panna is neither SP nor DP.
- function pannaType(r){const p=String(r.openPana??r.openPanna??'').trim();if(!/^\d{3}$/.test(p))return null;const unique=new Set(p.split('')).size;return unique===3?'SP':(unique===2?'DP':'TRIPLE');}
- // Red Jodi: both digits belong to the same digit/cutting pair (e.g. 11, 16, 61, 66).
- function isRedJodi(j){if(!/^\d{2}$/.test(String(j||&#x27;&#x27;)))return false;const a=Number(j[0]),b=Number(j[1]);return b===a||b===cutting(a)||a===cutting(b);}
- function digitsFor(j){const skip=new Set([Number(j[0]),Number(j[1]),cutting(j[0]),cutting(j[1])]);return {skip:[...skip].sort((a,b)=&gt;a-b),play:[0,1,2,3,4,5,6,7,8,9].filter(d=&gt;!skip.has(d))};}
- async function load(){
-   $(&#x27;status&#x27;).textContent=&#x27;Local database વાંચી રહ્યા છીએ…&#x27;;await parent.LocalDBReady;
-   const db=parent.LocalDB;const [ms,rs]=await Promise.all([db.getDocs(db.collection(&#x27;markets&#x27;)),db.getDocs(db.collection(&#x27;matka_records&#x27;))]);
-   markets=ms.docs.map(d=&gt;({id:d.id,...d.data()})).filter(m=&gt;m&amp;&amp;m.name&amp;&amp;m.enabled!==false).sort((a,b)=&gt;String(a.name).localeCompare(String(b.name)));
-   records=rs.docs.map(d=&gt;({id:d.id,...d.data()})).filter(r=&gt;r&amp;&amp;r.date&amp;&amp;r.marketName).sort((a,b)=&gt;String(a.date).localeCompare(String(b.date)));
-   const prev=$(&#x27;market&#x27;).value;$(&#x27;market&#x27;).innerHTML=&#x27;&lt;option value=&quot;ALL&quot;&gt;ALL MARKETS — SEPARATE RESULTS&lt;/option&gt;&#x27;;
-   markets.forEach(m=&gt;{const o=document.createElement(&#x27;option&#x27;);o.value=m.name;o.textContent=m.name;$(&#x27;market&#x27;).appendChild(o)});if([...$(&#x27;market&#x27;).options].some(o=&gt;o.value===prev))$(&#x27;market&#x27;).value=prev;
-   const dates=records.map(r=&gt;r.date).filter(x=&gt;dateObj(x)).sort();if(dates.length){$(&#x27;from&#x27;).value=$(&#x27;from&#x27;).value||dates[0];$(&#x27;to&#x27;).value=$(&#x27;to&#x27;).value||dates[dates.length-1];}
-   $(&#x27;status&#x27;).textContent=`${markets.length} markets • ${records.length} saved records • ${db.counts?((await db.counts()).mode||&#x27;local database&#x27;): &#x27;local database&#x27;}`;
-   example();
- }
- function example(){const x=digitsFor(&#x27;15&#x27;);$(&#x27;skipDigits&#x27;).innerHTML=x.skip.map(d=&gt;`&lt;span class=&quot;digit skip&quot;&gt;${d}&lt;/span&gt;`).join(&#x27;&#x27;);$(&#x27;playDigits&#x27;).innerHTML=x.play.map(d=&gt;`&lt;span class=&quot;digit&quot;&gt;${d}&lt;/span&gt;`).join(&#x27;&#x27;);}
- function run(){
-  const from=$(&#x27;from&#x27;).value||&#x27;0000-01-01&#x27;,to=$(&#x27;to&#x27;).value||&#x27;9999-12-31&#x27;,sel=$(&#x27;market&#x27;).value,wd=$(&#x27;weekday&#x27;).value;
-  if(from&gt;to){$(&#x27;status&#x27;).textContent=&#x27;ERROR: From Date, To Date કરતાં મોટી ન હોઈ શકે.&#x27;;return;}
-  const selectedPanel=$(&#x27;panelType&#x27;).value||&#x27;SP&#x27;;
-  // SP/DP modes require the selected panna type AND a playable Open ANK. DIGIT mode checks only the Open ANK and ignores panna type.
-  const scoped=records.filter(r=&gt;(sel===&#x27;ALL&#x27;||r.marketName===sel)&amp;&amp;r.date&gt;=from&amp;&amp;r.date&lt;=to&amp;&amp;weekday(r.date)&gt;=0&amp;&amp;(wd===&#x27;ALL&#x27;||weekday(r.date)===Number(wd)));
-  const all=records.filter(r=&gt;(sel===&#x27;ALL&#x27;||r.marketName===sel)&amp;&amp;weekday(r.date)&gt;=0).slice().sort((a,b)=&gt;a.date.localeCompare(b.date));
-  const grouped=new Map();for(const r of all){if(!grouped.has(r.marketName))grouped.set(r.marketName,[]);grouped.get(r.marketName).push(r);}
-  results=[];let skipped=0;
-  for(const target of scoped){const day=weekday(target.date),rows=grouped.get(target.marketName)||[];
-   const sourceCandidates=rows.filter(r=&gt;r.date&lt;target.date&amp;&amp;weekday(r.date)===day&amp;&amp;getJodi(r)!==null).sort((a,b)=&gt;b.date.localeCompare(a.date));
-   const source=sourceCandidates[0];const open=ank(target,&#x27;open&#x27;);const targetJodi=getJodi(target);const sourceJodi=source?getJodi(source):null;
-   if(!source||open===null){results.push({target,day,source,open,jodi:sourceJodi,targetJodi,status:&#x27;SKIP&#x27;,reason:!source?&#x27;No previous valid same-weekday Jodi&#x27;:&#x27;Open ANK missing&#x27;});skipped++;continue;}
-   // IMPORTANT: Red Jodi rule applies ONLY to the source Jodi (previous valid same weekday). Never inspect target/current-week Jodi for skipping. Example: source Jodi 49 is red because 4 and 9 are a cutting pair, so skip this target game before generating playable digits.
-   if(isRedJodi(sourceJodi)){results.push({target,day,source,open,jodi:sourceJodi,targetJodi,status:&#x27;SKIP&#x27;,reason:`Source Jodi is Red Jodi (${sourceJodi})`});skipped++;continue;}
-   const jodi=sourceJodi,sets=digitsFor(jodi),actualPanel=pannaType(target),digitHit=sets.play.includes(open),panelHit=selectedPanel===&#x27;DIGIT&#x27;?true:actualPanel===selectedPanel,pass=selectedPanel===&#x27;DIGIT&#x27;?digitHit:(panelHit&amp;&amp;digitHit);
-   const reason=selectedPanel!==&#x27;DIGIT&#x27;&amp;&amp;!panelHit?`Panel mismatch: ${actualPanel||&#x27;unknown&#x27;} (wanted ${selectedPanel})`:(!digitHit?`Open ANK ${open} is not in playable digits`:&#x27;&#x27;);
-   results.push({target,day,source,open,jodi,sets,actualPanel,digitHit,panelHit,status:pass?&#x27;PASS&#x27;:&#x27;FAIL&#x27;,reason});
-  }
-  const pass=results.filter(r=&gt;r.status===&#x27;PASS&#x27;).length,fail=results.filter(r=&gt;r.status===&#x27;FAIL&#x27;).length,tested=pass+fail;
-  $(&#x27;tested&#x27;).textContent=tested;$(&#x27;passed&#x27;).textContent=pass;$(&#x27;failed&#x27;).textContent=fail;$(&#x27;rate&#x27;).textContent=(tested?(pass/tested*100):0).toFixed(2)+&#x27;%&#x27;;
-  const names=sel===&#x27;ALL&#x27;?markets.map(m=&gt;m.name):[sel];
-  $(&#x27;summary&#x27;).innerHTML=names.map(name=&gt;{const rr=results.filter(r=&gt;r.target.marketName===name),p=rr.filter(r=&gt;r.status===&#x27;PASS&#x27;).length,f=rr.filter(r=&gt;r.status===&#x27;FAIL&#x27;).length,sk=rr.filter(r=&gt;r.status===&#x27;SKIP&#x27;).length;return `&lt;tr&gt;&lt;td&gt;&lt;b&gt;${esc(name)}&lt;/b&gt;&lt;/td&gt;&lt;td&gt;${p+f}&lt;/td&gt;&lt;td&gt;${p}&lt;/td&gt;&lt;td&gt;${f}&lt;/td&gt;&lt;td&gt;${p+f?(p/(p+f)*100).toFixed(2):&#x27;0.00&#x27;}%&lt;/td&gt;&lt;td&gt;${sk}&lt;/td&gt;&lt;/tr&gt;`}).join(&#x27;&#x27;)||&#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;No markets found.&lt;/td&gt;&lt;/tr&gt;&#x27;;
-  $(&#x27;history&#x27;).innerHTML=results.slice().reverse().map(r=&gt;`&lt;tr&gt;&lt;td&gt;${esc(r.target.date)}&lt;/td&gt;&lt;td&gt;${days[r.day]}&lt;/td&gt;&lt;td&gt;${esc(r.target.marketName)}&lt;/td&gt;&lt;td&gt;${r.source?esc(r.source.date):&#x27;—&#x27;}&lt;/td&gt;&lt;td&gt;${r.jodi|| (r.source?getJodi(r.source):&#x27;—&#x27;)}&lt;/td&gt;&lt;td&gt;${r.sets?r.sets.skip.join(&#x27;, &#x27;):&#x27;—&#x27;}&lt;/td&gt;&lt;td&gt;${r.sets?r.sets.play.join(&#x27;, &#x27;):&#x27;—&#x27;}&lt;/td&gt;&lt;td&gt;${esc(r.target.openPana??r.target.openPanna??&#x27;—&#x27;)}&lt;/td&gt;&lt;td&gt;${r.actualPanel||&#x27;—&#x27;}&lt;/td&gt;&lt;td&gt;${r.open===null?&#x27;—&#x27;:r.open}&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;pill ${r.status===&#x27;PASS&#x27;?&#x27;pass&#x27;:r.status===&#x27;FAIL&#x27;?&#x27;fail&#x27;:&#x27;skipTag&#x27;}&quot;&gt;${r.status}${r.reason?&#x27; • &#x27;+esc(r.reason):&#x27;&#x27;}&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;)||&#x27;&lt;tr&gt;&lt;td colspan=&quot;11&quot; class=&quot;muted&quot;&gt;Selected date rangeમાં records મળ્યા નથી.&lt;/td&gt;&lt;/tr&gt;&#x27;;
-  $(&#x27;status&#x27;).textContent=`Backtest complete • ${results.length} records checked • ${tested} tested • ${skipped} skipped • ${sel===&#x27;ALL&#x27;?&#x27;each market separately&#x27;:sel} • PASS rule: ${selectedPanel===&#x27;DIGIT&#x27;?&#x27;playable Open ANK only (any panel)&#x27;:selectedPanel+&#x27; panel + playable Open ANK&#x27;}`;
- }
- function esc(v){return String(v??&#x27;&#x27;).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,c=&gt;({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;,&quot;&#x27;&quot;:&#x27;&amp;#39;&#x27;}[c]));}
- $(&#x27;run&#x27;).onclick=run;$(&#x27;refresh&#x27;).onclick=()=&gt;load().catch(e=&gt;$(&#x27;status&#x27;).textContent=&#x27;LOAD ERROR: &#x27;+(e.message||e));
- try{await load();}catch(e){$(&#x27;status&#x27;).textContent=&#x27;LOAD ERROR: &#x27;+(e.message||e);}
-})();
-&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" id="page-13" style="display:none" title="Weekly Open Digit Backtest"></iframe>
- <nav class="bottom-nav">
+$('fetchBtn').onclick=()=&gt;run(false);$('testBtn').onclick=()=&gt;run(true);
+$('autoRefresh').onchange=()=&gt;{clearInterval(timer);timer=null;if($('autoRefresh').checked){timer=setInterval(()=&gt;run(false),Number($('interval').value)*60000);$('status').textContent='AUTO REFRESH ON • every '+$('interval').value+' min'}};
+$('interval').onchange=()=&gt;{if($('autoRefresh').checked){clearInterval(timer);timer=setInterval(()=&gt;run(false),Number($('interval').value)*60000)}};
+window.addEventListener('message',e=&gt;{if(e.data&amp;&amp;e.data.type==='AUTO_RESULT_ACTIVATE')run(false).catch(()=&gt;{})});
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" id="page-12" style="display:none" title="Auto Result Fetch"></iframe><iframe #c7d2fe}.digit.skip{background:#fff1f2;color:#be123c;border-color:#fecdd3}.status{font-size:11px;color:#64748b;font-weight:750;line-height:1.5;margin-top:8px}.tablewrap{overflow:auto;max-width:100%}table{width:100%;border-collapse:collapse;min-width:750px;font-size:11px}th,td{padding:9px="" #cbd5e1;border-radius:10px;background:#fff;padding:8px;font-size:12px;font-weight:750;color:#0f172a}.btn{border:0;border-radius:11px;background:#4f46e5;color:white;font-weight:950;padding:12px="" #e2e8f0;border-radius:13px;padding:12px}.stat="" #e2e8f0;border-radius:17px;padding:14px;margin-bottom:10px;box-shadow:0="" #e2e8f0;white-space:nowrap}th{background:#f8fafc;color:#475569;font-size:10px;position:sticky;top:0}.pill{display:inline-block;padding:4px="" $="id=&gt;document.getElementById(id);let" $('history').innerhtml="results.slice().reverse().map(r=&gt;`&lt;tr&gt;&lt;td&gt;${esc(r.target.date)}&lt;/td&gt;&lt;td&gt;${days[r.day]}&lt;/td&gt;&lt;td&gt;${esc(r.target.marketName)}&lt;/td&gt;&lt;td&gt;${r.source?esc(r.source.date):'—'}&lt;/td&gt;&lt;td&gt;${r.jodi||" $('run').onclick="run;$('refresh').onclick=()=&gt;load().catch(e=&gt;$('status').textContent='LOAD" $('status').textcontent="`Backtest" $('summary').innerhtml="names.map(name=&gt;{const" $('tested').textcontent="tested;$('passed').textContent=pass;$('failed').textContent=fail;$('rate').textContent=(tested?(pass/tested*100):0).toFixed(2)+'%';" ${({sp_odd:'sp="" ${actualpanel||'unknown'}="" ${close}="" ${db.counts?((await="" ${open}="" ${records.length}="" ${results.length}="" ${rule.panel})`:(!digithit?`open="" ${rule.parity?'odd':'even'})`:'');="" ${sel="ALL" ${selectedpanel})`:(!digithit?`open="" ${skipped}="" ${tested}="" %&lt;="" &gt;="" &gt;${d}&lt;="" &gt;${r.status}${r.reason?'="" &gt;&lt;="" &gt;&lt;b&gt;detailed="" &gt;&lt;b&gt;digit="" &gt;&lt;b&gt;market-wise="" &gt;&lt;div="" &gt;&lt;h1&gt;📊="" &gt;&lt;label&gt;from="" &gt;&lt;label&gt;market&lt;="" &gt;&lt;label&gt;panel="" &gt;&lt;label&gt;to="" &gt;&lt;label&gt;weekday&lt;="" &gt;&lt;meta="" &gt;&lt;option="" &gt;&lt;small&gt;fail&lt;="" &gt;&lt;small&gt;pass&lt;="" &gt;&lt;small&gt;passing="" &gt;&lt;small&gt;tested&lt;="" &gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;market&lt;="" &gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;target="" &gt;&lt;title&gt;weekly="" &gt;&lt;tr&gt;&lt;td="" &gt;0%&lt;="" &gt;0&lt;="" &gt;all="" &gt;backtest="" &gt;close="" &gt;digit="" &gt;dp="" &gt;friday&lt;="" &gt;jodi="" &gt;local="" &gt;monday&lt;="" &gt;no="" &gt;play="" &gt;refresh="" &gt;run="" &gt;saturday&lt;="" &gt;selected="" &gt;source="" &gt;sp="" &gt;sunday&lt;="" &gt;thursday&lt;="" &gt;tuesday&lt;="" &gt;wednesday&lt;="" &gt;દરેક="" &lt;="" &lt;div="" &lt;script&gt;="" &lt;style&gt;="" '):'—'}&lt;="" '+(e.message||e));="" '+esc(r.reason):''}&lt;="" 'local="" (${sourcejodi})`});skipped++;continue;}="" (any="" (async="" (e.g.="" (p+f)*100).tofixed(2):'0.00'}%&lt;="" (r.source?getjodi(r.source):'—')}&lt;="" (wanted="" (એક="" ){="" *{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#0f172a;font-family:system-ui,-apple-system,blinkmacsystemfont,"segoe="" +="" +(e.message||e);}="" .test(string(j||'')))return="" 0="" 0,2,4,6,8&lt;="" 1,3,5,7,9&lt;="" 1,5="" 11,="" 14px;width:100%;margin-top:10px}.btn.secondary{background:#e2e8f0;color:#334155}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{background:#f8fafc;border:1px="" 16,="" 2px="" 5px;font-weight:950;color:#4338ca}.sub{font-size:11px;color:#64748b;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.field="" 5px}.field="" 6="" 6,0="" 61,="" 66).="" 7px;border-radius:7px;font-size:9px;font-weight:950}.pass{background:#dcfce7;color:#166534}.fail{background:#fee2e2;color:#991b1b}.skiptag{background:#f1f5f9;color:#475569}.muted{color:#64748b}.note{font-size:10px;line-height:1.6;color:#64748b}.hidden{display:none!important}@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.wrap{padding:18px}}="" 8px="" 8px;text-align:left;border-bottom:1px="" ;await="" ;return;}="" ?'each="" ?'openpana':'closepana']??r[side="open" ?'openpanna':'closepanna']);};="" [&amp;&lt;&gt;"']="" [ms,rs]="await" ^\d{2}$="" `&lt;tr&gt;&lt;td&gt;&lt;b&gt;${esc(name)}&lt;="" a="" actualpanel="pannaType(target);" after="" all="records.filter(r=&gt;(sel==='ALL'||r.marketName===sel)&amp;&amp;weekday(r.date)&gt;=0).slice().sort((a,b)=&gt;a.date.localeCompare(b.date));" all){if(!grouped.has(r.marketname))grouped.set(r.marketname,[]);grouped.get(r.marketname).push(r);}="" among="" and="" ank="" ank&lt;="" ank',digit:'playable="" ank',dp:'dp="" ank',dp_even:'dp="" ank',dp_odd:'dp="" ank',sp_even:'sp="" ank'})[selectedpanel]}`;="" ank.="" ank;="" are="" async="" b="a||b===cutting(a)||a===cutting(b);}" b&gt;&lt;="" b&gt;&lt;div="" backtest="" backtest&lt;="" belong="" body&gt;&lt;="" both="" button&gt;&lt;button="" button&gt;&lt;div="" charset="UTF-8" check.="" checked="" checks="" class="muted" close="" closehit="play.includes(close);" colspan="12" complete="" const="" content="width=device-width,initial-scale=1.0" continue;="" cutting="" d="dateObj(s);return" d?d.getutcday():-1};="" data-srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=" database="" database&lt;="" database'):="" database'}`;="" date="" date&lt;="" date(date.utc(+m[1],+m[2]-1,+m[3])):null};="" dateobj="s=&gt;{const" dates="records.map(r=&gt;r.date).filter(x=&gt;dateObj(x)).sort();if(dates.length){$('from').value=$('from').value||dates[0];$('to').value=$('to').value||dates[dates.length-1];}" dateનું="" day="weekday(target.date),rows=grouped.get(target.marketName)||[];" days="['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];" db="parent.LocalDB;const" db.counts()).mode||'local="" did="" different;="" digit="" digit)="" digit.="" digits="" digits&lt;="" digits`,sourceopen,closehit});="" digits`:'');="" digitsfor(j){const="" direct="r[side+'Ank'];if(direct!==undefined&amp;&amp;direct!==null&amp;&amp;String(direct).trim()!==''&amp;&amp;Number.isFinite(Number(direct))&amp;&amp;Number(direct)&gt;=0&amp;&amp;Number(direct)&lt;=9)return" div&gt;="" div&gt;&lt;="" div&gt;&lt;button="" div&gt;&lt;div="" do="" double="" dp="" dp.="" error:="" esc(v){return="" even="" example();="" example(){const="" example:="" exclude="" excluded="[sourceOpen,cutting(sourceOpen)].sort((a,b)=&gt;a-b)," excluded',sp:'sp="" fail.&lt;="" false;const="" for="" for(const="" found.&lt;="" four="" from="$('from').value||'0000-01-01',to=$('to').value||'9999-12-31',sel=$('market').value,wd=$('weekday').value;" function="" function(){="" g,c="&gt;({'&amp;':'&amp;amp;','&lt;':'&amp;lt;','&gt;':'&amp;gt;','&quot;':'&amp;quot;',&quot;'&quot;:'&amp;#39;'}[c]));}" game's="" getjodi="r=&gt;{let" grouped="new" gu"&gt;&lt;head&gt;&lt;meta="" h1&gt;&lt;div="" has="" head&gt;&lt;body&gt;&lt;div="" history&lt;="" html&gt;"="" id="page-13" if(!play.includes(open)){results.push({target,day,source,open,close,jodi:sourcejodi,targetjodi,sets:{skip:excluded,play},actualpanel,status:'skip',reason:`open="" if(!source||open="null){results.push({target,day,source,open,jodi:sourceJodi,targetJodi,status:'SKIP',reason:!source?'No" if(!source||sourceopen="null){results.push({target,day,source,open,close,jodi:sourceJodi,targetJodi,status:'SKIP',reason:'Source" if(from&gt;to){$('status').textcontent="ERROR: From Date, To Date કરતાં મોટી ન હોઈ શકે." if(isredjodi(sourcejodi)){results.push({target,day,source,open,jodi:sourcejodi,targetjodi,status:'skip',reason:`source="" if(open="null||!target.openPana&amp;&amp;!target.openPanna){results.push({target,day,source:null,open,jodi:null,targetJodi,status:'SKIP',reason:'Required" if(paritymodes[selectedpanel]){="" if(selectedpanel="CLOSE_AFTER_OPEN" ignores="" in="" independent="" input{width:100%;min-height:40px;border:1px="" is="" isredjodi(j){if(!="" its="" j="String(r.jodi??'').trim();if(/^\d{2}$/.test(j))return" j;const="" jodi="sourceJodi,sets=digitsFor(jodi),digitHit=sets.play.includes(open),panelHit=selectedPanel==='DIGIT'?true:actualPanel===selectedPanel,pass=selectedPanel==='DIGIT'?digitHit:(panelHit&amp;&amp;digitHit);" jodi&lt;="" jodi':'open="" jodi.="" jodi:="" label&gt;&lt;input="" label&gt;&lt;select="" label{display:block;font-size:10px;font-weight:900;color:#64748b;margin:0="" load();}catch(e){$('status').textcontent="LOAD ERROR: " load(){="" local="" m="String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return" m?new="" map();for(const="" market="" markets="" markets.foreach(m="&gt;{const" mismatch:="" missing&lt;="" missing',actualpanel});skipped++;continue;}="" missing'});skipped++;continue;}="" mode="" modes="" name="viewport" names="sel==='ALL'?markets.map(m=&gt;m.name):[sel];" neither="" never="" no="" nor="" not="" null;const="" number(direct);return="" o="document.createElement('option');o.value=m.name;o.textContent=m.name;$('market').appendChild(o)});if([...$('market').options].some(o=&gt;o.value===prev))$('market').value=prev;" o!="null&amp;&amp;c!==null?String(o)+String(c):null;};" odd="" of="" one="" only="" only:="" open="" option&gt;&lt;="" option&gt;&lt;option="" option&gt;';="" p="String(r.openPana??r.openPanna??'').trim();if(!/^\d{3}$/.test(p))return" pad="n=&gt;String(n).padStart(2,'0');" pair="" panel="" panel)',close_after_open:'close="" panna="" panna&lt;="" pannatype(r){const="" pannaના="" parent.localdbready;="" parity="" paritymodes="{SP_ODD:{panel:'SP',parity:1},SP_EVEN:{panel:'SP',parity:0},DP_ODD:{panel:'DP',parity:1},DP_EVEN:{panel:'DP',parity:0}};" pass="" pass,="" pass;="" passes&lt;="" passes;="" play="[0,1,2,3,4,5,6,7,8,9].filter(d=&gt;!excluded.includes(d));" playable="" playable-digit="" played`,sourceopen});skipped++;continue;}="" prev="$('market').value;$('market').innerHTML='&lt;option" previous="" promise.all([db.getdocs(db.collection('markets')),db.getdocs(db.collection('matka_records'))]);="" r="" rangeમાં="" reason="selectedPanel!=='DIGIT'&amp;&amp;!panelHit?`Panel" record="" records="" recordની="" red="" red-jodi="" red;="" remaining="" repeats.="" require="" result="" results="[];let" results&lt;="" results.push({target,day,source,open,close,jodi:sourcejodi,targetjodi,sets:{skip:excluded,play},actualpanel,status:closehit?'pass':'fail',reason:closehit?'':`close="" results.push({target,day,source,open,jodi,sets,actualpanel,digithit,panelhit,status:pass?'pass':'fail',reason});="" results.push({target,day,source:null,open,jodi:null,sets:null,actualpanel,digithit,panelhit,status:pass?'pass':'fail',reason});continue;="" rgba(15,23,42,.035)}h1{font-size:19px;margin:0="" rr="results.filter(r=&gt;r.target.marketName===name),p=rr.filter(r=&gt;r.status==='PASS').length,f=rr.filter(r=&gt;r.status==='FAIL').length,sk=rr.filter(r=&gt;r.status==='SKIP').length;return" rule="parityModes[selectedPanel],panelHit=actualPanel===rule.panel,digitHit=(open%2)===rule.parity,pass=panelHit&amp;&amp;digitHit;" rule:="" run(){="" same="" same-weekday="" saved="" scoped="records.filter(r=&gt;(sel==='ALL'||r.marketName===sel)&amp;&amp;r.date&gt;=from&amp;&amp;r.date&lt;=to&amp;&amp;weekday(r.date)&gt;=0&amp;&amp;(wd==='ALL'||weekday(r.date)===Number(wd)));" scoped){const="" script&gt;&lt;="" select&gt;&lt;="" select,.field="" selected="" selectedpanel="$('panelType').value||'SP';" selection="" separate="" separately':sel}="" set([number(j[0]),number(j[1]),cutting(j[0]),cutting(j[1])]);return="" set(p.split('')).size;return="" single="" skip="" skip.&lt;="" skipped="" skipping.="" small&gt;&lt;strong="" small{display:block;font-size:10px;color:#64748b;font-weight:850}.stat="" solid="" source="" source-jodi="" sourcecandidates="rows.filter(r=&gt;r.date&lt;target.date&amp;&amp;weekday(r.date)===day&amp;&amp;getJodi(r)!==null).sort((a,b)=&gt;b.date.localeCompare(a.date));" sourcejodi="source?getJodi(source):null;" sourceopen="source?ank(source,'open'):null," sp="" span&gt;&lt;="" span&gt;`).join('');$('playdigits').innerhtml="x.play.map(d=&gt;`&lt;span" span&gt;`).join('');}="" string(v??'').replace(="" strong&gt;&lt;="" strong{font-size:23px;display:block;margin-top:3px}.digits{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.digit{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;font-weight:950;background:#eef2ff;color:#4338ca;border:1px="" style="display:none" style&gt;&lt;="" sumdigit="p=&gt;/^\d{3}$/.test(String(p||''))?(String(p).split('').reduce((a,b)=&gt;a+Number(b),0)%10):null;" sumdigit(r[side="open" summary&lt;="" table&gt;&lt;="" target="" targetjodi="getJodi(target);const" tbody&gt;&lt;="" td&gt;&lt;="" td&gt;&lt;td&gt;${esc(r.target.openpana??r.target.openpanna??'—')}&lt;="" td&gt;&lt;td&gt;${f}&lt;="" td&gt;&lt;td&gt;${p+f?(p="" td&gt;&lt;td&gt;${p+f}&lt;="" td&gt;&lt;td&gt;${p}&lt;="" td&gt;&lt;td&gt;${r.actualpanel||'—'}&lt;="" td&gt;&lt;td&gt;${r.open="null?'—':r.open}&lt;/td&gt;&lt;td&gt;${r.close===null||r.close===undefined?'—':r.close}&lt;/td&gt;&lt;td&gt;&lt;span" td&gt;&lt;td&gt;${r.sets?r.sets.play.join(',="" td&gt;&lt;td&gt;${r.sets?r.sets.skip.join(',="" td&gt;&lt;td&gt;${sk}&lt;="" test="" tested="" th&gt;&lt;="" th&gt;&lt;th&gt;close="" th&gt;&lt;th&gt;fail&lt;="" th&gt;&lt;th&gt;market&lt;="" th&gt;&lt;th&gt;open="" th&gt;&lt;th&gt;panel="" th&gt;&lt;th&gt;pass="" th&gt;&lt;th&gt;pass&lt;="" th&gt;&lt;th&gt;play="" th&gt;&lt;th&gt;result&lt;="" th&gt;&lt;th&gt;skipped="" th&gt;&lt;th&gt;source="" th&gt;&lt;th&gt;tested&lt;="" th&gt;&lt;th&gt;weekday&lt;="" that="" the="" thead&gt;&lt;tbody="" these="" three="" title="Weekly Open Digit Backtest" title&gt;="" to="" tr&gt;&lt;="" tr&gt;';="" tr&gt;`).join('')||'&lt;tr&gt;&lt;td="" tr&gt;`}).join('')||'&lt;tr&gt;&lt;td="" triple="" try{await="" type="" type&lt;="" type.="" ui",sans-serif;font-size:13px}.wrap{max-width:1100px;margin:auto;padding:12px}.head,.card{background:#fff;border:1px="" unique="3?'SP':(unique===2?'DP':'TRIPLE');}" use="" used="" valid="" value="ALL" we="" weekday="s=&gt;{const" weekdays&lt;="" weekly="" when="" wrong="" x="digitsFor('15');$('skipDigits').innerHTML=x.skip.map(d=&gt;`&lt;span" yet.&lt;="" {skip:[...skip].sort((a,b)="&gt;a-b),play:[0,1,2,3,4,5,6,7,8,9].filter(d=&gt;!skip.has(d))};}" }="" })();="" અંકોને="" અગાઉના="" અને="" અલગ="" આ="" આગળના="" ગણાશે="" ચલાવો.&lt;="" ચેક="" છે…&lt;="" છોડવાના.="" જ="" જૂના="" ટેસ્ટ.="" તે="" તેમના="" તો="" ત્રણ="" થઈ="" થશે="" દરેક="" ન="" નથી.&lt;="" નહીં="" નહીં.&lt;="" નહીં;="" નો="" પછીના="" પર="" પાછા="" બાકીના="" મળ્યા="" માં="" માટે="" માત્ર="" માર્કેટ="" માર્કેટના="" રજા="" રમવાના.="" રહ્યું="" લોડ="" શોધાશે.="" સુધી="" હોય="" —="" •=""></iframe>
+<nav class="bottom-nav">
 <button class="nav-btn active" data-page="10"><span>🏠</span><span>Dashboard</span></button>
 <button class="nav-btn" data-page="9"><span>📝</span><span>Logger</span></button>
 <button class="nav-btn" data-page="8"><span>🎯</span><span>Play</span></button>
@@ -2433,7 +2385,7 @@ window.addEventListener(&#x27;message&#x27;,e=&gt;{if(e.data&amp;&amp;e.data.typ
 <button class="nav-btn" data-page="4"><span class="total-diff-icon">＋−</span><span>Total / Difference</span></button>
 <button class="nav-btn" data-page="5"><span>⚖️</span><span>Odd / Even</span></button>
 <button class="nav-btn" data-page="13"><span>📊</span><span>Open Digit Backtest</span></button>
-</div>
+<button class="nav-btn more-nav" data-page="14"><span>📉</span><span>Top 10 Delayed Jodi</span></button></div>
 </div>
 <script>
 (function(){
@@ -2461,7 +2413,7 @@ window.addEventListener(&#x27;message&#x27;,e=&gt;{if(e.data&amp;&amp;e.data.typ
 </script>
 <script>
 const buttons=[...document.querySelectorAll('.nav-btn')],frames=[...document.querySelectorAll('.page-frame')];
-const moreNav=document.getElementById('moreNav'),morePanel=document.getElementById('morePanel'),morePages=[0,1,2,3,4,5,6,13];
+const moreNav=document.getElementById('moreNav'),morePanel=document.getElementById('morePanel'),morePages=[0,1,2,3,4,5,6,13,14];
 function activateFrame(f){if(!f)return;if(!f.srcdoc&&f.dataset.srcdoc){f.srcdoc=f.dataset.srcdoc;f.dataset.loaded='1';}f.style.display='block';}
 function openPage(index){
   // Older navigation labels use page 7 for Difference Digit; its current module
@@ -2491,7 +2443,7 @@ const originalOpenPage=openPage;
 openPage=function(index){originalOpenPage(index);setTimeout(()=>updateEmptyState(index),80);};
 document.getElementById('goLoggerEmpty')?.addEventListener('click',()=>openPage(9));
 let saved=10;try{saved=Number(localStorage.getItem('analysisPlatformPageV8')||10);}catch(e){}
-if(![0,2,3,4,5,8,9,10,11,12,13].includes(saved))saved=10;openPage(saved);
+if(![0,2,3,4,5,8,9,10,11,12,13,14].includes(saved))saved=10;openPage(saved);
 </script>
 <script>
 (function(){
