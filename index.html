@@ -462,7 +462,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;
 (function(){
   function install(){
     const api=parent &amp;&amp; parent.LocalDB;
-    if(!api) throw new Error('Parent LocalDB is not initialized');
+    if(!api) throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);
     window.__LocalDBProxy=api;
     window.LocalDB=api;
   }
@@ -568,7 +568,7 @@ async function load(){
    focusSub=&quot;Use the time-based market list to prepare the next entry.&quot;;
    focusCls=&quot;bg-indigo-50 border-indigo-200 text-indigo-800&quot;;
  }else if(complete.length){
-   focusTitle=&quot;✅ Today's entries are up to date&quot;;
+   focusTitle=&quot;✅ Today&#x27;s entries are up to date&quot;;
    focusSub=&quot;Open the analysis modules when you want to review the recorded data.&quot;;
    focusCls=&quot;bg-emerald-50 border-emerald-200 text-emerald-800&quot;;
  }else{
@@ -577,23 +577,23 @@ async function load(){
    focusCls=&quot;bg-indigo-50 border-indigo-200 text-indigo-800&quot;;
  }
  $(&quot;focus&quot;).className=&quot;rounded-xl border p-3 &quot;+focusCls;
- $(&quot;focus&quot;).innerHTML='&lt;div class=&quot;font-black text-sm&quot;&gt;'+focusTitle+'&lt;/div&gt;&lt;div class=&quot;text-[9px] font-semibold mt-1 opacity-80&quot;&gt;'+focusSub+'&lt;/div&gt;';
+ $(&quot;focus&quot;).innerHTML=&#x27;&lt;div class=&quot;font-black text-sm&quot;&gt;&#x27;+focusTitle+&#x27;&lt;/div&gt;&lt;div class=&quot;text-[9px] font-semibold mt-1 opacity-80&quot;&gt;&#x27;+focusSub+&#x27;&lt;/div&gt;&#x27;;
 
  $(&quot;markets&quot;).innerHTML=markets.length?markets.map(m=&gt;{
    const rs=tr.filter(r=&gt;r.marketName===m.name);
    const r=rs[rs.length-1];
    const state=r?.openPana&amp;&amp;r?.closePana?&quot;COMPLETE&quot;:r?.openPana?&quot;OPEN ENTERED&quot;:r?.closePana?&quot;CLOSE ONLY&quot;:&quot;PENDING&quot;;
    const cls=state===&quot;COMPLETE&quot;?&quot;text-emerald-600&quot;:state===&quot;OPEN ENTERED&quot;?&quot;text-orange-500&quot;:state===&quot;CLOSE ONLY&quot;?&quot;text-rose-600&quot;:&quot;text-slate-400&quot;;
-   return '&lt;div class=&quot;flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3&quot;&gt;'+
-   '&lt;div&gt;&lt;div class=&quot;font-black text-sm&quot;&gt;'+String(m.name).replace(/[&amp;&lt;&gt;&quot;']/g,&quot;&quot;)+'&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-slate-400&quot;&gt;OPEN '+timeText(m.openTime)+' • CLOSE '+timeText(m.closeTime)+'&lt;/div&gt;&lt;/div&gt;'+
-   '&lt;div class=&quot;text-right&quot;&gt;&lt;div class=&quot;text-[9px] font-black '+cls+'&quot;&gt;'+state+'&lt;/div&gt;'+(r?.jodi?'&lt;div class=&quot;text-xs font-black&quot;&gt;JODI '+r.jodi+'&lt;/div&gt;':'')+'&lt;/div&gt;&lt;/div&gt;';
- }).join(&quot;&quot;):'&lt;div class=&quot;text-center text-[10px] text-slate-400 py-4&quot;&gt;ADD MARKETS FROM LOGGER&lt;/div&gt;';
+   return &#x27;&lt;div class=&quot;flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3&quot;&gt;&#x27;+
+   &#x27;&lt;div&gt;&lt;div class=&quot;font-black text-sm&quot;&gt;&#x27;+String(m.name).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,&quot;&quot;)+&#x27;&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-slate-400&quot;&gt;OPEN &#x27;+timeText(m.openTime)+&#x27; • CLOSE &#x27;+timeText(m.closeTime)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
+   &#x27;&lt;div class=&quot;text-right&quot;&gt;&lt;div class=&quot;text-[9px] font-black &#x27;+cls+&#x27;&quot;&gt;&#x27;+state+&#x27;&lt;/div&gt;&#x27;+(r?.jodi?&#x27;&lt;div class=&quot;text-xs font-black&quot;&gt;JODI &#x27;+r.jodi+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+ }).join(&quot;&quot;):&#x27;&lt;div class=&quot;text-center text-[10px] text-slate-400 py-4&quot;&gt;ADD MARKETS FROM LOGGER&lt;/div&gt;&#x27;;
 }
 $(&quot;refresh&quot;).onclick=()=&gt;load().catch(e=&gt;$(&quot;error&quot;).textContent=&quot;ERROR: &quot;+(e.message||e));
 load().catch(e=&gt;$(&quot;error&quot;).textContent=&quot;ERROR: &quot;+(e.message||e));
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" id="page-10" style="display:none" title="Dashboard"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;
+&lt;/html&gt;&quot; id=&quot;page-10&quot; style=&quot;display:none&quot; title=&quot;Dashboard&quot;&gt;&lt;/iframe&gt;&lt;iframe class=&quot;page-frame&quot; data-srcdoc=&quot;&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;gu&quot;&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;UTF-8&quot;&gt;
@@ -718,7 +718,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;
 })();
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" id="page-0" style="display:none" title="Family Jodi + Family Panna"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;
+&lt;/html&gt;&quot; id=&quot;page-0&quot; style=&quot;display:none&quot; title=&quot;Family Jodi + Family Panna&quot;&gt;&lt;/iframe&gt;&lt;iframe class=&quot;page-frame&quot; data-srcdoc=&quot;&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;gu&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1.0&quot;&gt;&lt;title&gt;Family Jodi Groups&lt;/title&gt;&lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
 &lt;style&gt;body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif}.group-card{border:1px solid #e2e8f0;border-radius:14px;background:#fff;padding:10px;text-align:left}.group-card:active{transform:scale(.99)}.pill{font-size:9px;font-weight:900;border-radius:99px;padding:3px 7px}.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:14px;z-index:50}.modal.show{display:flex}&lt;/style&gt;
 &lt;script&gt;(function(){function install(){const api=parent&amp;&amp;parent.LocalDB;if(!api)throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);window.__LocalDBProxy=api;window.LocalDB=api;}try{install()}catch(e){if(parent&amp;&amp;parent.LocalDBReady)parent.LocalDBReady.then(install).catch(()=&gt;{});else setTimeout(()=&gt;{try{install()}catch(_){ }},50)}})();&lt;/script&gt;&lt;/head&gt;
@@ -731,8 +731,24 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;
 &lt;section class=&quot;bg-white rounded-2xl border shadow-sm p-3&quot;&gt;&lt;div class=&quot;flex items-center justify-between mb-2&quot;&gt;&lt;h2 class=&quot;font-black text-sm&quot;&gt;ALL 15 FAMILY GROUPS&lt;/h2&gt;&lt;span id=&quot;viewLabel&quot; class=&quot;text-[9px] font-black text-indigo-600&quot;&gt;ALL GROUPS&lt;/span&gt;&lt;/div&gt;&lt;div id=&quot;rankSummary&quot; class=&quot;mb-3 space-y-1&quot;&gt;&lt;/div&gt;&lt;div id=&quot;groups&quot; class=&quot;grid grid-cols-2 sm:grid-cols-3 gap-2&quot;&gt;&lt;/div&gt;&lt;p class=&quot;mt-3 text-[9px] text-slate-500&quot;&gt;Group HIT = આ Groupની કોઈપણ એક Jodi રેકોર્ડમાં આવે. Current Delay = છેલ્લી HIT પછીના completed Jodi games. છેલ્લી ગેમમાં HIT થાય તો Delay 0.&lt;/p&gt;&lt;/section&gt;
 &lt;/main&gt;
 &lt;div id=&quot;modal&quot; class=&quot;modal&quot;&gt;&lt;div class=&quot;bg-white w-full max-w-md rounded-2xl shadow-xl max-h-[88vh] overflow-hidden&quot;&gt;&lt;div class=&quot;p-3 border-b flex justify-between items-center&quot;&gt;&lt;div&gt;&lt;div id=&quot;modalTitle&quot; class=&quot;font-black text-indigo-700&quot;&gt;GROUP&lt;/div&gt;&lt;div id=&quot;modalSub&quot; class=&quot;text-[9px] text-slate-500&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;button id=&quot;close&quot; class=&quot;rounded-full bg-slate-100 w-8 h-8 font-black&quot;&gt;×&lt;/button&gt;&lt;/div&gt;&lt;div id=&quot;modalBody&quot; class=&quot;p-3 overflow-y-auto max-h-[70vh]&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;script type=&quot;module&quot;&gt;
-const {collection,getDocs}=window.__LocalDBProxy;const db=window.__LocalDBProxy;
+&lt;script&gt;
+(async function(){
+try{
+// Resolve the shared database through nested srcdoc iframes, then wait until it is ready.
+let dbHost=window, dbReady=null;
+while(dbHost){
+  try{
+    if(dbHost.LocalDB){dbReady=dbHost.LocalDBReady||Promise.resolve(dbHost.LocalDB);break;}
+    if(dbHost.parent===dbHost)break;
+    dbHost=dbHost.parent;
+  }catch(e){break;}
+}
+if(!dbReady)throw new Error(&#x27;Shared LocalDB was not found in parent frames&#x27;);
+await dbReady;
+let db=dbHost.LocalDB;
+if(!db)throw new Error(&#x27;Shared LocalDB is not ready&#x27;);
+window.__LocalDBProxy=db;
+const {collection,getDocs}=db;
 const MAP={
 &#x27;11&#x27;:[&#x27;11&#x27;,&#x27;16&#x27;,&#x27;61&#x27;,&#x27;66&#x27;],
 &#x27;12&#x27;:[&#x27;12&#x27;,&#x27;17&#x27;,&#x27;21&#x27;,&#x27;26&#x27;,&#x27;62&#x27;,&#x27;67&#x27;,&#x27;71&#x27;,&#x27;76&#x27;],
@@ -755,13 +771,15 @@ function jodi(r){let o=digit(r.openAnk??r.openDigit??r.open),c=digit(r.closeAnk?
 function mins(v){let m=String(v||&#x27;&#x27;).match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+(+m[2]):1439}
 function dateValue(v){const s=String(v||&#x27;&#x27;);let m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(m)return new Date(+m[3],+m[2]-1,+m[1]).getTime();const t=Date.parse(s);return Number.isFinite(t)?t:0}function sortRows(a){return a.slice().sort((x,y)=&gt;dateValue(x.date)-dateValue(y.date)||mins(x.openTime)-mins(y.openTime))}
 function analyze(rows){const ordered=sortRows(rows.filter(r=&gt;jodi(r)!==null));return Object.entries(MAP).map(([name,members])=&gt;{const hits=[];ordered.forEach((r,i)=&gt;{if(members.includes(jodi(r)))hits.push(i)});const n=ordered.length,delay=hits.length?n-1-hits[hits.length-1]:n;const gaps=hits.length?[hits[0]]:[n];for(let i=1;i&lt;hits.length;i++)gaps.push(hits[i]-hits[i-1]-1);if(hits.length)gaps.push(n-1-hits[hits.length-1]);return {name,members,count:hits.length,currentDelay:delay,maxDelay:Math.max(0,...gaps),lastHit:hits.length?hits[hits.length-1]:-1}})}
-function render(list,label){$(&#x27;viewLabel&#x27;).textContent=label;$(&#x27;rankSummary&#x27;).innerHTML=list.length?`&lt;div class="grid grid-cols-3 gap-1 text-[9px] font-black text-slate-500 px-1"&gt;&lt;div&gt;GROUP&lt;/div&gt;&lt;div class="text-center"&gt;CURRENT DELAY&lt;/div&gt;&lt;div class="text-center"&gt;MAX DELAY&lt;/div&gt;&lt;/div&gt;`+list.map(g=&gt;`&lt;div class="grid grid-cols-3 gap-1 rounded-lg border bg-slate-50 px-2 py-2 text-xs"&gt;&lt;div class="font-black text-indigo-700"&gt;GROUP ${g.name}&lt;/div&gt;&lt;div class="text-center font-black text-orange-700"&gt;${g.currentDelay}&lt;/div&gt;&lt;div class="text-center font-black text-indigo-700"&gt;${g.maxDelay}&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;):&#x27;&#x27;;$(&#x27;groups&#x27;).innerHTML=&#x27;&#x27;;list.forEach(g=&gt;{const b=document.createElement(&#x27;button&#x27;);b.className=&#x27;group-card&#x27;;b.innerHTML=`&lt;div class=&quot;flex items-center justify-between&quot;&gt;&lt;span class=&quot;text-base font-black text-indigo-700&quot;&gt;${g.name}&lt;/span&gt;&lt;span class=&quot;pill ${g.currentDelay===0?&#x27;bg-emerald-100 text-emerald-700&#x27;:&#x27;bg-orange-100 text-orange-700&#x27;}&quot;&gt;CURRENT DELAY: ${g.currentDelay}&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;grid grid-cols-2 gap-1 mt-2&quot;&gt;&lt;div class=&quot;rounded-md bg-orange-50 px-2 py-1&quot;&gt;&lt;div class=&quot;text-[8px] font-bold text-slate-500&quot;&gt;CURRENT DELAY&lt;/div&gt;&lt;div class=&quot;text-sm font-black text-orange-700&quot;&gt;${g.currentDelay}&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;rounded-md bg-indigo-50 px-2 py-1&quot;&gt;&lt;div class=&quot;text-[8px] font-bold text-slate-500&quot;&gt;MAX DELAY&lt;/div&gt;&lt;div class=&quot;text-sm font-black text-indigo-700&quot;&gt;${g.maxDelay}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;text-[9px] text-slate-500 mt-1&quot;&gt;${g.members.length} JODI • HITS ${g.count}&lt;/div&gt;&lt;div class=&quot;text-[9px] text-indigo-600 mt-2 break-words&quot;&gt;${g.members.join(&#x27; · &#x27;)}&lt;/div&gt;`;b.onclick=()=&gt;show(g);$(&#x27;groups&#x27;).appendChild(b)})}
+function render(list,label){$(&#x27;viewLabel&#x27;).textContent=label;$(&#x27;rankSummary&#x27;).innerHTML=list.length?`&lt;div class=&quot;grid grid-cols-3 gap-1 text-[9px] font-black text-slate-500 px-1&quot;&gt;&lt;div&gt;GROUP&lt;/div&gt;&lt;div class=&quot;text-center&quot;&gt;CURRENT DELAY&lt;/div&gt;&lt;div class=&quot;text-center&quot;&gt;MAX DELAY&lt;/div&gt;&lt;/div&gt;`+list.map(g=&gt;`&lt;div class=&quot;grid grid-cols-3 gap-1 rounded-lg border bg-slate-50 px-2 py-2 text-xs&quot;&gt;&lt;div class=&quot;font-black text-indigo-700&quot;&gt;GROUP ${g.name}&lt;/div&gt;&lt;div class=&quot;text-center font-black text-orange-700&quot;&gt;${g.currentDelay}&lt;/div&gt;&lt;div class=&quot;text-center font-black text-indigo-700&quot;&gt;${g.maxDelay}&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;):&#x27;&#x27;;$(&#x27;groups&#x27;).innerHTML=&#x27;&#x27;;list.forEach(g=&gt;{const b=document.createElement(&#x27;button&#x27;);b.className=&#x27;group-card&#x27;;b.innerHTML=`&lt;div class=&quot;flex items-center justify-between&quot;&gt;&lt;span class=&quot;text-base font-black text-indigo-700&quot;&gt;${g.name}&lt;/span&gt;&lt;span class=&quot;pill ${g.currentDelay===0?&#x27;bg-emerald-100 text-emerald-700&#x27;:&#x27;bg-orange-100 text-orange-700&#x27;}&quot;&gt;CURRENT DELAY: ${g.currentDelay}&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;grid grid-cols-2 gap-1 mt-2&quot;&gt;&lt;div class=&quot;rounded-md bg-orange-50 px-2 py-1&quot;&gt;&lt;div class=&quot;text-[8px] font-bold text-slate-500&quot;&gt;CURRENT DELAY&lt;/div&gt;&lt;div class=&quot;text-sm font-black text-orange-700&quot;&gt;${g.currentDelay}&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;rounded-md bg-indigo-50 px-2 py-1&quot;&gt;&lt;div class=&quot;text-[8px] font-bold text-slate-500&quot;&gt;MAX DELAY&lt;/div&gt;&lt;div class=&quot;text-sm font-black text-indigo-700&quot;&gt;${g.maxDelay}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;text-[9px] text-slate-500 mt-1&quot;&gt;${g.members.length} JODI • HITS ${g.count}&lt;/div&gt;&lt;div class=&quot;text-[9px] text-indigo-600 mt-2 break-words&quot;&gt;${g.members.join(&#x27; · &#x27;)}&lt;/div&gt;`;b.onclick=()=&gt;show(g);$(&#x27;groups&#x27;).appendChild(b)})}
 function show(g){$(&#x27;modalTitle&#x27;).textContent=`FAMILY GROUP ${g.name}`;$(&#x27;modalSub&#x27;).textContent=`${g.members.length} Jodi • Hits ${g.count} • Current Delay ${g.currentDelay} • Max Delay ${g.maxDelay}`;$(&#x27;modalBody&#x27;).innerHTML=`&lt;div class=&quot;grid grid-cols-4 gap-2&quot;&gt;${g.members.map(j=&gt;`&lt;div class=&quot;rounded-lg border bg-slate-50 p-3 text-center font-black&quot;&gt;${j}&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;&lt;div class=&quot;mt-3 text-[10px] text-slate-500&quot;&gt;આ Groupની કોઈપણ Jodi આવે ત્યારે Group HIT ગણાશે.&lt;/div&gt;`;$(&#x27;modal&#x27;).classList.add(&#x27;show&#x27;)}
 function renderDigits(){for(let d=0;d&lt;=9;d++){const b=document.createElement(&#x27;button&#x27;);b.className=&#x27;rounded-lg bg-indigo-600 text-white py-2 font-black&#x27;;b.textContent=d;b.onclick=()=&gt;{const filtered=results.filter(g=&gt;g.members.some(j=&gt;j.includes(String(d))));render(filtered,`DIGIT ${d} • ${filtered.length} GROUPS`)};$(&#x27;digits&#x27;).appendChild(b)}}
 function rank(which){let a=results.slice().sort((x,y)=&gt;y.currentDelay-x.currentDelay||x.name.localeCompare(y.name));if(which===&#x27;RECENT&#x27;)a.reverse();if(which===&#x27;MID&#x27;)a=a.slice().sort((x,y)=&gt;Math.abs(x.currentDelay-(results.reduce((s,g)=&gt;s+g.currentDelay,0)/Math.max(1,results.length)))-Math.abs(y.currentDelay-(results.reduce((s,g)=&gt;s+g.currentDelay,0)/Math.max(1,results.length))));render(a.slice(0,5),`${which} 5`)}
 async function load(){ $(&#x27;status&#x27;).textContent=&#x27;Loading local database…&#x27;;const [ms,rs]=await Promise.all([getDocs(collection(db,&#x27;markets&#x27;)),getDocs(collection(db,&#x27;matka_records&#x27;))]);let markets=[];ms.forEach(d=&gt;markets.push({id:d.id,...d.data()}));markets=markets.filter(m=&gt;m.enabled!==false);const names=[...new Set(markets.map(m=&gt;m.name).filter(Boolean))].sort();$(&#x27;market&#x27;).innerHTML=&#x27;&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MARKETS (MERGED)&lt;/option&gt;&#x27;+names.map(n=&gt;`&lt;option value=&quot;${String(n).replace(/&amp;/g,&#x27;&amp;amp;&#x27;).replace(/&quot;/g,&#x27;&amp;quot;&#x27;)}&quot;&gt;${n}&lt;/option&gt;`).join(&#x27;&#x27;);allRows=[];rs.forEach(d=&gt;{const r=d.data();if(r.date&amp;&amp;r.marketName&amp;&amp;(!markets.length||markets.some(m=&gt;m.name===r.marketName)))allRows.push({...r,id:d.id,openTime:r.openTime||markets.find(m=&gt;m.name===r.marketName)?.openTime||&#x27;00:00&#x27;})});calculate()}
 function calculate(){const chosen=$(&#x27;market&#x27;).value;const rows=allRows.filter(r=&gt;chosen===&#x27;ALL_MERGED&#x27;||r.marketName===chosen);const completed=rows.filter(r=&gt;jodi(r)!==null);results=analyze(completed);$(&#x27;gameCount&#x27;).textContent=completed.length;render(results,&#x27;ALL GROUPS&#x27;);$(&#x27;status&#x27;).textContent=`${completed.length} completed Jodi games • ${results.reduce((s,g)=&gt;s+g.count,0)} total group hits (overlapping across games)`}
 $(&#x27;market&#x27;).addEventListener(&#x27;change&#x27;,calculate);$(&#x27;refresh&#x27;).onclick=()=&gt;load().catch(e=&gt;$(&#x27;status&#x27;).textContent=&#x27;ERROR: &#x27;+e.message);document.querySelectorAll(&#x27;[data-rank]&#x27;).forEach(b=&gt;b.onclick=()=&gt;rank(b.dataset.rank));$(&#x27;close&#x27;).onclick=()=&gt;$(&#x27;modal&#x27;).classList.remove(&#x27;show&#x27;);$(&#x27;modal&#x27;).onclick=e=&gt;{if(e.target===$(&#x27;modal&#x27;))$(&#x27;modal&#x27;).classList.remove(&#x27;show&#x27;)};renderDigits();load().catch(e=&gt;$(&#x27;status&#x27;).textContent=&#x27;ERROR: &#x27;+e.message);
+}catch(e){const el=document.getElementById(&#x27;status&#x27;);if(el)el.textContent=&#x27;LOAD ERROR: &#x27;+(e&amp;&amp;e.message?e.message:String(e));console.error(&#x27;Family Jodi Group load failed:&#x27;,e);}
+})();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" id="page-2" style="display:none" title="Jodi 00–99"></iframe>
 <iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1.0&quot;&gt;&lt;title&gt;DIGIT ANALYSIS&lt;/title&gt;&lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;&lt;style&gt;body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif}&lt;/style&gt;&lt;script&gt;
 /* LOCALDB iframe bridge — use the already initialized parent engine directly.
