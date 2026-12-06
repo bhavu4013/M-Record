@@ -107,7 +107,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;font-family:system-ui,-apple
 (function(){
   const DB_NAME='MatkaAnalysisLocalDB';
   function clearPageCaches(){try{for(let i=sessionStorage.length-1;i>=0;i--){const k=sessionStorage.key(i);if(k&&k.indexOf('__fbcache_v')===0)sessionStorage.removeItem(k)}}catch(e){}}
-  const DB_VERSION=1;
+  const DB_VERSION=2;
   const STORES=['markets','matka_records'];
   const LS_KEY='__'+DB_NAME+'_v2';
   let mode='idb';
@@ -156,19 +156,32 @@ html,body{margin:0;padding:0;width:100%;height:100%;font-family:system-ui,-apple
         if(!window.indexedDB) throw new Error('IndexedDB unavailable');
         const req=indexedDB.open(DB_NAME,DB_VERSION);
         req.onupgradeneeded=()=>{
-          const db=req.result;
+          const db=req.result,tx=req.transaction;
           STORES.forEach(name=>{
-            if(!db.objectStoreNames.contains(name)){
-              const st=db.createObjectStore(name,{keyPath:'id'});
-              if(name==='matka_records'){
-                st.createIndex('date','date',{unique:false});
-                st.createIndex('marketName','marketName',{unique:false});
-                st.createIndex('date_market','date_market',{unique:false});
-              }
+            const st=db.objectStoreNames.contains(name)
+              ? tx.objectStore(name)
+              : db.createObjectStore(name,{keyPath:'id'});
+            if(name==='matka_records'){
+              if(!st.indexNames.contains('date')) st.createIndex('date','date',{unique:false});
+              if(!st.indexNames.contains('marketName')) st.createIndex('marketName','marketName',{unique:false});
+              if(!st.indexNames.contains('date_market')) st.createIndex('date_market','date_market',{unique:false});
+              // Backfill the composite key on legacy records so bulk imports update
+              // existing Date + Market rows instead of silently inserting duplicates.
+              const cursorReq=st.openCursor();
+              cursorReq.onsuccess=()=>{
+                const cursor=cursorReq.result;
+                if(!cursor) return;
+                const row=cursor.value;
+                if(row&&row.date&&row.marketName){
+                  const key=String(row.date)+'__'+String(row.marketName);
+                  if(row.date_market!==key){row.date_market=key;cursor.update(row);}
+                }
+                cursor.continue();
+              };
             }
           });
         };
-        req.onsuccess=()=>resolve(req.result);
+        req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db);};
         req.onerror=()=>reject(req.error||new Error('IndexedDB open failed'));
         req.onblocked=()=>reject(new Error('IndexedDB blocked'));
       }catch(e){ reject(e); }
@@ -580,28 +593,132 @@ $(&quot;refresh&quot;).onclick=()=&gt;load().catch(e=&gt;$(&quot;error&quot;).te
 load().catch(e=&gt;$(&quot;error&quot;).textContent=&quot;ERROR: &quot;+(e.message||e));
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" id="page-10" style="display:none" title="Dashboard"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;gu&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1.0&quot;&gt;&lt;title&gt;Family Jodi + Family Panna&lt;/title&gt;&lt;style&gt;*{box-sizing:border-box}body{margin:0;background:#f1f5f9;font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif}.wrap{width:100%;height:100%;padding:10px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.tab{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:14px;padding:12px 8px;font-size:12px;font-weight:900}.tab.active{background:#4f46e5;color:#fff;border-color:#4f46e5}.panel{display:none;height:calc(100% - 58px)}.panel.active{display:block}.frame{width:100%;height:100%;border:0;background:#f1f5f9}&lt;/style&gt;&lt;script&gt;
-/* LOCALDB iframe bridge — use the already initialized parent engine directly.
-   This avoids a timing race where the iframe proxy could be unavailable on
-   content://downloads/all and also removes an extra RPC layer. */
+&lt;/html&gt;" id="page-10" style="display:none" title="Dashboard"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;gu&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#f1f5f9&quot;&gt;
+&lt;title&gt;Family Jodi + Family Panna&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif;background:#f1f5f9;color:#0f172a}
+.app{height:100%;height:100dvh;display:flex;flex-direction:column;padding:10px;gap:10px;max-width:1100px;margin:0 auto}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 3px rgba(15,23,42,.05);flex:0 0 auto}
+.brand{min-width:0}.eyebrow{font-size:9px;letter-spacing:.08em;font-weight:900;color:#64748b}.heading{font-size:15px;line-height:1.25;font-weight:950;color:#1e293b;margin-top:2px}.sub{font-size:10px;color:#64748b;font-weight:650;margin-top:3px}
+.live{font-size:9px;font-weight:900;border-radius:999px;padding:6px 9px;background:#ecfdf5;color:#047857;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:0 0 auto}
+.tab{min-height:48px;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:14px;padding:9px 8px;font-size:12px;font-weight:950;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;touch-action:manipulation}
+.tab[aria-selected=&quot;true&quot;]{background:#4338ca;color:#fff;border-color:#4338ca;box-shadow:0 3px 8px rgba(67,56,202,.18)}
+.tab:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+.panel{display:none;flex:1 1 auto;min-height:0;overflow:hidden;border:1px solid #e2e8f0;border-radius:16px;background:#f1f5f9}
+.panel.active{display:block}
+.frame{display:block;width:100%;height:100%;min-height:0;border:0;background:#f1f5f9}
+@media(max-width:420px){.app{padding:7px;gap:7px}.head{padding:9px 10px}.heading{font-size:13px}.tab{font-size:11px;min-height:46px}.live{font-size:8px;padding:5px 7px}}
+@media(prefers-reduced-motion:no-preference){.panel.active{animation:appear .14s ease-out}@keyframes appear{from{opacity:.75}to{opacity:1}}}
+&lt;/style&gt;
+&lt;script&gt;
+/* Shared LocalDB bridge for both child modules. */
 (function(){
-  function install(){
+  function connect(){
     const api=parent &amp;&amp; parent.LocalDB;
-    if(!api) throw new Error('Parent LocalDB is not initialized');
-    window.__LocalDBProxy=api;
+    if(!api) throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);
     window.LocalDB=api;
+    window.__LocalDBProxy=api;
+    window.LocalDBReady=Promise.resolve(api);
+    return api;
   }
-  try{ install(); }
-  catch(e){
+  try{connect()}catch(err){
     if(parent &amp;&amp; parent.LocalDBReady){
-      parent.LocalDBReady.then(install).catch(()=&gt;{});
+      window.LocalDBReady=Promise.resolve(parent.LocalDBReady).then(connect);
+      window.LocalDBReady.catch(()=&gt;{});
     }else{
-      setTimeout(()=&gt;{try{install()}catch(_){}},50);
+      window.LocalDBReady=new Promise((resolve,reject)=&gt;{
+        let tries=0;
+        const timer=setInterval(()=&gt;{
+          try{const api=connect();clearInterval(timer);resolve(api)}
+          catch(e){if(++tries&gt;=80){clearInterval(timer);reject(e)}}
+        },50);
+      });
+      window.LocalDBReady.catch(()=&gt;{});
     }
   }
 })();
 &lt;/script&gt;
-&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;wrap&quot;&gt;&lt;div class=&quot;tabs&quot;&gt;&lt;button class=&quot;tab active&quot; id=&quot;jodiTab&quot;&gt;👨‍👩‍👧‍👦 FAMILY JODI&lt;/button&gt;&lt;button class=&quot;tab&quot; id=&quot;pannaTab&quot;&gt;🔺 FAMILY PANNA&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;panel active&quot; id=&quot;jp&quot;&gt;&lt;iframe class=&quot;frame&quot; id=&quot;jf&quot;&gt;&lt;/iframe&gt;&lt;/div&gt;&lt;div class=&quot;panel&quot; id=&quot;pp&quot;&gt;&lt;iframe class=&quot;frame&quot; id=&quot;pf&quot;&gt;&lt;/iframe&gt;&lt;/div&gt;&lt;/div&gt;&lt;script&gt;const jsrc=window.parent.document.getElementById('page-2')?.dataset.srcdoc||'';const psrc=window.parent.document.getElementById('page-9')?.dataset.srcdoc||'';const jf=document.getElementById('jf'),pf=document.getElementById('pf');jf.srcdoc=jsrc;pf.srcdoc=psrc;function show(x){document.getElementById('jp').classList.toggle('active',x==='j');document.getElementById('pp').classList.toggle('active',x==='p');document.getElementById('jodiTab').classList.toggle('active',x==='j');document.getElementById('pannaTab').classList.toggle('active',x==='p')}document.getElementById('jodiTab').onclick=()=&gt;show('j');document.getElementById('pannaTab').onclick=()=&gt;show('p');&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" id="page-0" style="display:none" title="Family Jodi + Family Panna"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main class=&quot;app&quot;&gt;
+  &lt;header class=&quot;head&quot;&gt;
+    &lt;div class=&quot;brand&quot;&gt;
+      &lt;div class=&quot;eyebrow&quot;&gt;M-RECORD • ANALYSIS &amp; ENTRY&lt;/div&gt;
+      &lt;div class=&quot;heading&quot;&gt;Family Jodi + Family Panna&lt;/div&gt;
+      &lt;div class=&quot;sub&quot;&gt;એક જ જગ્યાએ Jodi Analysis અને Panna Entry&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;live&quot;&gt;● LOCAL DATABASE&lt;/div&gt;
+  &lt;/header&gt;
+
+  &lt;nav class=&quot;tabs&quot; role=&quot;tablist&quot; aria-label=&quot;Family tools&quot;&gt;
+    &lt;button class=&quot;tab&quot; id=&quot;jodiTab&quot; type=&quot;button&quot; role=&quot;tab&quot; aria-controls=&quot;jodiPanel&quot; aria-selected=&quot;true&quot;&gt;
+      &lt;span aria-hidden=&quot;true&quot;&gt;👨‍👩‍👧‍👦&lt;/span&gt;&lt;span&gt;FAMILY JODI&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;button class=&quot;tab&quot; id=&quot;pannaTab&quot; type=&quot;button&quot; role=&quot;tab&quot; aria-controls=&quot;pannaPanel&quot; aria-selected=&quot;false&quot;&gt;
+      &lt;span aria-hidden=&quot;true&quot;&gt;🔺&lt;/span&gt;&lt;span&gt;FAMILY PANNA&lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/nav&gt;
+
+  &lt;section class=&quot;panel active&quot; id=&quot;jodiPanel&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;jodiTab&quot;&gt;
+    &lt;iframe class=&quot;frame&quot; id=&quot;jodiFrame&quot; title=&quot;Family Jodi analysis&quot; loading=&quot;eager&quot;&gt;&lt;/iframe&gt;
+  &lt;/section&gt;
+  &lt;section class=&quot;panel&quot; id=&quot;pannaPanel&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;pannaTab&quot;&gt;
+    &lt;iframe class=&quot;frame&quot; id=&quot;pannaFrame&quot; title=&quot;Family Panna entry&quot; loading=&quot;lazy&quot;&gt;&lt;/iframe&gt;
+  &lt;/section&gt;
+&lt;/main&gt;
+
+&lt;script&gt;
+(function(){
+  const sourceIds={jodi:&#x27;page-2&#x27;,panna:&#x27;page-9&#x27;};
+  const frames={jodi:document.getElementById(&#x27;jodiFrame&#x27;),panna:document.getElementById(&#x27;pannaFrame&#x27;)};
+  const panels={jodi:document.getElementById(&#x27;jodiPanel&#x27;),panna:document.getElementById(&#x27;pannaPanel&#x27;)};
+  const tabs={jodi:document.getElementById(&#x27;jodiTab&#x27;),panna:document.getElementById(&#x27;pannaTab&#x27;)};
+  const loaded={jodi:false,panna:false};
+
+  function loadModule(key){
+    if(loaded[key]) return true;
+    try{
+      const source=parent.document.getElementById(sourceIds[key]);
+      const srcdoc=source &amp;&amp; source.dataset ? source.dataset.srcdoc : &#x27;&#x27;;
+      if(!srcdoc) throw new Error(&#x27;Module source not found: &#x27;+sourceIds[key]);
+      frames[key].srcdoc=srcdoc;
+      loaded[key]=true;
+      return true;
+    }catch(err){
+      const panel=panels[key];
+      panel.innerHTML=&#x27;&lt;div style=&quot;padding:16px;font:600 13px system-ui;color:#b91c1c&quot;&gt;આ પેજ લોડ થઈ શક્યું નથી. App refresh કરીને ફરી પ્રયાસ કરો.&lt;br&gt;&lt;small&gt;&#x27;+String(err.message||err)+&#x27;&lt;/small&gt;&lt;/div&gt;&#x27;;
+      return false;
+    }
+  }
+
+  function show(key){
+    if(!loadModule(key)) return;
+    Object.keys(panels).forEach(k=&gt;{
+      const active=k===key;
+      panels[k].classList.toggle(&#x27;active&#x27;,active);
+      tabs[k].classList.toggle(&#x27;active&#x27;,active);
+      tabs[k].setAttribute(&#x27;aria-selected&#x27;,String(active));
+      tabs[k].tabIndex=active?0:-1;
+    });
+  }
+
+  tabs.jodi.addEventListener(&#x27;click&#x27;,()=&gt;show(&#x27;jodi&#x27;));
+  tabs.panna.addEventListener(&#x27;click&#x27;,()=&gt;show(&#x27;panna&#x27;));
+  tabs.jodi.tabIndex=0;
+  tabs.panna.tabIndex=-1;
+  loadModule(&#x27;jodi&#x27;);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;" id="page-0" style="display:none" title="Family Jodi + Family Panna"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;gu&quot;&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;UTF-8&quot;&gt;
@@ -1305,7 +1422,7 @@ async function load(){
 load();
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" id="page-5" style="display:none" title="Odd / Even"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1.0&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;/body&gt;&lt;/html&gt;" id="page-8" style="display:none" title="Play Result Test"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;
+&lt;/html&gt;" id="page-5" style="display:none" title="Odd / Even"></iframe><iframe class="page-frame" id="page-8" title="Play" style="display:none"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;gu&quot;&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;UTF-8&quot;&gt;
@@ -1685,6 +1802,7 @@ try{await loadMarkets();if($(&quot;market&quot;).value)await loadRecords();choos
 &lt;section class=&quot;bg-white border rounded-2xl p-3&quot;&gt;&lt;div class=&quot;flex justify-between items-center mb-2&quot;&gt;&lt;div class=&quot;font-black text-sm&quot;&gt;HISTORICAL BACKTEST&lt;/div&gt;&lt;div id=&quot;label&quot; class=&quot;text-[9px] font-black text-slate-400&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;overflow-auto&quot;&gt;&lt;table class=&quot;w-full text-[10px]&quot;&gt;&lt;thead&gt;&lt;tr class=&quot;bg-slate-100&quot;&gt;&lt;th class=&quot;p-2 text-left&quot;&gt;DATE&lt;/th&gt;&lt;th class=&quot;p-2 text-left&quot;&gt;MARKET&lt;/th&gt;&lt;th class=&quot;p-2&quot;&gt;ACTUAL JODI&lt;/th&gt;&lt;th class=&quot;p-2&quot;&gt;TOP 10 HIT?&lt;/th&gt;&lt;th class=&quot;p-2 text-left&quot;&gt;TOP 10 JODI AT THAT TIME&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;history&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;5&quot; class=&quot;p-5 text-center text-slate-400&quot;&gt;Loading...&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;/section&gt;&lt;/main&gt;
 &lt;script&gt;
 const db=window.__LocalDBProxy;const $=id=&gt;document.getElementById(id);let records=[],markets=[];
+function esc(s){return String(s??'').replace(/[&amp;&lt;&gt;&quot;']/g,m=&gt;({'&amp;':'&amp;amp;','&lt;':'&amp;lt;','&gt;':'&amp;gt;','&quot;':'&amp;quot;',&quot;'&quot;:'&amp;#39;'}[m]))}
 const val=(r,...keys)=&gt;{for(const k of keys){if(r&amp;&amp;r[k]!==undefined&amp;&amp;r[k]!==null&amp;&amp;r[k]!=='')return r[k]}return ''};
 const time=v=&gt;{if(v&amp;&amp;typeof v.toDate==='function')return v.toDate().getTime();let n=new Date(v).getTime();return Number.isFinite(n)?n:0};
 const dateText=r=&gt;{let v=val(r,'date','resultDate','createdAt');if(v&amp;&amp;typeof v.toDate==='function')v=v.toDate();let d=new Date(v);return Number.isNaN(d.getTime())?String(v||'—'):d.toISOString().slice(0,10)};
@@ -1694,10 +1812,10 @@ const jodi=r=&gt;{let o=ank(r,'open'),c=ank(r,'close');return o===null||c===null
 const sort=a=&gt;a.slice().sort((a,b)=&gt;time(val(a,'date','resultDate','createdAt'))-time(val(b,'date','resultDate','createdAt'))||String(val(a,'openTime')).localeCompare(String(val(b,'openTime')))||marketName(a).localeCompare(marketName(b)));
 function ranking(history){const n=history.length,last=Array(100).fill(-1),hits=Array(100).fill(0);history.forEach((r,i)=&gt;{const j=jodi(r);if(j!==null){const x=Number(j);last[x]=i;hits[x]++}});return Array.from({length:100},(_,i)=&gt;({jodi:String(i).padStart(2,'0'),delay:last[i]&lt;0?n:n-1-last[i],hits:hits[i]})).sort((a,b)=&gt;b.delay-a.delay||a.hits-b.hits||a.jodi.localeCompare(b.jodi)).slice(0,Number($('topCount')?.value||10))}
 function groups(){const mode=$('scope').value,chosen=$('market').value;const good=records.filter(r=&gt;jodi(r)!==null);if(mode==='ALL_MERGED')return [{name:'ALL MERGED',rows:sort(good)}];let names=[...new Set(good.map(marketName))].sort();if(chosen)names=names.filter(n=&gt;n===chosen);return names.map(name=&gt;({name,rows:sort(good.filter(r=&gt;marketName(r)===name))}));}
-function renderTop(){const g=groups();let h=[];if($('scope').value==='ALL_MERGED'){const a=g[0]?.rows||[];h=ranking(a);$('top').innerHTML=h.map((x,i)=&gt;`&lt;div class=&quot;rounded-xl border bg-indigo-50 p-2 text-center&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-indigo-500&quot;&gt;#${i+1} • DELAY ${x.delay}&lt;/div&gt;&lt;div class=&quot;text-2xl font-black text-indigo-800&quot;&gt;${x.jodi}&lt;/div&gt;&lt;div class=&quot;text-[9px] text-slate-500&quot;&gt;hits in history: ${x.hits}&lt;/div&gt;&lt;/div&gt;`).join('')}else{$('top').innerHTML=g.map(gr=&gt;{let t=ranking(gr.rows);return `&lt;div class=&quot;col-span-full font-black text-xs mt-2&quot;&gt;${gr.name}&lt;/div&gt;`+t.map((x,i)=&gt;`&lt;div class=&quot;rounded-xl border bg-indigo-50 p-2 text-center&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-indigo-500&quot;&gt;#${i+1} • ${gr.name} • D${x.delay}&lt;/div&gt;&lt;div class=&quot;text-xl font-black text-indigo-800&quot;&gt;${x.jodi}&lt;/div&gt;&lt;/div&gt;`).join('')}).join('')||'&lt;div class=&quot;text-xs text-slate-400&quot;&gt;No market records.&lt;/div&gt;'}}
+function renderTop(){const g=groups();let h=[];if($('scope').value==='ALL_MERGED'){const a=g[0]?.rows||[];h=ranking(a);$('top').innerHTML=h.map((x,i)=&gt;`&lt;div class=&quot;rounded-xl border bg-indigo-50 p-2 text-center&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-indigo-500&quot;&gt;#${i+1} • DELAY ${x.delay}&lt;/div&gt;&lt;div class=&quot;text-2xl font-black text-indigo-800&quot;&gt;${x.jodi}&lt;/div&gt;&lt;div class=&quot;text-[9px] text-slate-500&quot;&gt;hits in history: ${x.hits}&lt;/div&gt;&lt;/div&gt;`).join('')}else{$('top').innerHTML=g.map(gr=&gt;{let t=ranking(gr.rows);return `&lt;div class=&quot;col-span-full font-black text-xs mt-2&quot;&gt;${esc(gr.name)}&lt;/div&gt;`+t.map((x,i)=&gt;`&lt;div class=&quot;rounded-xl border bg-indigo-50 p-2 text-center&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-indigo-500&quot;&gt;#${i+1} • ${esc(gr.name)} • D${x.delay}&lt;/div&gt;&lt;div class=&quot;text-xl font-black text-indigo-800&quot;&gt;${x.jodi}&lt;/div&gt;&lt;/div&gt;`).join('')}).join('')||'&lt;div class=&quot;text-xs text-slate-400&quot;&gt;No market records.&lt;/div&gt;'}}
 function run(){const gs=groups(),limit=$('window').value,results=[];const n=Number($('topCount').value||10);$('topHeading').textContent=`TOP ${n===1?'DELAYED SINGLE':n+' DELAYED JODI'} • CURRENT`;const histHeading=document.querySelector('#history')?.closest('section')?.querySelector('h2, h3, [data-history-heading]');if(histHeading)histHeading.textContent=`HISTORICAL BACKTEST • TOP ${n}`;for(const gr of gs){let target=gr.rows;if(limit!=='ALL')target=target.slice(-Number(limit));for(const targetRow of target){const idx=gr.rows.indexOf(targetRow);if(idx&lt;1)continue;const hist=gr.rows.slice(0,idx);const top=ranking(hist);const actual=jodi(targetRow);results.push({date:dateText(targetRow),market:marketName(targetRow),actual,hit:top.some(x=&gt;x.jodi===actual),top:top.map(x=&gt;x.jodi).join(', '),scope:gr.name})}}
-const hits=results.filter(x=&gt;x.hit).length,miss=results.length-hits;$('tests').textContent=results.length;$('hits').textContent=hits;$('miss').textContent=miss;$('pct').textContent=(results.length?(hits/results.length*100).toFixed(2):'0.00')+'%';$('label').textContent=$('scope').value==='ALL_MERGED'?'ALL MERGED':'MARKET-WISE';$('history').innerHTML=results.slice().reverse().map(x=&gt;`&lt;tr class=&quot;border-b&quot;&gt;&lt;td class=&quot;p-2 whitespace-nowrap&quot;&gt;${x.date}&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;${x.market}&lt;/td&gt;&lt;td class=&quot;p-2 text-center font-black&quot;&gt;${x.actual}&lt;/td&gt;&lt;td class=&quot;p-2 text-center&quot;&gt;&lt;span class=&quot;rounded px-2 py-1 font-black ${x.hit?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}&quot;&gt;${x.hit?'HIT':'MISS'}&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;${x.top}&lt;/td&gt;&lt;/tr&gt;`).join('')||'&lt;tr&gt;&lt;td colspan=&quot;5&quot; class=&quot;p-5 text-center text-slate-400&quot;&gt;No historical targets found.&lt;/td&gt;&lt;/tr&gt;';$('status').textContent=`${records.length} records loaded • ${results.length} target tests • walk-forward ranking uses only earlier records.`;renderTop()}
-async function load(){try{$('status').textContent='Loading local database...';await parent.LocalDBReady;const [ms,rs]=await Promise.all([db.getDocs(db.collection(db,'markets')),db.getDocs(db.collection(db,'matka_records'))]);markets=(ms.docs||[]).map(d=&gt;d.data());records=(rs.docs||[]).map(d=&gt;d.data());const sel=$('market');sel.innerHTML='&lt;option value=&quot;&quot;&gt;ALL MARKETS&lt;/option&gt;'+[...new Set(records.map(marketName))].sort().map(n=&gt;`&lt;option&gt;${n}&lt;/option&gt;`).join('');run()}catch(e){$('status').textContent='LOAD ERROR: '+(e.message||e)}}
+const hits=results.filter(x=&gt;x.hit).length,miss=results.length-hits;$('tests').textContent=results.length;$('hits').textContent=hits;$('miss').textContent=miss;$('pct').textContent=(results.length?(hits/results.length*100).toFixed(2):'0.00')+'%';$('label').textContent=$('scope').value==='ALL_MERGED'?'ALL MERGED':'MARKET-WISE';$('history').innerHTML=results.slice().reverse().map(x=&gt;`&lt;tr class=&quot;border-b&quot;&gt;&lt;td class=&quot;p-2 whitespace-nowrap&quot;&gt;${esc(x.date)}&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;${esc(x.market)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center font-black&quot;&gt;${x.actual}&lt;/td&gt;&lt;td class=&quot;p-2 text-center&quot;&gt;&lt;span class=&quot;rounded px-2 py-1 font-black ${x.hit?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}&quot;&gt;${x.hit?'HIT':'MISS'}&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;${x.top}&lt;/td&gt;&lt;/tr&gt;`).join('')||'&lt;tr&gt;&lt;td colspan=&quot;5&quot; class=&quot;p-5 text-center text-slate-400&quot;&gt;No historical targets found.&lt;/td&gt;&lt;/tr&gt;';$('status').textContent=`${records.length} records loaded • ${results.length} target tests • walk-forward ranking uses only earlier records.`;renderTop()}
+async function load(){try{$('status').textContent='Loading local database...';await parent.LocalDBReady;const [ms,rs]=await Promise.all([db.getDocs(db.collection(db,'markets')),db.getDocs(db.collection(db,'matka_records'))]);markets=(ms.docs||[]).map(d=&gt;d.data());records=(rs.docs||[]).map(d=&gt;d.data());const sel=$('market');sel.innerHTML='&lt;option value=&quot;&quot;&gt;ALL MARKETS&lt;/option&gt;'+[...new Set(records.map(marketName))].sort().map(n=&gt;`&lt;option&gt;${esc(n)}&lt;/option&gt;`).join('');run()}catch(e){$('status').textContent='LOAD ERROR: '+(e.message||e)}}
 $('run').onclick=run;$('topCount').onchange=run;$('scope').onchange=()=&gt;{$('market').style.display=$('scope').value==='MARKET_WISE'?'block':'none';run()};$('window').onchange=run;$('market').onchange=run;window.addEventListener('message',e=&gt;{if(e.data&amp;&amp;e.data.type==='TOP_DELAYED_JODI_ACTIVATE')load()});load();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" id="page-14" style="display:none" title="Top 10 Delayed Jodi Backtest"></iframe></main>
 </div>
