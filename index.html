@@ -1923,13 +1923,14 @@ function targetDateForMarket(market,hasClose){
 }
 function mergeResultParts(existing,x,market,targetDate){
  const patch={date:targetDate,marketName:market.name,updatedAt:new Date().toISOString(),source:'Sara777 Auto Fetch'};
- if(/^\d{3}$/.test(x.open)){
-   patch.openPana=x.open;
-   patch.openAnk=ank(x.open);
+ // Only overwrite a side when the source supplied a valid 3-digit panna.
+ if(/^\d{3}$/.test(String(x.open||''))){
+   patch.openPana=String(x.open);
+   patch.openAnk=ank(String(x.open));
  }
- if(/^\d{3}$/.test(x.close)){
-   patch.closePana=x.close;
-   patch.closeAnk=ank(x.close);
+ if(/^\d{3}$/.test(String(x.close||''))){
+   patch.closePana=String(x.close);
+   patch.closeAnk=ank(String(x.close));
  }
  const openAnk=patch.openAnk!=null?patch.openAnk:(existing&amp;&amp;existing.openAnk!=null?Number(existing.openAnk):null);
  const closeAnk=patch.closeAnk!=null?patch.closeAnk:(existing&amp;&amp;existing.closeAnk!=null?Number(existing.closeAnk):null);
@@ -1941,6 +1942,8 @@ function mergeResultParts(existing,x,market,targetDate){
  patch.closeTime=market.closeTime||existing&amp;&amp;existing.closeTime||'';
  return patch;
 }
+function firstValue(obj,keys){for(const k of keys){const v=obj&amp;&amp;obj[k];if(v!==undefined&amp;&amp;v!==null&amp;&amp;String(v).trim()!=='')return String(v).trim()}return ''}
+function sourcePanna(x,side){return firstValue(x,side==='open'?['openPanna','openPana','open_panna','open_pana','openResult','open_result','open']:['closePanna','closePana','close_panna','close_pana','closeResult','close_result','close'])}
 function norm(s){return String(s||'').replace(/&amp;amp;/g,'&amp;').replace(/&amp;#39;/g,&quot;'&quot;).replace(/&amp;quot;/g,'&quot;').replace(/&amp;nbsp;/g,' ').replace(/&lt;[^&gt;]*&gt;/g,' ').replace(/\s+/g,' ').trim().toUpperCase()}
 function esc(s){return String(s||'').replace(/[&amp;&lt;&gt;&quot;']/g,m=&gt;({'&amp;':'&amp;amp;','&lt;':'&amp;lt;','&gt;':'&amp;gt;','&quot;':'&amp;quot;',&quot;'&quot;:'&amp;#39;'}[m]))}
 function ank(p){if(!/^\d{3}$/.test(p))return null;return (Number(p[0])+Number(p[1])+Number(p[2]))%10}
@@ -1991,7 +1994,7 @@ async function fetchHtml(){
 function render(rows){$('count').textContent=rows.length+' RESULTS';$('rows').innerHTML=rows.map(x=&gt;`&lt;tr class=&quot;border-b&quot;&gt;&lt;td class=&quot;p-2 font-black&quot;&gt;${esc(x.market)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.date||'--')}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.open||'--')}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.jodi||'--')}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.close||'--')}&lt;/td&gt;&lt;td class=&quot;p-2 text-center font-black ${x.ok?'text-emerald-600':'text-amber-600'}&quot;&gt;${esc(x.status)}&lt;/td&gt;&lt;/tr&gt;`).join('')}
 async function run(testOnly=false){
  $('fetchBtn').disabled=true;$('fetchBtn').textContent='FETCHING...';$('status').textContent='Fetching Sara777...';let out=[];
- try{const {data,url}=await fetchHtml();const parsed=(data.markets||[]).map(x=&gt;({name:x.market||x.name||'',open:x.openPanna||x.open||'',jodi:x.jodi||'',close:x.closePanna||x.close||'',complete:x.complete!==false}));if(testOnly){$('status').textContent='✓ Source reachable • '+parsed.length+' market results detected • '+url;render(parsed.map(x=&gt;({...x,market:x.name,status:x.complete?'DETECTED':'INCOMPLETE',ok:!!x.complete})));return}
+ try{const {data,url}=await fetchHtml();const parsed=(data.markets||[]).map(x=&gt;({name:firstValue(x,['market','marketName','name']),open:sourcePanna(x,'open'),jodi:firstValue(x,['jodi','result']),close:sourcePanna(x,'close'),complete:x.complete!==false}));if(testOnly){$('status').textContent='✓ Source reachable • '+parsed.length+' market results detected • '+url;render(parsed.map(x=&gt;({...x,market:x.name,status:x.complete?'DETECTED':'INCOMPLETE',ok:!!x.complete})));return}
  const markets=await getMarkets(), records=await getRecords();
  const configured=new Map(markets.map(m=&gt;[norm(m.name),m]));
  for(const x of parsed){
