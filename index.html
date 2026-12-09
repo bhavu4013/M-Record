@@ -776,14 +776,14 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;
   &lt;/div&gt;
 
   &lt;div class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3&quot;&gt;
-    &lt;div class=&quot;flex justify-between items-center mb-2&quot;&gt;&lt;div class=&quot;font-black text-sm&quot;&gt;100 JODI FILTER&lt;/div&gt;&lt;div id=&quot;filterLabel&quot; class=&quot;text-[9px] font-black text-indigo-600&quot;&gt;ALL&lt;/div&gt;&lt;/div&gt;
-    &lt;div id=&quot;jodiGrid&quot; class=&quot;grid grid-cols-5 sm:grid-cols-10 gap-1.5&quot;&gt;&lt;/div&gt;
-  &lt;/div&gt;
-
-  &lt;div class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3&quot;&gt;
     &lt;div class=&quot;text-sm font-black mb-2&quot;&gt;DIGIT FILTER&lt;/div&gt;
     &lt;div id=&quot;digitGrid&quot; class=&quot;grid grid-cols-5 gap-2&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;mt-2 text-[9px] font-semibold text-slate-500&quot;&gt;Digit પર ક્લિક કરવાથી તે digitની બધી 10 Jodi popupમાં TOP 3 / MID 4 / RECENT 3 અને Group Delay સાથે દેખાશે.&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3&quot;&gt;
+    &lt;div class=&quot;flex justify-between items-center mb-2&quot;&gt;&lt;div class=&quot;font-black text-sm&quot;&gt;100 JODI FILTER&lt;/div&gt;&lt;div id=&quot;filterLabel&quot; class=&quot;text-[9px] font-black text-indigo-600&quot;&gt;ALL&lt;/div&gt;&lt;/div&gt;
+    &lt;div id=&quot;jodiGrid&quot; class=&quot;grid grid-cols-5 sm:grid-cols-10 gap-1.5&quot;&gt;&lt;/div&gt;
   &lt;/div&gt;
 &lt;/div&gt;
 
@@ -848,40 +848,24 @@ function renderGrid(arr,mode){
  });
 }
 function analyzeDigitJodis(d){
+ // Fixed TOP 3 / MID 4 / RECENT 3 from the current selected-market statistics.
  const items=Array.from({length:10},(_,c)=&gt;`${d}${c}`);
  const selected=marketSelect.value||'ALL_MERGED';
  const rows=sortRows(allRows.filter(r=&gt;(selected==='ALL_MERGED'||r.marketName===selected)).filter(r=&gt;jodiOf(r)!==null));
- const rank=items.map(j=&gt;({jodi:String(j),...stats[j]})).filter(Boolean).sort((a,b)=&gt;b.currentDelay-a.currentDelay||b.maxDelay-a.maxDelay||b.count-a.count||a.jodi.localeCompare(b.jodi));
- let top=rank.slice(0,3).map(x=&gt;String(x.jodi)),mid=rank.slice(3,7).map(x=&gt;String(x.jodi)),recent=rank.slice(7,10).map(x=&gt;String(x.jodi));
- let td=0,md=0,rd=0;
- const uniq=a=&gt;[...new Set(a.filter(Boolean))];
- const remove=(a,j)=&gt;a.filter(x=&gt;String(x)!==String(j));
- const firstOther=(a,exclude=[])=&gt;a.find(x=&gt;!exclude.includes(x));
- rows.forEach(r=&gt;{
-   const hit=jodiOf(r);
-   if(!items.includes(hit)){td++;md++;rd++;return;}
-   const inTop=top.includes(hit),inMid=mid.includes(hit),inRecent=recent.includes(hit);
-   if(inTop){
-     const mMove=firstOther(mid,[hit]),rMove=firstOther(recent,[hit]);
-     top=uniq([...remove(top,hit),mMove]).slice(0,3);
-     mid=uniq([...remove(mid,mMove),rMove]).slice(0,4);
-     recent=uniq([hit,...remove(recent,rMove)]).slice(0,3);
-     td=0;md++;rd++;
-   }else if(inMid){
-     const rMove=firstOther(recent,[hit]);
-     top=top.slice(0,3);
-     mid=uniq([...remove(mid,hit),rMove]).slice(0,4);
-     recent=uniq([hit,...remove(recent,rMove)]).slice(0,3);
-     td++;md=0;rd++;
-   }else if(inRecent){
-     const rMove=firstOther(recent,[hit]),mMove=firstOther(mid,[hit]),tMove=firstOther(top,[mMove,hit]);
-     top=uniq([...remove(top,tMove),mMove]).slice(0,3);
-     mid=uniq([...remove(mid,mMove),rMove]).slice(0,4);
-     recent=uniq([hit,...remove(recent,rMove),tMove]).slice(0,3);
-     td++;md++;rd=0;
-   }else{td++;md++;rd++;}
- });
- return {items,top,mid,recent,delay:{top:td,mid:md,recent:rd}};
+ const rank=items.map(j=&gt;({jodi:j,...stats[j]}))
+   .sort((a,b)=&gt;b.currentDelay-a.currentDelay||b.maxDelay-a.maxDelay||b.count-a.count||a.jodi.localeCompare(b.jodi));
+ const top=rank.slice(0,3).map(x=&gt;x.jodi);
+ const mid=rank.slice(3,7).map(x=&gt;x.jodi);
+ const recent=rank.slice(7,10).map(x=&gt;x.jodi);
+ // Count completed Jodi records since ANY member of this fixed group last hit.
+ const getGroupDelay=members=&gt;{
+   const memberSet=new Set(members);
+   for(let i=rows.length-1;i&gt;=0;i--){
+     if(memberSet.has(jodiOf(rows[i]))) return rows.length-1-i;
+   }
+   return rows.length;
+ };
+ return {items,top,mid,recent,delay:{top:getGroupDelay(top),mid:getGroupDelay(mid),recent:getGroupDelay(recent)}};
 }
 
 function renderDigitPopup(group){
