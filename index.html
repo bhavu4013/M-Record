@@ -1454,7 +1454,7 @@ input,select{outline:none}input:focus,select:focus{box-shadow:0 0 0 3px rgba(79,
 (function(){
   function install(){
     const api=parent &amp;&amp; parent.LocalDB;
-    if(!api) throw new Error('Parent LocalDB is not initialized');
+    if(!api) throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);
     window.__LocalDBProxy=api;
     window.LocalDB=api;
   }
@@ -1667,13 +1667,13 @@ function sortMarkets(){markets.sort((a,b)=&gt;String(a.openTime||&quot;23:59&quo
 function fillMarkets(){
  sortMarkets();
  let cur=$(&quot;market&quot;).value;
- $(&quot;market&quot;).innerHTML='&lt;option value=&quot;&quot;&gt;SELECT MARKET&lt;/option&gt;';
+ $(&quot;market&quot;).innerHTML=&#x27;&lt;option value=&quot;&quot;&gt;SELECT MARKET&lt;/option&gt;&#x27;;
  markets.forEach(m=&gt;{let o=document.createElement(&quot;option&quot;);o.value=m.name;o.textContent=(m.openTime||&quot;--:--&quot;)+&quot;  •  &quot;+m.name+(m.enabled===false?&quot;  • DISABLED&quot;:&quot;&quot;);$(&quot;market&quot;).appendChild(o)});
  if(markets.some(m=&gt;m.name===cur))$(&quot;market&quot;).value=cur;
  fillEdit();
 }
 function fillEdit(){
- $(&quot;editMarket&quot;).innerHTML='&lt;option value=&quot;&quot;&gt;NEW MARKET&lt;/option&gt;';
+ $(&quot;editMarket&quot;).innerHTML=&#x27;&lt;option value=&quot;&quot;&gt;NEW MARKET&lt;/option&gt;&#x27;;
  markets.forEach(m=&gt;{let o=document.createElement(&quot;option&quot;);o.value=m.id;o.textContent=(m.openTime||&quot;--:--&quot;)+&quot; • &quot;+m.name;$(&quot;editMarket&quot;).appendChild(o)});
 }
 async function loadMarkets(){
@@ -1696,8 +1696,8 @@ async function loadRecords(){
 function render(){
  setLastEntry();
  $(&quot;count&quot;).textContent=records.length+&quot; RECORDS&quot;;$(&quot;records&quot;).innerHTML=&quot;&quot;;if(records.length&gt;1){$(&quot;status&quot;).textContent=&quot;⚠ DUPLICATE ENTRIES FOUND — MODIFY CORRECT ONE OR DELETE WRONG ENTRY&quot;;$(&quot;status&quot;).className=&quot;text-center text-[10px] font-black min-h-4 text-red-600&quot;} 
- if(!records.length){$(&quot;records&quot;).innerHTML='&lt;div class=&quot;text-center text-[10px] text-slate-400 py-4&quot;&gt;NO RECORDS&lt;/div&gt;';return}
- records.forEach(r=&gt;{let d=document.createElement(&quot;div&quot;);d.className=&quot;rounded-xl bg-slate-50 border border-slate-200 p-3&quot;;d.innerHTML='&lt;div class=&quot;flex justify-between items-start gap-2&quot;&gt;&lt;div&gt;&lt;div class=&quot;font-black&quot;&gt;&lt;span class=&quot;text-indigo-700&quot;&gt;'+(r.openPana||&quot;—&quot;)+'&lt;/span&gt; &lt;span class=&quot;text-slate-400&quot;&gt;→&lt;/span&gt; &lt;span class=&quot;text-rose-700&quot;&gt;'+(r.closePana||&quot;—&quot;)+'&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-[9px] text-slate-400&quot;&gt;Open Ank: '+(r.openAnk??&quot;—&quot;)+' • Close Ank: '+(r.closeAnk??&quot;—&quot;)+'&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;text-right&quot;&gt;&lt;div class=&quot;font-black text-xs&quot;&gt;JODI '+(r.jodi||&quot;—&quot;)+'&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;grid grid-cols-2 gap-2 mt-2&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;rounded-lg bg-indigo-600 text-white py-2 text-[10px] font-black&quot; data-edit=&quot;'+r.id+'&quot;&gt;✏ MODIFY&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;rounded-lg bg-rose-600 text-white py-2 text-[10px] font-black&quot; data-delete=&quot;'+r.id+'&quot;&gt;🗑 DELETE&lt;/button&gt;&lt;/div&gt;';$(&quot;records&quot;).appendChild(d)});document.querySelectorAll(&quot;[data-edit]&quot;).forEach(b=&gt;b.onclick=()=&gt;editRecord(b.dataset.edit));document.querySelectorAll(&quot;[data-delete]&quot;).forEach(b=&gt;b.onclick=()=&gt;deleteRecord(b.dataset.delete));
+ if(!records.length){$(&quot;records&quot;).innerHTML=&#x27;&lt;div class=&quot;text-center text-[10px] text-slate-400 py-4&quot;&gt;NO RECORDS&lt;/div&gt;&#x27;;return}
+ records.forEach(r=&gt;{let d=document.createElement(&quot;div&quot;);d.className=&quot;rounded-xl bg-slate-50 border border-slate-200 p-3&quot;;d.innerHTML=&#x27;&lt;div class=&quot;flex justify-between items-start gap-2&quot;&gt;&lt;div&gt;&lt;div class=&quot;font-black&quot;&gt;&lt;span class=&quot;text-indigo-700&quot;&gt;&#x27;+(r.openPana||&quot;—&quot;)+&#x27;&lt;/span&gt; &lt;span class=&quot;text-slate-400&quot;&gt;→&lt;/span&gt; &lt;span class=&quot;text-rose-700&quot;&gt;&#x27;+(r.closePana||&quot;—&quot;)+&#x27;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-[9px] text-slate-400&quot;&gt;Open Ank: &#x27;+(r.openAnk??&quot;—&quot;)+&#x27; • Close Ank: &#x27;+(r.closeAnk??&quot;—&quot;)+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;text-right&quot;&gt;&lt;div class=&quot;font-black text-xs&quot;&gt;JODI &#x27;+(r.jodi||&quot;—&quot;)+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;grid grid-cols-2 gap-2 mt-2&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;rounded-lg bg-indigo-600 text-white py-2 text-[10px] font-black&quot; data-edit=&quot;&#x27;+r.id+&#x27;&quot;&gt;✏ MODIFY&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;rounded-lg bg-rose-600 text-white py-2 text-[10px] font-black&quot; data-delete=&quot;&#x27;+r.id+&#x27;&quot;&gt;🗑 DELETE&lt;/button&gt;&lt;/div&gt;&#x27;;$(&quot;records&quot;).appendChild(d)});document.querySelectorAll(&quot;[data-edit]&quot;).forEach(b=&gt;b.onclick=()=&gt;editRecord(b.dataset.edit));document.querySelectorAll(&quot;[data-delete]&quot;).forEach(b=&gt;b.onclick=()=&gt;deleteRecord(b.dataset.delete));
 }
 function clearEdit(){editingId=null;$(&quot;saveOpen&quot;).textContent=&quot;SAVE OPEN&quot;;$(&quot;saveClose&quot;).textContent=&quot;SAVE CLOSE&quot;}
 function editRecord(id){const r=records.find(x=&gt;x.id===id);if(!r)return;editingId=id;$(&quot;date&quot;).value=r.date||$(&quot;date&quot;).value;$(&quot;market&quot;).value=r.marketName||$(&quot;market&quot;).value;$(&quot;openPanna&quot;).value=r.openPana||&quot;&quot;;$(&quot;closePanna&quot;).value=r.closePana||&quot;&quot;;updatePreview();$(&quot;saveOpen&quot;).textContent=&quot;UPDATE OPEN&quot;;$(&quot;saveClose&quot;).textContent=&quot;UPDATE CLOSE&quot;;switchMode(r.closePana?&quot;close&quot;:&quot;open&quot;);msg(&quot;✏ MODIFY MODE — WRONG ENTRY CORRECT કરો&quot;);window.scrollTo({top:0,behavior:&quot;smooth&quot;})}
@@ -1727,32 +1727,32 @@ function initMarketTimeOptions(){
   if(close){close.type=&quot;time&quot;;close.step=&quot;60&quot;;}
 }
 function setMarketTab(tab){
- ['marketTabAdd','marketTabEdit','marketTabDelete'].forEach(id=&gt;$(id).className='rounded-xl py-3 font-black text-sm text-slate-700');
- $('marketTab'+tab.charAt(0).toUpperCase()+tab.slice(1)).className='rounded-xl bg-emerald-600 text-white py-3 font-black text-sm';
- $('marketAddEditPanel').classList.toggle('hidden',tab!=='add');$('marketEditPanel').classList.toggle('hidden',tab!=='edit');$('marketDeletePanel').classList.toggle('hidden',tab!=='delete');
- if(tab==='edit')renderMarketList();if(tab==='delete')fillDeleteMarkets();setMarketStatus('');
+ [&#x27;marketTabAdd&#x27;,&#x27;marketTabEdit&#x27;,&#x27;marketTabDelete&#x27;].forEach(id=&gt;$(id).className=&#x27;rounded-xl py-3 font-black text-sm text-slate-700&#x27;);
+ $(&#x27;marketTab&#x27;+tab.charAt(0).toUpperCase()+tab.slice(1)).className=&#x27;rounded-xl bg-emerald-600 text-white py-3 font-black text-sm&#x27;;
+ $(&#x27;marketAddEditPanel&#x27;).classList.toggle(&#x27;hidden&#x27;,tab!==&#x27;add&#x27;);$(&#x27;marketEditPanel&#x27;).classList.toggle(&#x27;hidden&#x27;,tab!==&#x27;edit&#x27;);$(&#x27;marketDeletePanel&#x27;).classList.toggle(&#x27;hidden&#x27;,tab!==&#x27;delete&#x27;);
+ if(tab===&#x27;edit&#x27;)renderMarketList();if(tab===&#x27;delete&#x27;)fillDeleteMarkets();setMarketStatus(&#x27;&#x27;);
 }
 function clearMarketForm(){
- $(&quot;editMarket&quot;).value=&quot;&quot;;$(&quot;marketName&quot;).value=&quot;&quot;;$(&quot;marketOpen&quot;).value=&quot;&quot;;$(&quot;marketClose&quot;).value=&quot;&quot;;$(&quot;marketEnabled&quot;).checked=true;setMarketDays([0,1,2,3,4,5,6]);setMarketStatus('');setMarketTab('add');
+ $(&quot;editMarket&quot;).value=&quot;&quot;;$(&quot;marketName&quot;).value=&quot;&quot;;$(&quot;marketOpen&quot;).value=&quot;&quot;;$(&quot;marketClose&quot;).value=&quot;&quot;;$(&quot;marketEnabled&quot;).checked=true;setMarketDays([0,1,2,3,4,5,6]);setMarketStatus(&#x27;&#x27;);setMarketTab(&#x27;add&#x27;);
 }
 function renderMarketList(){
  const q=($(&quot;marketSearch&quot;).value||&quot;&quot;).trim().toLowerCase();const list=markets.slice().sort((a,b)=&gt;timeToMin(a.openTime)-timeToMin(b.openTime)).filter(m=&gt;!q||String(m.name||&quot;&quot;).toLowerCase().includes(q));
  const countEl=$(&quot;marketCount&quot;);if(countEl)countEl.textContent=markets.length+&quot; MARKETS&quot;;const box=$(&quot;marketList&quot;);if(!box)return;box.innerHTML=&quot;&quot;;
- if(!list.length){box.innerHTML='&lt;div class=&quot;rounded-xl border border-dashed border-slate-300 bg-white p-4 text-center text-[10px] font-bold text-slate-400&quot;&gt;NO MARKETS FOUND&lt;/div&gt;';return}
- list.forEach(m=&gt;{const row=document.createElement(&quot;button&quot;);row.type='button';row.className=&quot;w-full text-left rounded-xl border border-slate-200 bg-white p-3 flex items-center justify-between gap-2&quot;;const days=Array.isArray(m.workingDays)?m.workingDays.length:7;row.innerHTML=`&lt;div class=&quot;min-w-0&quot;&gt;&lt;div class=&quot;font-black text-sm truncate&quot;&gt;${String(m.name).replace(/[&amp;&lt;&gt;&quot;']/g,&quot;&quot;)}&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-slate-400 mt-1&quot;&gt;OPEN ${m.openTime||&quot;--:--&quot;} • CLOSE ${m.closeTime||&quot;--:--&quot;} • ${days}/7 DAYS • ${m.enabled===false?&quot;DISABLED FROM ANALYSIS&quot;:&quot;ACTIVE&quot;}&lt;/div&gt;&lt;/div&gt;&lt;span class=&quot;rounded-lg ${m.enabled===false?&quot;bg-slate-200 text-slate-600&quot;:&quot;bg-indigo-50 text-indigo-700&quot;} px-3 py-2 text-[9px] font-black&quot;&gt;EDIT&lt;/span&gt;`;row.onclick=()=&gt;editMarketForm(m.id);box.appendChild(row)})
+ if(!list.length){box.innerHTML=&#x27;&lt;div class=&quot;rounded-xl border border-dashed border-slate-300 bg-white p-4 text-center text-[10px] font-bold text-slate-400&quot;&gt;NO MARKETS FOUND&lt;/div&gt;&#x27;;return}
+ list.forEach(m=&gt;{const row=document.createElement(&quot;button&quot;);row.type=&#x27;button&#x27;;row.className=&quot;w-full text-left rounded-xl border border-slate-200 bg-white p-3 flex items-center justify-between gap-2&quot;;const days=Array.isArray(m.workingDays)?m.workingDays.length:7;row.innerHTML=`&lt;div class=&quot;min-w-0&quot;&gt;&lt;div class=&quot;font-black text-sm truncate&quot;&gt;${String(m.name).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,&quot;&quot;)}&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-slate-400 mt-1&quot;&gt;OPEN ${m.openTime||&quot;--:--&quot;} • CLOSE ${m.closeTime||&quot;--:--&quot;} • ${days}/7 DAYS • ${m.enabled===false?&quot;DISABLED FROM ANALYSIS&quot;:&quot;ACTIVE&quot;}&lt;/div&gt;&lt;/div&gt;&lt;span class=&quot;rounded-lg ${m.enabled===false?&quot;bg-slate-200 text-slate-600&quot;:&quot;bg-indigo-50 text-indigo-700&quot;} px-3 py-2 text-[9px] font-black&quot;&gt;EDIT&lt;/span&gt;`;row.onclick=()=&gt;editMarketForm(m.id);box.appendChild(row)})
 }
-function editMarketForm(id){const m=markets.find(x=&gt;x.id===id);if(!m){setMarketStatus('Market not found. Refresh and try again.',true);return;}$(&quot;editMarket&quot;).value=m.id;$(&quot;marketName&quot;).value=m.name||&quot;&quot;;$(&quot;marketOpen&quot;).value=m.openTime||&quot;&quot;;$(&quot;marketClose&quot;).value=m.closeTime||&quot;&quot;;$(&quot;marketEnabled&quot;).checked=m.enabled!==false;setMarketDays(m.workingDays);setMarketTab('add');setMarketStatus('✏ EDITING: '+m.name);window.setTimeout(()=&gt;$(&quot;marketName&quot;).focus(),50)}
-function fillDeleteMarkets(){const s=$(&quot;deleteMarketSelect&quot;);s.innerHTML='&lt;option value=&quot;&quot;&gt;Select market&lt;/option&gt;';markets.slice().sort((a,b)=&gt;timeToMin(a.openTime)-timeToMin(b.openTime)).forEach(m=&gt;{const o=document.createElement('option');o.value=m.id;o.textContent=(m.openTime||'--:--')+' • '+m.name;s.appendChild(o)});updateDeleteInfo()}
-async function updateDeleteInfo(){const id=$(&quot;deleteMarketSelect&quot;).value,m=markets.find(x=&gt;x.id===id);if(!m){$(&quot;deleteMarketInfo&quot;).textContent='';return}const all=await getDocs(collection(db,&quot;matka_records&quot;));const n=all.docs.filter(r=&gt;r.data().marketName===m.name).length;$(&quot;deleteMarketInfo&quot;).textContent=n?('Linked records: '+n+' • They will also be deleted after confirmation.'):('No linked records • Safe to delete.')}
+function editMarketForm(id){const m=markets.find(x=&gt;x.id===id);if(!m){setMarketStatus(&#x27;Market not found. Refresh and try again.&#x27;,true);return;}$(&quot;editMarket&quot;).value=m.id;$(&quot;marketName&quot;).value=m.name||&quot;&quot;;$(&quot;marketOpen&quot;).value=m.openTime||&quot;&quot;;$(&quot;marketClose&quot;).value=m.closeTime||&quot;&quot;;$(&quot;marketEnabled&quot;).checked=m.enabled!==false;setMarketDays(m.workingDays);setMarketTab(&#x27;add&#x27;);setMarketStatus(&#x27;✏ EDITING: &#x27;+m.name);window.setTimeout(()=&gt;$(&quot;marketName&quot;).focus(),50)}
+function fillDeleteMarkets(){const s=$(&quot;deleteMarketSelect&quot;);s.innerHTML=&#x27;&lt;option value=&quot;&quot;&gt;Select market&lt;/option&gt;&#x27;;markets.slice().sort((a,b)=&gt;timeToMin(a.openTime)-timeToMin(b.openTime)).forEach(m=&gt;{const o=document.createElement(&#x27;option&#x27;);o.value=m.id;o.textContent=(m.openTime||&#x27;--:--&#x27;)+&#x27; • &#x27;+m.name;s.appendChild(o)});updateDeleteInfo()}
+async function updateDeleteInfo(){const id=$(&quot;deleteMarketSelect&quot;).value,m=markets.find(x=&gt;x.id===id);if(!m){$(&quot;deleteMarketInfo&quot;).textContent=&#x27;&#x27;;return}const all=await getDocs(collection(db,&quot;matka_records&quot;));const n=all.docs.filter(r=&gt;r.data().marketName===m.name).length;$(&quot;deleteMarketInfo&quot;).textContent=n?(&#x27;Linked records: &#x27;+n+&#x27; • They will also be deleted after confirmation.&#x27;):(&#x27;No linked records • Safe to delete.&#x27;)}
 $(&quot;marketBtn&quot;).onclick=async()=&gt;{$(&quot;marketModal&quot;).classList.remove(&quot;hidden&quot;);initMarketTimeOptions();clearMarketForm();await loadMarkets();renderMarketList();fillDeleteMarkets()};
 $(&quot;closeMarket&quot;).onclick=()=&gt;$(&quot;marketModal&quot;).classList.add(&quot;hidden&quot;);
-$(&quot;marketTabAdd&quot;).onclick=()=&gt;setMarketTab('add');$(&quot;marketTabEdit&quot;).onclick=()=&gt;setMarketTab('edit');$(&quot;marketTabDelete&quot;).onclick=()=&gt;setMarketTab('delete');
+$(&quot;marketTabAdd&quot;).onclick=()=&gt;setMarketTab(&#x27;add&#x27;);$(&quot;marketTabEdit&quot;).onclick=()=&gt;setMarketTab(&#x27;edit&#x27;);$(&quot;marketTabDelete&quot;).onclick=()=&gt;setMarketTab(&#x27;delete&#x27;);
 $(&quot;marketSearch&quot;).oninput=renderMarketList;$(&quot;deleteMarketSelect&quot;).onchange=updateDeleteInfo;
 $(&quot;newMarket&quot;).onclick=clearMarketForm;
 function renderMarketEnableDisableList(){
  const box=$(&quot;marketEnableDisableList&quot;);if(!box)return;
  const list=markets.slice().sort((a,b)=&gt;timeToMin(a.openTime)-timeToMin(b.openTime));box.innerHTML=&quot;&quot;;
- if(!list.length){box.innerHTML='&lt;div class=&quot;p-4 text-center text-[10px] font-bold text-slate-400&quot;&gt;NO MARKETS FOUND&lt;/div&gt;';return}
+ if(!list.length){box.innerHTML=&#x27;&lt;div class=&quot;p-4 text-center text-[10px] font-bold text-slate-400&quot;&gt;NO MARKETS FOUND&lt;/div&gt;&#x27;;return}
  list.forEach(m=&gt;{
   const row=document.createElement(&quot;div&quot;);row.className=&quot;flex items-center justify-between gap-3 px-3 py-3 border-b border-slate-100&quot;;
   const left=document.createElement(&quot;div&quot;);left.className=&quot;min-w-0&quot;;
@@ -1771,42 +1771,52 @@ $(&quot;marketEnableDisableBtn&quot;).onclick=async()=&gt;{const p=$(&quot;marke
 $(&quot;closeMarketEnableDisable&quot;).onclick=()=&gt;$(&quot;marketEnableDisablePanel&quot;).classList.add(&quot;hidden&quot;);
 $(&quot;saveMarket&quot;).onclick=async()=&gt;{
  const id=$(&quot;editMarket&quot;).value.trim(),name=$(&quot;marketName&quot;).value.trim(),ot=$(&quot;marketOpen&quot;).value,ct=$(&quot;marketClose&quot;).value,workingDays=marketDays(),enabled=$(&quot;marketEnabled&quot;).checked;
- if(!name||!ot||!ct){setMarketStatus('Market name, Open Time and Close Time are required.',true);return}
- if(!workingDays.length){setMarketStatus('Select at least one working day.',true);return}
- if(timeToMin(ct)&lt;=timeToMin(ot)){setMarketStatus('Close Time must be after Open Time.',true);return}
- const duplicate=markets.find(m=&gt;m.id!==id&amp;&amp;String(m.name||'').trim().toLowerCase()===name.toLowerCase());
- if(duplicate){setMarketStatus('A market with this name already exists.',true);return}
+ if(!name||!ot||!ct){setMarketStatus(&#x27;Market name, Open Time and Close Time are required.&#x27;,true);return}
+ if(!workingDays.length){setMarketStatus(&#x27;Select at least one working day.&#x27;,true);return}
+ if(timeToMin(ct)&lt;=timeToMin(ot)){setMarketStatus(&#x27;Close Time must be after Open Time.&#x27;,true);return}
+ const duplicate=markets.find(m=&gt;m.id!==id&amp;&amp;String(m.name||&#x27;&#x27;).trim().toLowerCase()===name.toLowerCase());
+ if(duplicate){setMarketStatus(&#x27;A market with this name already exists.&#x27;,true);return}
  try{
    if(id){
-     const old=markets.find(m=&gt;m.id===id);if(!old){setMarketStatus('Selected market no longer exists. Refresh and try again.',true);return}
-     await updateDoc(doc(db,'markets',id),{name,openTime:ot,closeTime:ct,workingDays,enabled,updatedAt:new Date().toISOString()});
+     const old=markets.find(m=&gt;m.id===id);if(!old){setMarketStatus(&#x27;Selected market no longer exists. Refresh and try again.&#x27;,true);return}
+     await updateDoc(doc(db,&#x27;markets&#x27;,id),{name,openTime:ot,closeTime:ct,workingDays,enabled,updatedAt:new Date().toISOString()});
      if(old.name!==name||old.openTime!==ot||old.closeTime!==ct){
-       const all=await getDocs(collection(db,'matka_records'));
-       for(const r of all.docs.filter(x=&gt;x.data().marketName===old.name)) await updateDoc(doc(db,'matka_records',r.id),{marketName:name,openTime:ot,closeTime:ct,updatedAt:new Date().toISOString()});
+       const all=await getDocs(collection(db,&#x27;matka_records&#x27;));
+       for(const r of all.docs.filter(x=&gt;x.data().marketName===old.name)) await updateDoc(doc(db,&#x27;matka_records&#x27;,r.id),{marketName:name,openTime:ot,closeTime:ct,updatedAt:new Date().toISOString()});
      }
-     await loadMarkets();$(&quot;market&quot;).value=name;await loadRecords();renderMarketList();fillDeleteMarkets();setMarketStatus('✓ MARKET UPDATED SUCCESSFULLY');
+     await loadMarkets();$(&quot;market&quot;).value=name;await loadRecords();renderMarketList();fillDeleteMarkets();setMarketStatus(&#x27;✓ MARKET UPDATED SUCCESSFULLY&#x27;);
    }else{
-     await addDoc(collection(db,'markets'),{name,openTime:ot,closeTime:ct,workingDays,enabled,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
-     await loadMarkets();$(&quot;market&quot;).value=name;await loadRecords();renderMarketList();fillDeleteMarkets();setMarketStatus('✓ MARKET ADDED SUCCESSFULLY');window.setTimeout(clearMarketForm,500);
+     await addDoc(collection(db,&#x27;markets&#x27;),{name,openTime:ot,closeTime:ct,workingDays,enabled,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
+     await loadMarkets();$(&quot;market&quot;).value=name;await loadRecords();renderMarketList();fillDeleteMarkets();setMarketStatus(&#x27;✓ MARKET ADDED SUCCESSFULLY&#x27;);window.setTimeout(clearMarketForm,500);
    }
- }catch(e){setMarketStatus('SAVE ERROR: '+(e.message||e),true)}
+ }catch(e){setMarketStatus(&#x27;SAVE ERROR: &#x27;+(e.message||e),true)}
 };
 $(&quot;deleteMarket&quot;).onclick=async()=&gt;{
- const id=$(&quot;deleteMarketSelect&quot;).value,m=markets.find(x=&gt;x.id===id);if(!m){setMarketStatus('Select a market first.',true);return}
+ const id=$(&quot;deleteMarketSelect&quot;).value,m=markets.find(x=&gt;x.id===id);if(!m){setMarketStatus(&#x27;Select a market first.&#x27;,true);return}
  try{
-   const all=await getDocs(collection(db,'matka_records')),linked=all.docs.filter(r=&gt;r.data().marketName===m.name);
-   const message=linked.length?'Delete market: '+m.name+'?\n\nThis market has '+linked.length+' linked record(s).\nDelete the market AND all its linked records?\n\nThis cannot be undone.':'Delete market: '+m.name+'?\n\nThis cannot be undone.';
+   const all=await getDocs(collection(db,&#x27;matka_records&#x27;)),linked=all.docs.filter(r=&gt;r.data().marketName===m.name);
+   const message=linked.length?&#x27;Delete market: &#x27;+m.name+&#x27;?\n\nThis market has &#x27;+linked.length+&#x27; linked record(s).\nDelete the market AND all its linked records?\n\nThis cannot be undone.&#x27;:&#x27;Delete market: &#x27;+m.name+&#x27;?\n\nThis cannot be undone.&#x27;;
    if(!confirm(message))return;
-   for(const r of linked) await deleteDoc(doc(db,'matka_records',r.id));
-   await deleteDoc(doc(db,'markets',id));
-   if($(&quot;market&quot;).value===m.name){$(&quot;market&quot;).value='';records=[];render();}
-   await loadMarkets();fillDeleteMarkets();renderMarketList();setMarketStatus('✓ MARKET DELETED'+(linked.length?' • '+linked.length+' RECORD(S) REMOVED':''));
- }catch(e){setMarketStatus('DELETE ERROR: '+(e.message||e),true)}
+   for(const r of linked) await deleteDoc(doc(db,&#x27;matka_records&#x27;,r.id));
+   await deleteDoc(doc(db,&#x27;markets&#x27;,id));
+   if($(&quot;market&quot;).value===m.name){$(&quot;market&quot;).value=&#x27;&#x27;;records=[];render();}
+   await loadMarkets();fillDeleteMarkets();renderMarketList();setMarketStatus(&#x27;✓ MARKET DELETED&#x27;+(linked.length?&#x27; • &#x27;+linked.length+&#x27; RECORD(S) REMOVED&#x27;:&#x27;&#x27;));
+ }catch(e){setMarketStatus(&#x27;DELETE ERROR: &#x27;+(e.message||e),true)}
 };
 initMarketTimeOptions();
 
 $(&quot;successOk&quot;).onclick=hideSuccess;$(&quot;successModal&quot;).onclick=e=&gt;{if(e.target===$(&quot;successModal&quot;))hideSuccess()};
 try{await loadMarkets();if($(&quot;market&quot;).value)await loadRecords();chooseAutomaticMarket();await loadRecords()}catch(e){msg(&quot;ERROR: &quot;+(e.message||e),1)}
+
+// Auto Result → Logger live refresh: open-only entries must appear immediately.
+window.addEventListener(&#x27;message&#x27;,async function(e){
+ const d=e.data||{}; if(d.type!==&#x27;AUTO_RESULT_SAVED&#x27;||!Array.isArray(d.items)||!d.items.length)return;
+ const item=d.items[0]; if(item.date&amp;&amp;item.marketName){
+   $(&#x27;date&#x27;).value=item.date; $(&#x27;market&#x27;).value=item.marketName; clearEdit();
+   try{await loadRecords(); msg(&#x27;✓ AUTO RESULT LOADED IN LOGGER • &#x27;+item.marketName+&#x27; • &#x27;+item.date);}
+   catch(err){msg(&#x27;AUTO RESULT SAVED, LOGGER REFRESH ERROR: &#x27;+(err.message||err),1)}
+ }
+});
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;" id="page-9" style="display:none" title="Panna Logger"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1.0&quot;&gt;&lt;title&gt;Top 10 Delayed Jodi Backtest&lt;/title&gt;&lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;&lt;style&gt;body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif}.num{font-variant-numeric:tabular-nums}&lt;/style&gt;&lt;script&gt;(function(){function install(){const api=parent&amp;&amp;parent.LocalDB;if(!api)throw new Error('Parent LocalDB is not initialized');window.__LocalDBProxy=api;window.LocalDB=api}try{install()}catch(e){if(parent&amp;&amp;parent.LocalDBReady)parent.LocalDBReady.then(install).catch(()=&gt;{});else setTimeout(()=&gt;{try{install()}catch(_){ }},50)}})();&lt;/script&gt;&lt;/head&gt;&lt;body class=&quot;bg-slate-100 min-h-screen p-3 text-slate-800&quot;&gt;&lt;main class=&quot;max-w-5xl mx-auto space-y-3 pb-10&quot;&gt;
@@ -1882,7 +1892,7 @@ $('market').addEventListener('change',calculate);$('refresh').onclick=()=&gt;loa
 &lt;title&gt;Auto Result Fetch&lt;/title&gt;&lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
 &lt;style&gt;body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif}.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}&lt;/style&gt;
 &lt;script&gt;
-(function(){function install(){const api=parent&amp;&amp;parent.LocalDB;if(!api)throw new Error('Parent LocalDB is not initialized');window.__LocalDBProxy=api;window.LocalDB=api;}try{install()}catch(e){if(parent&amp;&amp;parent.LocalDBReady)parent.LocalDBReady.then(install).catch(()=&gt;{});else setTimeout(()=&gt;{try{install()}catch(_){}},80)}})();
+(function(){function install(){const api=parent&amp;&amp;parent.LocalDB;if(!api)throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);window.__LocalDBProxy=api;window.LocalDB=api;}try{install()}catch(e){if(parent&amp;&amp;parent.LocalDBReady)parent.LocalDBReady.then(install).catch(()=&gt;{});else setTimeout(()=&gt;{try{install()}catch(_){}},80)}})();
 &lt;/script&gt;&lt;/head&gt;
 &lt;body class=&quot;bg-slate-100 min-h-screen p-3 text-slate-800&quot;&gt;
 &lt;div class=&quot;max-w-4xl mx-auto space-y-3 pb-12&quot;&gt;
@@ -1898,27 +1908,27 @@ $('market').addEventListener('change',calculate);$('refresh').onclick=()=&gt;loa
 &lt;/div&gt;
 &lt;script&gt;
 const $=id=&gt;document.getElementById(id); let timer=null;
-function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function dateShift(base,n){const d=new Date(base+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){const d=new Date();return d.getFullYear()+&#x27;-&#x27;+String(d.getMonth()+1).padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+String(d.getDate()).padStart(2,&#x27;0&#x27;)}
+function dateShift(base,n){const d=new Date(base+&#x27;T12:00:00&#x27;);d.setDate(d.getDate()+n);return d.getFullYear()+&#x27;-&#x27;+String(d.getMonth()+1).padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+String(d.getDate()).padStart(2,&#x27;0&#x27;)}
 function targetDateForMarket(market,hasClose){
  const now=new Date();
- const closeTime=String(market.closeTime||'').trim();
+ const closeTime=String(market.closeTime||&#x27;&#x27;).trim();
  const isMidnightClose=/^0[0-2]:[0-5]\d$/.test(closeTime);
  // A result arriving after midnight belongs to the previous market day.
  // MAIN BAZAR is explicitly handled because its close is around 12:10 AM.
- if((norm(market.name)==='MAIN BAZAR' || (hasClose &amp;&amp; isMidnightClose)) &amp;&amp; now.getHours()&lt;6){
+ if((norm(market.name)===&#x27;MAIN BAZAR&#x27; || (hasClose &amp;&amp; isMidnightClose)) &amp;&amp; now.getHours()&lt;6){
    return dateShift(today(),-1);
  }
  return today();
 }
 function mergeResultParts(existing,x,market,targetDate){
- const patch={date:targetDate,marketName:market.name,updatedAt:new Date().toISOString(),source:'Sara777 Auto Fetch'};
+ const patch={date:targetDate,marketName:market.name,updatedAt:new Date().toISOString(),source:&#x27;Sara777 Auto Fetch&#x27;};
  // Only overwrite a side when the source supplied a valid 3-digit panna.
- if(/^\d{3}$/.test(String(x.open||''))){
+ if(/^\d{3}$/.test(String(x.open||&#x27;&#x27;))){
    patch.openPana=String(x.open);
    patch.openAnk=ank(String(x.open));
  }
- if(/^\d{3}$/.test(String(x.close||''))){
+ if(/^\d{3}$/.test(String(x.close||&#x27;&#x27;))){
    patch.closePana=String(x.close);
    patch.closeAnk=ank(String(x.close));
  }
@@ -1928,98 +1938,105 @@ function mergeResultParts(existing,x,market,targetDate){
    patch.jodi=String(openAnk)+String(closeAnk);
    patch.difference=(closeAnk-openAnk+10)%10;
  }
- patch.openTime=market.openTime||existing&amp;&amp;existing.openTime||'00:00';
- patch.closeTime=market.closeTime||existing&amp;&amp;existing.closeTime||'';
+ patch.openTime=market.openTime||existing&amp;&amp;existing.openTime||&#x27;00:00&#x27;;
+ patch.closeTime=market.closeTime||existing&amp;&amp;existing.closeTime||&#x27;&#x27;;
  return patch;
 }
-function firstValue(obj,keys){for(const k of keys){const v=obj&amp;&amp;obj[k];if(v!==undefined&amp;&amp;v!==null&amp;&amp;String(v).trim()!=='')return String(v).trim()}return ''}
-function sourcePanna(x,side){return firstValue(x,side==='open'?['openPanna','openPana','open_panna','open_pana','openResult','open_result','open']:['closePanna','closePana','close_panna','close_pana','closeResult','close_result','close'])}
-function norm(s){return String(s||'').replace(/&amp;amp;/g,'&amp;').replace(/&amp;#39;/g,&quot;'&quot;).replace(/&amp;quot;/g,'&quot;').replace(/&amp;nbsp;/g,' ').replace(/&lt;[^&gt;]*&gt;/g,' ').replace(/\s+/g,' ').trim().toUpperCase()}
-function esc(s){return String(s||'').replace(/[&amp;&lt;&gt;&quot;']/g,m=&gt;({'&amp;':'&amp;amp;','&lt;':'&amp;lt;','&gt;':'&amp;gt;','&quot;':'&amp;quot;',&quot;'&quot;:'&amp;#39;'}[m]))}
+function firstValue(obj,keys){for(const k of keys){const v=obj&amp;&amp;obj[k];if(v!==undefined&amp;&amp;v!==null&amp;&amp;String(v).trim()!==&#x27;&#x27;)return String(v).trim()}return &#x27;&#x27;}
+function sourcePanna(x,side){return firstValue(x,side===&#x27;open&#x27;?[&#x27;openPanna&#x27;,&#x27;openPana&#x27;,&#x27;open_panna&#x27;,&#x27;open_pana&#x27;,&#x27;openResult&#x27;,&#x27;open_result&#x27;,&#x27;open&#x27;]:[&#x27;closePanna&#x27;,&#x27;closePana&#x27;,&#x27;close_panna&#x27;,&#x27;close_pana&#x27;,&#x27;closeResult&#x27;,&#x27;close_result&#x27;,&#x27;close&#x27;])}
+function norm(s){return String(s||&#x27;&#x27;).replace(/&amp;amp;/g,&#x27;&amp;&#x27;).replace(/&amp;#39;/g,&quot;&#x27;&quot;).replace(/&amp;quot;/g,&#x27;&quot;&#x27;).replace(/&amp;nbsp;/g,&#x27; &#x27;).replace(/&lt;[^&gt;]*&gt;/g,&#x27; &#x27;).replace(/\s+/g,&#x27; &#x27;).trim().toUpperCase()}
+function esc(s){return String(s||&#x27;&#x27;).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,m=&gt;({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;,&quot;&#x27;&quot;:&#x27;&amp;#39;&#x27;}[m]))}
 function ank(p){if(!/^\d{3}$/.test(p))return null;return (Number(p[0])+Number(p[1])+Number(p[2]))%10}
 function parseMarkets(text){
- const clean=text.replace(/&lt;[^&gt;]+&gt;/g,' ').replace(/\r/g,'').replace(/\t/g,' ');
+ const clean=text.replace(/&lt;[^&gt;]+&gt;/g,&#x27; &#x27;).replace(/\r/g,&#x27;&#x27;).replace(/\t/g,&#x27; &#x27;);
  const names=[];
  const rx=/([A-Z][A-Z0-9]*(?:\s+[A-Z0-9]+){0,3})\s+(\d{3})-(\d{2}|\*\*)-(\d{3}|\*{3})/g;
  let m; while((m=rx.exec(clean))){let name=norm(m[1]); if(!names.some(x=&gt;name===x.name)){names.push({name,open:m[2],jodi:m[3],close:m[4]})}}
  return names;
 }
-async function getMarkets(){const s=await LocalDB.getDocs(LocalDB.collection(null,'markets'));const a=[];s.forEach(d=&gt;a.push({id:d.id,...d.data()}));return a}
-async function getRecords(){const s=await LocalDB.getDocs(LocalDB.collection(null,'matka_records'));const a=[];s.forEach(d=&gt;a.push({id:d.id,...d.data()}));return a}
+async function getMarkets(){const s=await LocalDB.getDocs(LocalDB.collection(null,&#x27;markets&#x27;));const a=[];s.forEach(d=&gt;a.push({id:d.id,...d.data()}));return a}
+async function getRecords(){const s=await LocalDB.getDocs(LocalDB.collection(null,&#x27;matka_records&#x27;));const a=[];s.forEach(d=&gt;a.push({id:d.id,...d.data()}));return a}
 function fetchJsonp(api){
  return new Promise((resolve,reject)=&gt;{
-  const cb='__sara777_cb_'+Date.now()+'_'+Math.floor(Math.random()*100000);
-  const script=document.createElement('script');
-  const url=api+(api.includes('?')?'&amp;':'?')+'action=fetch&amp;callback='+encodeURIComponent(cb)+'&amp;_='+Date.now();
+  const cb=&#x27;__sara777_cb_&#x27;+Date.now()+&#x27;_&#x27;+Math.floor(Math.random()*100000);
+  const script=document.createElement(&#x27;script&#x27;);
+  const url=api+(api.includes(&#x27;?&#x27;)?&#x27;&amp;&#x27;:&#x27;?&#x27;)+&#x27;action=fetch&amp;callback=&#x27;+encodeURIComponent(cb)+&#x27;&amp;_=&#x27;+Date.now();
   let done=false;
   const finish=(fn,v)=&gt;{if(done)return;done=true;try{delete window[cb]}catch(_){window[cb]=undefined}if(script.parentNode)script.parentNode.removeChild(script);fn(v)};
   window[cb]=(data)=&gt;finish(resolve,{data,url});
-  script.onerror=()=&gt;finish(reject,new Error('JSONP request failed'));
-  setTimeout(()=&gt;finish(reject,new Error('JSONP timeout (20s)')),20000);
+  script.onerror=()=&gt;finish(reject,new Error(&#x27;JSONP request failed&#x27;));
+  setTimeout(()=&gt;finish(reject,new Error(&#x27;JSONP timeout (20s)&#x27;)),20000);
   script.src=url;
   document.head.appendChild(script);
  });
 }
 async function fetchHtml(){
- const api=$('sourceUrl').value.trim();
- if(!api)throw new Error('Apps Script URL missing');
- let last='';
+ const api=$(&#x27;sourceUrl&#x27;).value.trim();
+ if(!api)throw new Error(&#x27;Apps Script URL missing&#x27;);
+ let last=&#x27;&#x27;;
  try{
   const r=await fetchJsonp(api);
   const data=r.data;
-  if(!data||data.ok!==true)throw new Error(data&amp;&amp;data.error?data.error:'Invalid API response');
-  if(!Array.isArray(data.markets))throw new Error('API response has no markets array');
+  if(!data||data.ok!==true)throw new Error(data&amp;&amp;data.error?data.error:&#x27;Invalid API response&#x27;);
+  if(!Array.isArray(data.markets))throw new Error(&#x27;API response has no markets array&#x27;);
   return r;
  }catch(e){last=e.message||String(e)}
  try{
-  const url=api+(api.includes('?')?'&amp;':'?')+'action=fetch&amp;_='+Date.now();
-  const r=await fetch(url,{cache:'no-store',redirect:'follow'});
-  if(!r.ok)throw new Error('HTTP '+r.status);
+  const url=api+(api.includes(&#x27;?&#x27;)?&#x27;&amp;&#x27;:&#x27;?&#x27;)+&#x27;action=fetch&amp;_=&#x27;+Date.now();
+  const r=await fetch(url,{cache:&#x27;no-store&#x27;,redirect:&#x27;follow&#x27;});
+  if(!r.ok)throw new Error(&#x27;HTTP &#x27;+r.status);
   const data=await r.json();
-  if(!data||data.ok!==true)throw new Error(data&amp;&amp;data.error?data.error:'Invalid API response');
-  if(!Array.isArray(data.markets))throw new Error('API response has no markets array');
+  if(!data||data.ok!==true)throw new Error(data&amp;&amp;data.error?data.error:&#x27;Invalid API response&#x27;);
+  if(!Array.isArray(data.markets))throw new Error(&#x27;API response has no markets array&#x27;);
   return {data,url};
- }catch(e){throw new Error('Apps Script: '+last+' | Direct: '+(e.message||e))}
+ }catch(e){throw new Error(&#x27;Apps Script: &#x27;+last+&#x27; | Direct: &#x27;+(e.message||e))}
 }
-function render(rows){$('count').textContent=rows.length+' RESULTS';$('rows').innerHTML=rows.map(x=&gt;`&lt;tr class=&quot;border-b&quot;&gt;&lt;td class=&quot;p-2 font-black&quot;&gt;${esc(x.market)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.date||'--')}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.open||'--')}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.jodi||'--')}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.close||'--')}&lt;/td&gt;&lt;td class=&quot;p-2 text-center font-black ${x.ok?'text-emerald-600':'text-amber-600'}&quot;&gt;${esc(x.status)}&lt;/td&gt;&lt;/tr&gt;`).join('')}
+function render(rows){$(&#x27;count&#x27;).textContent=rows.length+&#x27; RESULTS&#x27;;$(&#x27;rows&#x27;).innerHTML=rows.map(x=&gt;`&lt;tr class=&quot;border-b&quot;&gt;&lt;td class=&quot;p-2 font-black&quot;&gt;${esc(x.market)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.date||&#x27;--&#x27;)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.open||&#x27;--&#x27;)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.jodi||&#x27;--&#x27;)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center mono&quot;&gt;${esc(x.close||&#x27;--&#x27;)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center font-black ${x.ok?&#x27;text-emerald-600&#x27;:&#x27;text-amber-600&#x27;}&quot;&gt;${esc(x.status)}&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;)}
 async function run(testOnly=false){
- $('fetchBtn').disabled=true;$('fetchBtn').textContent='FETCHING...';$('status').textContent='Fetching Sara777...';let out=[];
- try{const {data,url}=await fetchHtml();const parsed=(data.markets||[]).map(x=&gt;({name:firstValue(x,['market','marketName','name']),open:sourcePanna(x,'open'),jodi:firstValue(x,['jodi','result']),close:sourcePanna(x,'close'),complete:x.complete!==false}));if(testOnly){$('status').textContent='✓ Source reachable • '+parsed.length+' market results detected • '+url;render(parsed.map(x=&gt;({...x,market:x.name,status:x.complete?'DETECTED':'INCOMPLETE',ok:!!x.complete})));return}
- const markets=await getMarkets(), records=await getRecords();
+ $(&#x27;fetchBtn&#x27;).disabled=true;$(&#x27;fetchBtn&#x27;).textContent=&#x27;FETCHING...&#x27;;$(&#x27;status&#x27;).textContent=&#x27;Fetching Sara777...&#x27;;let out=[];
+ try{const {data,url}=await fetchHtml();const parsed=(data.markets||[]).map(x=&gt;({name:firstValue(x,[&#x27;market&#x27;,&#x27;marketName&#x27;,&#x27;name&#x27;]),open:sourcePanna(x,&#x27;open&#x27;),jodi:firstValue(x,[&#x27;jodi&#x27;,&#x27;result&#x27;]),close:sourcePanna(x,&#x27;close&#x27;),complete:x.complete!==false}));if(testOnly){$(&#x27;status&#x27;).textContent=&#x27;✓ Source reachable • &#x27;+parsed.length+&#x27; market results detected • &#x27;+url;render(parsed.map(x=&gt;({...x,market:x.name,status:x.complete?&#x27;DETECTED&#x27;:&#x27;INCOMPLETE&#x27;,ok:!!x.complete})));return}
+ const markets=await getMarkets(); let records=await getRecords();
  const configured=new Map(markets.map(m=&gt;[norm(m.name),m]));
+ const savedItems=[];
  for(const x of parsed){
    const market=configured.get(norm(x.name));
    if(!market){continue}
-   const hasOpen=/^\d{3}$/.test(x.open||'');
-   const hasClose=/^\d{3}$/.test(x.close||'');
+   const hasOpen=/^\d{3}$/.test(x.open||&#x27;&#x27;);
+   const hasClose=/^\d{3}$/.test(x.close||&#x27;&#x27;);
    const hasAny=hasOpen||hasClose;
-   const row={market:market.name,open:x.open||'',jodi:x.jodi||'',close:x.close||'',ok:false,status:'SKIPPED',date:''};
-   if(!hasAny){row.status='NO RESULT';out.push(row);continue}
+   const row={market:market.name,open:x.open||&#x27;&#x27;,jodi:x.jodi||&#x27;&#x27;,close:x.close||&#x27;&#x27;,ok:false,status:&#x27;SKIPPED&#x27;,date:&#x27;&#x27;};
+   if(!hasAny){row.status=&#x27;NO RESULT&#x27;;out.push(row);continue}
    const targetDate=targetDateForMarket(market,hasClose);
    row.date=targetDate;
    const found=records.find(r=&gt;r.date===targetDate&amp;&amp;norm(r.marketName)===norm(market.name));
    try{
      const patch=mergeResultParts(found,x,market,targetDate);
      if(found){
-       await LocalDB.updateDoc(LocalDB.doc(null,'matka_records',found.id),patch);
-       row.status=hasOpen&amp;&amp;hasClose?'UPDATED':'PARTIAL UPDATED';
+       await LocalDB.updateDoc(LocalDB.doc(null,&#x27;matka_records&#x27;,found.id),patch);
+       row.status=hasOpen&amp;&amp;hasClose?&#x27;UPDATED&#x27;:&#x27;PARTIAL UPDATED&#x27;;
        row.ok=true;
      }else{
-       await LocalDB.addDoc(LocalDB.collection(null,'matka_records'),patch);
-       row.status=hasOpen&amp;&amp;hasClose?'SAVED':'OPEN SAVED';
+       await LocalDB.addDoc(LocalDB.collection(null,&#x27;matka_records&#x27;),patch);
+       row.status=hasOpen&amp;&amp;hasClose?&#x27;SAVED&#x27;:&#x27;OPEN SAVED&#x27;;
        row.ok=true;
      }
-     row.detail=(hasOpen&amp;&amp;hasClose)?'OPEN + CLOSE':(hasOpen?'OPEN ONLY':'CLOSE ONLY');
-   }catch(e){row.status='ERROR';row.error=e.message}
+     // Read-after-write verification: confirms that the partial OPEN record is in shared LocalDB.
+     records=await getRecords();
+     const verified=records.find(r=&gt;r.date===targetDate&amp;&amp;norm(r.marketName)===norm(market.name));
+     if(!verified || (hasOpen &amp;&amp; String(verified.openPana||&#x27;&#x27;)!==String(x.open))) throw new Error(&#x27;SAVE VERIFY FAILED: LocalDBમાં Open result મળ્યું નથી&#x27;);
+     row.detail=(hasOpen&amp;&amp;hasClose)?&#x27;OPEN + CLOSE&#x27;:(hasOpen?&#x27;OPEN ONLY&#x27;:&#x27;CLOSE ONLY&#x27;);
+     savedItems.push({date:targetDate,marketName:market.name,openOnly:hasOpen&amp;&amp;!hasClose});
+   }catch(e){row.status=&#x27;ERROR&#x27;;row.error=e.message}
    out.push(row);
  }
- render(out);const good=out.filter(x=&gt;x.ok).length,partial=out.filter(x=&gt;x.ok&amp;&amp;x.status.includes('PARTIAL')||x.status==='OPEN SAVED').length;const dates=[...new Set(out.filter(x=&gt;x.date).map(x=&gt;x.date))];$('status').textContent=`✓ ${good} saved/updated • ${partial} partial • ${out.length} configured results checked • ${dates.join(', ')||today()}`;
- }catch(e){$('status').textContent='✕ FETCH ERROR: '+(e.message||e);render([])}finally{$('fetchBtn').disabled=false;$('fetchBtn').textContent='FETCH NOW'}
+ if(savedItems.length){try{window.parent.postMessage({type:&#x27;AUTO_RESULT_SAVED&#x27;,items:savedItems},&#x27;*&#x27;)}catch(_){}}
+ render(out);const good=out.filter(x=&gt;x.ok).length,partial=out.filter(x=&gt;x.ok&amp;&amp;x.status.includes(&#x27;PARTIAL&#x27;)||x.status===&#x27;OPEN SAVED&#x27;).length;const dates=[...new Set(out.filter(x=&gt;x.date).map(x=&gt;x.date))];$(&#x27;status&#x27;).textContent=`✓ ${good} saved/updated • ${partial} partial • ${out.length} configured results checked • ${dates.join(&#x27;, &#x27;)||today()}`;
+ }catch(e){$(&#x27;status&#x27;).textContent=&#x27;✕ FETCH ERROR: &#x27;+(e.message||e);render([])}finally{$(&#x27;fetchBtn&#x27;).disabled=false;$(&#x27;fetchBtn&#x27;).textContent=&#x27;FETCH NOW&#x27;}
 }
-$('fetchBtn').onclick=()=&gt;run(false);$('testBtn').onclick=()=&gt;run(true);
-$('autoRefresh').onchange=()=&gt;{clearInterval(timer);timer=null;if($('autoRefresh').checked){timer=setInterval(()=&gt;run(false),Number($('interval').value)*60000);$('status').textContent='AUTO REFRESH ON • every '+$('interval').value+' min'}};
-$('interval').onchange=()=&gt;{if($('autoRefresh').checked){clearInterval(timer);timer=setInterval(()=&gt;run(false),Number($('interval').value)*60000)}};
-window.addEventListener('message',e=&gt;{if(e.data&amp;&amp;e.data.type==='AUTO_RESULT_ACTIVATE')run(false).catch(()=&gt;{})});
+$(&#x27;fetchBtn&#x27;).onclick=()=&gt;run(false);$(&#x27;testBtn&#x27;).onclick=()=&gt;run(true);
+$(&#x27;autoRefresh&#x27;).onchange=()=&gt;{clearInterval(timer);timer=null;if($(&#x27;autoRefresh&#x27;).checked){timer=setInterval(()=&gt;run(false),Number($(&#x27;interval&#x27;).value)*60000);$(&#x27;status&#x27;).textContent=&#x27;AUTO REFRESH ON • every &#x27;+$(&#x27;interval&#x27;).value+&#x27; min&#x27;}};
+$(&#x27;interval&#x27;).onchange=()=&gt;{if($(&#x27;autoRefresh&#x27;).checked){clearInterval(timer);timer=setInterval(()=&gt;run(false),Number($(&#x27;interval&#x27;).value)*60000)}};
+window.addEventListener(&#x27;message&#x27;,e=&gt;{if(e.data&amp;&amp;e.data.type===&#x27;AUTO_RESULT_ACTIVATE&#x27;)run(false).catch(()=&gt;{})});
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" id="page-12" style="display:none" title="Auto Result Fetch"></iframe>
 <nav class="bottom-nav">
 <button class="nav-btn active" data-page="10"><span>🏠</span><span>Dashboard</span></button>
