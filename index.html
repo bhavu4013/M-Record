@@ -848,24 +848,65 @@ function renderGrid(arr,mode){
  });
 }
 function analyzeDigitJodis(d){
- // Fixed TOP 3 / MID 4 / RECENT 3 from the current selected-market statistics.
  const items=Array.from({length:10},(_,c)=&gt;`${d}${c}`);
- const selected=marketSelect.value||'ALL_MERGED';
- const rows=sortRows(allRows.filter(r=&gt;(selected==='ALL_MERGED'||r.marketName===selected)).filter(r=&gt;jodiOf(r)!==null));
- const rank=items.map(j=&gt;({jodi:j,...stats[j]}))
+ const selected=marketSelect.value||&#x27;ALL_MERGED&#x27;;
+ const rows=sortRows(allRows.filter(r=&gt;(selected===&#x27;ALL_MERGED&#x27;||r.marketName===selected)&amp;&amp;jodiOf(r)!==null));
+ const ranked=items.map(j=&gt;({jodi:j,...stats[j]}))
    .sort((a,b)=&gt;b.currentDelay-a.currentDelay||b.maxDelay-a.maxDelay||b.count-a.count||a.jodi.localeCompare(b.jodi));
- const top=rank.slice(0,3).map(x=&gt;x.jodi);
- const mid=rank.slice(3,7).map(x=&gt;x.jodi);
- const recent=rank.slice(7,10).map(x=&gt;x.jodi);
- // Count completed Jodi records since ANY member of this fixed group last hit.
- const getGroupDelay=members=&gt;{
-   const memberSet=new Set(members);
-   for(let i=rows.length-1;i&gt;=0;i--){
-     if(memberSet.has(jodiOf(rows[i]))) return rows.length-1-i;
-   }
-   return rows.length;
+
+ // Same dynamic TOP 3 / MID 4 / RECENT 3 replay used by Digit Analysis.
+ let top=ranked.slice(0,3).map(x=&gt;String(x.jodi));
+ let mid=ranked.slice(3,7).map(x=&gt;String(x.jodi));
+ let recent=ranked.slice(7,10).map(x=&gt;String(x.jodi));
+ let td=0,md=0,rd=0;
+
+ const normalize=()=&gt;{
+   const used=new Set([...top,...mid,...recent]);
+   const missing=items.filter(x=&gt;!used.has(x));
+   while(top.length&lt;3&amp;&amp;missing.length)top.push(missing.shift());
+   while(mid.length&lt;4&amp;&amp;missing.length)mid.push(missing.shift());
+   while(recent.length&lt;3&amp;&amp;missing.length)recent.push(missing.shift());
  };
- return {items,top,mid,recent,delay:{top:getGroupDelay(top),mid:getGroupDelay(mid),recent:getGroupDelay(recent)}};
+
+ const moveToRecent=(j,source)=&gt;{
+   const oldTop=top.slice(),oldMid=mid.slice(),oldRecent=recent.slice();
+   if(source===&quot;TOP&quot;){
+     const promote=oldMid[0];
+     const push=oldRecent[oldRecent.length-1];
+     top=oldTop.filter(x=&gt;x!==j);
+     if(promote)top.push(promote);
+     mid=oldMid.filter(x=&gt;x!==promote);
+     if(push)mid.push(push);
+     recent=oldRecent.filter(x=&gt;x!==j);
+     recent.unshift(j);
+   }else if(source===&quot;MID&quot;){
+     const push=oldRecent[oldRecent.length-1];
+     top=oldTop.filter(x=&gt;x!==j);
+     mid=oldMid.filter(x=&gt;x!==j);
+     if(push&amp;&amp;push!==j)mid.push(push);
+     recent=oldRecent.filter(x=&gt;x!==j);
+     recent.unshift(j);
+   }else{
+     top=oldTop.filter(x=&gt;x!==j);
+     mid=oldMid.filter(x=&gt;x!==j);
+     recent=oldRecent.filter(x=&gt;x!==j);
+     recent.unshift(j);
+   }
+   recent=recent.slice(0,3);
+   normalize();
+ };
+
+ // Replay every completed Jodi record, including outcomes outside this digit family.
+ rows.forEach(r=&gt;{
+   const j=jodiOf(r);
+   const inTop=top.includes(j),inMid=mid.includes(j),inRecent=recent.includes(j);
+   if(inTop){td=0;md++;rd++;moveToRecent(j,&quot;TOP&quot;);}
+   else if(inMid){td++;md=0;rd++;moveToRecent(j,&quot;MID&quot;);}
+   else if(inRecent){td++;md++;rd=0;moveToRecent(j,&quot;RECENT&quot;);}
+   else{td++;md++;rd++;}
+ });
+
+ return {items,top,mid,recent,delay:{top:td,mid:md,recent:rd}};
 }
 
 function renderDigitPopup(group){
