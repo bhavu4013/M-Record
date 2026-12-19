@@ -1376,7 +1376,7 @@ load().catch(e=&gt;{statusEl.textContent=&#x27;ERROR: &#x27;+(e.message||e);cons
 (function(){
   function install(){
     const api=parent &amp;&amp; parent.LocalDB;
-    if(!api) throw new Error('Parent LocalDB is not initialized');
+    if(!api) throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);
     window.__LocalDBProxy=api;
     window.LocalDB=api;
   }
@@ -1393,7 +1393,22 @@ load().catch(e=&gt;{statusEl.textContent=&#x27;ERROR: &#x27;+(e.message||e);cons
 &lt;/head&gt;&lt;body class=&quot;bg-slate-100 min-h-screen p-3 text-slate-800&quot;&gt;&lt;div class=&quot;max-w-3xl mx-auto space-y-3 pb-8&quot;&gt;
 &lt;section class=&quot;bg-white rounded-2xl shadow-sm border border-slate-200 p-3&quot;&gt;&lt;div class=&quot;flex items-start justify-between gap-2&quot;&gt;&lt;div&gt;&lt;div id=&quot;title&quot; class=&quot;text-lg font-black text-indigo-700&quot;&gt;OPEN DIGIT&lt;/div&gt;&lt;div id=&quot;sub&quot; class=&quot;text-[10px] font-semibold text-slate-500&quot;&gt;OPEN DIGIT • 10 DIGITS • Current Delay • Max Delay&lt;/div&gt;&lt;/div&gt;&lt;button id=&quot;refreshBtn&quot; class=&quot;px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-black&quot;&gt;REFRESH&lt;/button&gt;&lt;/div&gt;&lt;select id=&quot;marketSelect&quot; class=&quot;mt-3 w-full border border-slate-300 rounded-lg p-2.5 text-sm font-bold bg-white&quot;&gt;&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MARKETS (MERGED)&lt;/option&gt;&lt;/select&gt;&lt;div class=&quot;grid grid-cols-3 gap-2 mt-2&quot;&gt;&lt;button id=&quot;openTab&quot; class=&quot;rounded-xl border p-2.5 text-[10px] font-black bg-indigo-50 border-indigo-300 text-indigo-700&quot;&gt;OPEN&lt;/button&gt;&lt;button id=&quot;closeTab&quot; class=&quot;rounded-xl border p-2.5 text-[10px] font-black bg-white&quot;&gt;CLOSE&lt;/button&gt;&lt;button id=&quot;otcTab&quot; class=&quot;rounded-xl border p-2.5 text-[10px] font-black bg-white&quot;&gt;OTC&lt;/button&gt;&lt;/div&gt;&lt;div id=&quot;status&quot; class=&quot;mt-2 text-[10px] font-bold text-slate-500&quot;&gt;Loading...&lt;/div&gt;&lt;/section&gt;
 &lt;section class=&quot;grid grid-cols-3 gap-2&quot;&gt;&lt;button id=&quot;topBtn&quot; class=&quot;rounded-xl bg-orange-500 text-white p-2.5 text-center shadow-sm&quot;&gt;&lt;div class=&quot;text-[10px] font-black&quot;&gt;🔥 TOP 3&lt;/div&gt;&lt;div id=&quot;topDelay&quot; class=&quot;text-[9px] font-black mt-1&quot;&gt;DELAY: —&lt;/div&gt;&lt;/button&gt;&lt;button id=&quot;midBtn&quot; class=&quot;rounded-xl bg-indigo-600 text-white p-2.5 text-center shadow-sm&quot;&gt;&lt;div class=&quot;text-[10px] font-black&quot;&gt;📊 MID 4&lt;/div&gt;&lt;div id=&quot;midDelay&quot; class=&quot;text-[9px] font-black mt-1&quot;&gt;DELAY: —&lt;/div&gt;&lt;/button&gt;&lt;button id=&quot;recentBtn&quot; class=&quot;rounded-xl bg-emerald-600 text-white p-2.5 text-center shadow-sm&quot;&gt;&lt;div class=&quot;text-[10px] font-black&quot;&gt;⚡ RECENT 3&lt;/div&gt;&lt;div id=&quot;recentDelay&quot; class=&quot;text-[9px] font-black mt-1&quot;&gt;DELAY: —&lt;/div&gt;&lt;/button&gt;&lt;/section&gt;
-&lt;section class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3&quot;&gt;&lt;div class=&quot;flex items-center justify-between mb-2&quot;&gt;&lt;div id=&quot;gridTitle&quot; class=&quot;font-black text-sm&quot;&gt;10 OPEN DIGIT&lt;/div&gt;&lt;div id=&quot;filterLabel&quot; class=&quot;text-[9px] font-black text-indigo-600&quot;&gt;ALL 10&lt;/div&gt;&lt;/div&gt;&lt;div id=&quot;groupMembers&quot; class=&quot;text-[9px] font-bold text-slate-500 mb-2&quot;&gt;&lt;/div&gt;&lt;div id=&quot;digitGrid&quot; class=&quot;grid grid-cols-5 sm:grid-cols-10 gap-1.5&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;
+&lt;section class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3&quot;&gt;&lt;div class=&quot;flex items-center justify-between mb-2&quot;&gt;&lt;div id=&quot;gridTitle&quot; class=&quot;font-black text-sm&quot;&gt;10 OPEN DIGIT&lt;/div&gt;&lt;div id=&quot;filterLabel&quot; class=&quot;text-[9px] font-black text-indigo-600&quot;&gt;ALL 10&lt;/div&gt;&lt;/div&gt;&lt;div id=&quot;groupMembers&quot; class=&quot;text-[9px] font-bold text-slate-500 mb-2&quot;&gt;&lt;/div&gt;&lt;div id=&quot;digitGrid&quot; class=&quot;grid grid-cols-5 sm:grid-cols-10 gap-1.5&quot;&gt;&lt;/div&gt;&lt;/section&gt;
+&lt;section id=&quot;digitIntelSection&quot; class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3 space-y-3&quot;&gt;
+  &lt;div class=&quot;flex flex-wrap items-center justify-between gap-2&quot;&gt;
+    &lt;div&gt;
+      &lt;div class=&quot;text-sm font-black text-indigo-800&quot;&gt;🔗 ADVANCED DIGIT INTELLIGENCE&lt;/div&gt;
+      &lt;div class=&quot;text-[9px] font-semibold text-slate-500&quot;&gt;5 Cut-Pair Delay • Open→Close Shift • Overdue Ratio&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;flex gap-1.5&quot;&gt;
+      &lt;button type=&quot;button&quot; id=&quot;p3SubCut&quot; class=&quot;px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[9px] font-black&quot;&gt;CUT PAIRS (5)&lt;/button&gt;
+      &lt;button type=&quot;button&quot; id=&quot;p3SubShift&quot; class=&quot;px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[9px] font-black&quot;&gt;O→C SHIFT&lt;/button&gt;
+      &lt;button type=&quot;button&quot; id=&quot;p3SubRatio&quot; class=&quot;px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[9px] font-black&quot;&gt;OVERDUE RATIO&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div id=&quot;p3IntelBody&quot; class=&quot;text-[10px]&quot;&gt;&lt;/div&gt;
+&lt;/section&gt;
+&lt;/div&gt;
 &lt;script type=&quot;module&quot;&gt;
 
 
@@ -1401,21 +1416,21 @@ const {collection,where,query,doc,getDocs,addDoc,updateDoc,deleteDoc}=window.__L
 const db=window.__LocalDBProxy;
 const $=id=&gt;document.getElementById(id);let allRows=[],stats={},top10=[],mid10=[],recent10=[],groupDelayState={top:0,mid:0,recent:0},view=&quot;ALL&quot;,mode=&quot;OPEN&quot;;
 function digit(v){
-  if(v===undefined||v===null||v==='')return null;
+  if(v===undefined||v===null||v===&#x27;&#x27;)return null;
   const m=String(v).match(/\d/g);
   if(!m||!m.length)return null;
   const sum=m.reduce((a,ch)=&gt;a+Number(ch),0);
   return sum%10;
 }
-function timeMin(v){const m=String(v||'').match(/(\d{1,2})\s*[:.]\s*(\d{2})/);return m?Number(m[1])*60+Number(m[2]):1439}
-function dateValue(v){if(v&amp;&amp;typeof v.toDate==='function'){const d=v.toDate();return d instanceof Date&amp;&amp;!isNaN(d)?d.getTime():0}if(v&amp;&amp;typeof v.seconds==='number')return v.seconds*1000;const d=new Date(v);return d instanceof Date&amp;&amp;!isNaN(d)?d.getTime():0}
-function sortRows(a){return a.slice().sort((x,y)=&gt;dateValue(x.date)-dateValue(y.date)||timeMin(x.openTime)-timeMin(y.openTime)||String(x.marketName||'').localeCompare(String(y.marketName||'')))}
-function stream(rows){if(mode==='OPEN')return rows.map(r=&gt;({r,d:digit(r.openAnk)})).filter(x=&gt;x.d!==null);if(mode==='CLOSE')return rows.map(r=&gt;({r,d:digit(r.closeAnk)})).filter(x=&gt;x.d!==null);const out=[];rows.forEach(r=&gt;{const o=digit(r.openAnk),c=digit(r.closeAnk);if(o!==null)out.push({r,d:o,side:'OPEN'});if(c!==null)out.push({r,d:c,side:'CLOSE'})});return out}
+function timeMin(v){const m=String(v||&#x27;&#x27;).match(/(\d{1,2})\s*[:.]\s*(\d{2})/);return m?Number(m[1])*60+Number(m[2]):1439}
+function dateValue(v){if(v&amp;&amp;typeof v.toDate===&#x27;function&#x27;){const d=v.toDate();return d instanceof Date&amp;&amp;!isNaN(d)?d.getTime():0}if(v&amp;&amp;typeof v.seconds===&#x27;number&#x27;)return v.seconds*1000;const d=new Date(v);return d instanceof Date&amp;&amp;!isNaN(d)?d.getTime():0}
+function sortRows(a){return a.slice().sort((x,y)=&gt;dateValue(x.date)-dateValue(y.date)||timeMin(x.openTime)-timeMin(y.openTime)||String(x.marketName||&#x27;&#x27;).localeCompare(String(y.marketName||&#x27;&#x27;)))}
+function stream(rows){if(mode===&#x27;OPEN&#x27;)return rows.map(r=&gt;({r,d:digit(r.openAnk)})).filter(x=&gt;x.d!==null);if(mode===&#x27;CLOSE&#x27;)return rows.map(r=&gt;({r,d:digit(r.closeAnk)})).filter(x=&gt;x.d!==null);const out=[];rows.forEach(r=&gt;{const o=digit(r.openAnk),c=digit(r.closeAnk);if(o!==null)out.push({r,d:o,side:&#x27;OPEN&#x27;});if(c!==null)out.push({r,d:c,side:&#x27;CLOSE&#x27;})});return out}
 function makeStats(history){const n=history.length,a=Object.fromEntries(Array.from({length:10},(_,i)=&gt;[String(i),{jodi:String(i),occ:[],lastSeen:-1,count:0,currentDelay:n,maxDelay:0}]));history.forEach((e,i)=&gt;{a[String(e.d)].occ.push(i);a[String(e.d)].lastSeen=i;a[String(e.d)].count++});Object.values(a).forEach(x=&gt;{const o=x.occ;x.currentDelay=o.length?n-1-o[o.length-1]:n;const gaps=o.length?[o[0]]:[n];for(let i=1;i&lt;o.length;i++)gaps.push(o[i]-o[i-1]-1);if(o.length)gaps.push(n-1-o[o.length-1]);x.maxDelay=Math.max(0,...gaps)});return a}
 function rank(h){const st=makeStats(h);return Object.values(st).sort((a,b)=&gt;b.currentDelay-a.currentDelay||b.maxDelay-a.maxDelay||b.count-a.count||a.jodi.localeCompare(b.jodi))}
 function calculate(){
   const selected=$(&quot;marketSelect&quot;).value||&quot;ALL_MERGED&quot;;
-  const rows=sortRows(allRows.filter(r=&gt;selected==='ALL_MERGED'||r.marketName===selected));
+  const rows=sortRows(allRows.filter(r=&gt;selected===&#x27;ALL_MERGED&#x27;||r.marketName===selected));
   const st=stream(rows);
   stats=makeStats(st);
 
@@ -1447,10 +1462,10 @@ function calculate(){
   const moveToRecent=(d,source)=&gt;{
     top=top.filter(x=&gt;x!==d); mid=mid.filter(x=&gt;x!==d); recent=recent.filter(x=&gt;x!==d);
     recent.unshift(d); recent=recent.slice(0,3);
-    if(source==='TOP'){
+    if(source===&#x27;TOP&#x27;){
       const promote=mid.shift(); if(promote)top.push(promote);
       const push=recent[3]; if(push)mid.push(push);
-    }else if(source==='MID'){
+    }else if(source===&#x27;MID&#x27;){
       const promote=recent[3]; if(promote)mid.push(promote);
     }
     while(top.length&lt;3||mid.length&lt;4||recent.length&lt;3){
@@ -1464,19 +1479,95 @@ function calculate(){
   st.forEach(e=&gt;{
     const d=String(e.d);
     const inTop=top.includes(d),inMid=mid.includes(d),inRecent=recent.includes(d);
-    if(inTop){td=0;md++;rd++;moveToRecent(d,'TOP');}
-    else if(inMid){td++;md=0;rd++;moveToRecent(d,'MID');}
-    else if(inRecent){td++;md++;rd=0;moveToRecent(d,'RECENT');}
+    if(inTop){td=0;md++;rd++;moveToRecent(d,&#x27;TOP&#x27;);}
+    else if(inMid){td++;md=0;rd++;moveToRecent(d,&#x27;MID&#x27;);}
+    else if(inRecent){td++;md++;rd=0;moveToRecent(d,&#x27;RECENT&#x27;);}
     else{td++;md++;rd++;}
   });
   groupDelayState={top:td,mid:md,recent:rd};
   render();
-  $(&quot;status&quot;).textContent=`${st.length} ${mode==='OTC'?'OTC events':mode+' results'} • ${selected==='ALL_MERGED'?'ALL MARKETS':selected} • ANK DELAY + 3-GROUP COUNTER • TOP 3 / MID 4 / RECENT 3`;
+  renderP3Intel(st, rows);
+  $(&quot;status&quot;).textContent=`${st.length} ${mode===&#x27;OTC&#x27;?&#x27;OTC events&#x27;:mode+&#x27; results&#x27;} • ${selected===&#x27;ALL_MERGED&#x27;?&#x27;ALL MARKETS&#x27;:selected} • ANK DELAY + 3-GROUP COUNTER • TOP 3 / MID 4 / RECENT 3`;
 }
-function render(){const topSet=new Set(top10.map(x=&gt;x.jodi)),midSet=new Set(mid10.map(x=&gt;x.jodi)),recentSet=new Set(recent10.map(x=&gt;x.jodi));let list=Object.values(stats).sort((a,b)=&gt;Number(a.jodi)-Number(b.jodi));if(view==='TOP')list=top10;if(view==='MID')list=mid10;if(view==='RECENT')list=recent10;$(&quot;filterLabel&quot;).textContent=view==='ALL'?'ALL 10':view+' '+list.length;$(&quot;topDelay&quot;).textContent='DELAY: '+groupDelayState.top;$(&quot;midDelay&quot;).textContent='DELAY: '+groupDelayState.mid;$(&quot;recentDelay&quot;).textContent='DELAY: '+groupDelayState.recent;$(&quot;groupMembers&quot;).textContent='TOP: '+top10.map(x=&gt;x.jodi).join(' • ')+'   |   MID: '+mid10.map(x=&gt;x.jodi).join(' • ')+'   |   RECENT: '+recent10.map(x=&gt;x.jodi).join(' • ');$(&quot;digitGrid&quot;).innerHTML='';list.forEach(x=&gt;{const k=x.jodi,cls=topSet.has(k)?'border-orange-400 bg-orange-50':midSet.has(k)?'border-indigo-400 bg-indigo-50':recentSet.has(k)?'border-emerald-400 bg-emerald-50':'border-slate-200 bg-slate-50';const b=document.createElement('div');b.className=`rounded-lg border p-2 text-center ${cls}`;b.innerHTML=`&lt;div class=&quot;text-sm font-black&quot;&gt;${x.jodi}&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-indigo-700&quot;&gt;D ${x.currentDelay}&lt;/div&gt;&lt;div class=&quot;text-[8px] font-bold text-slate-500&quot;&gt;M ${x.maxDelay}&lt;/div&gt;&lt;div class=&quot;text-[7px] font-bold text-slate-400&quot;&gt;H ${x.count}&lt;/div&gt;`;$(&quot;digitGrid&quot;).appendChild(b)})}
-function setMode(m){mode=m;view='ALL';[['openTab','OPEN'],['closeTab','CLOSE'],['otcTab','OTC']].forEach(([id,v])=&gt;$(id).className='rounded-xl border p-2.5 text-[10px] font-black '+(v===m?'bg-indigo-50 border-indigo-300 text-indigo-700':'bg-white'));$(&quot;title&quot;).textContent=m==='OTC'?'OTC DIGIT':m+' DIGIT';$(&quot;sub&quot;).textContent=m==='OTC'?'OTC • OPEN → CLOSE • TOP 3 / MID 4 / RECENT 3':' '+m+' DIGIT • TOP 3 / MID 4 / RECENT 3';$(&quot;gridTitle&quot;).textContent=m==='OTC'?'10 OTC DIGIT':'10 '+m+' DIGIT';calculate()}
-async function load(){$(&quot;status&quot;).textContent='Loading local database...';const [ms,rs]=await Promise.all([getDocs(collection(db,'markets')),getDocs(collection(db,'matka_records'))]);let markets=[];ms.forEach(d=&gt;{const x=d.data();if(x&amp;&amp;x.name&amp;&amp;x.enabled!==false)markets.push(x)});markets.sort((a,b)=&gt;timeMin(a.openTime)-timeMin(b.openTime));const prev=$(&quot;marketSelect&quot;).value||'ALL_MERGED';$(&quot;marketSelect&quot;).innerHTML='&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MARKETS (MERGED)&lt;/option&gt;';markets.forEach(m=&gt;{const o=document.createElement('option');o.value=m.name;o.textContent=m.name;$(&quot;marketSelect&quot;).appendChild(o)});if([...$(&quot;marketSelect&quot;).options].some(o=&gt;o.value===prev))$(&quot;marketSelect&quot;).value=prev;allRows=[];rs.forEach(d=&gt;{const r=d.data();if(r&amp;&amp;r.date&amp;&amp;r.marketName&amp;&amp;markets.some(m=&gt;m.name===r.marketName))allRows.push({...r,id:d.id,openTime:r.openTime||markets.find(m=&gt;m.name===r.marketName)?.openTime||'00:00'})});calculate()}
-$(&quot;marketSelect&quot;).onchange=()=&gt;{view='ALL';calculate()};$(&quot;refreshBtn&quot;).onclick=async()=&gt;{view='ALL';await load()};$(&quot;topBtn&quot;).onclick=()=&gt;{view='TOP';render()};$(&quot;midBtn&quot;).onclick=()=&gt;{view='MID';render()};$(&quot;recentBtn&quot;).onclick=()=&gt;{view='RECENT';render()};$(&quot;openTab&quot;).onclick=()=&gt;setMode('OPEN');$(&quot;closeTab&quot;).onclick=()=&gt;setMode('CLOSE');$(&quot;otcTab&quot;).onclick=()=&gt;setMode('OTC');load().catch(e=&gt;{$(&quot;status&quot;).textContent='ERROR: '+(e.message||e);console.error(e)});
+function render(){const topSet=new Set(top10.map(x=&gt;x.jodi)),midSet=new Set(mid10.map(x=&gt;x.jodi)),recentSet=new Set(recent10.map(x=&gt;x.jodi));let list=Object.values(stats).sort((a,b)=&gt;Number(a.jodi)-Number(b.jodi));if(view===&#x27;TOP&#x27;)list=top10;if(view===&#x27;MID&#x27;)list=mid10;if(view===&#x27;RECENT&#x27;)list=recent10;$(&quot;filterLabel&quot;).textContent=view===&#x27;ALL&#x27;?&#x27;ALL 10&#x27;:view+&#x27; &#x27;+list.length;$(&quot;topDelay&quot;).textContent=&#x27;DELAY: &#x27;+groupDelayState.top;$(&quot;midDelay&quot;).textContent=&#x27;DELAY: &#x27;+groupDelayState.mid;$(&quot;recentDelay&quot;).textContent=&#x27;DELAY: &#x27;+groupDelayState.recent;$(&quot;groupMembers&quot;).textContent=&#x27;TOP: &#x27;+top10.map(x=&gt;x.jodi).join(&#x27; • &#x27;)+&#x27;   |   MID: &#x27;+mid10.map(x=&gt;x.jodi).join(&#x27; • &#x27;)+&#x27;   |   RECENT: &#x27;+recent10.map(x=&gt;x.jodi).join(&#x27; • &#x27;);$(&quot;digitGrid&quot;).innerHTML=&#x27;&#x27;;list.forEach(x=&gt;{const k=x.jodi,cls=topSet.has(k)?&#x27;border-orange-400 bg-orange-50&#x27;:midSet.has(k)?&#x27;border-indigo-400 bg-indigo-50&#x27;:recentSet.has(k)?&#x27;border-emerald-400 bg-emerald-50&#x27;:&#x27;border-slate-200 bg-slate-50&#x27;;const b=document.createElement(&#x27;div&#x27;);b.className=`rounded-lg border p-2 text-center ${cls}`;b.innerHTML=`&lt;div class=&quot;text-sm font-black&quot;&gt;${x.jodi}&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-indigo-700&quot;&gt;D ${x.currentDelay}&lt;/div&gt;&lt;div class=&quot;text-[8px] font-bold text-slate-500&quot;&gt;M ${x.maxDelay}&lt;/div&gt;&lt;div class=&quot;text-[7px] font-bold text-slate-400&quot;&gt;H ${x.count}&lt;/div&gt;`;$(&quot;digitGrid&quot;).appendChild(b)})}
+function setMode(m){mode=m;view=&#x27;ALL&#x27;;[[&#x27;openTab&#x27;,&#x27;OPEN&#x27;],[&#x27;closeTab&#x27;,&#x27;CLOSE&#x27;],[&#x27;otcTab&#x27;,&#x27;OTC&#x27;]].forEach(([id,v])=&gt;$(id).className=&#x27;rounded-xl border p-2.5 text-[10px] font-black &#x27;+(v===m?&#x27;bg-indigo-50 border-indigo-300 text-indigo-700&#x27;:&#x27;bg-white&#x27;));$(&quot;title&quot;).textContent=m===&#x27;OTC&#x27;?&#x27;OTC DIGIT&#x27;:m+&#x27; DIGIT&#x27;;$(&quot;sub&quot;).textContent=m===&#x27;OTC&#x27;?&#x27;OTC • OPEN → CLOSE • TOP 3 / MID 4 / RECENT 3&#x27;:&#x27; &#x27;+m+&#x27; DIGIT • TOP 3 / MID 4 / RECENT 3&#x27;;$(&quot;gridTitle&quot;).textContent=m===&#x27;OTC&#x27;?&#x27;10 OTC DIGIT&#x27;:&#x27;10 &#x27;+m+&#x27; DIGIT&#x27;;calculate()}
+async function load(){$(&quot;status&quot;).textContent=&#x27;Loading local database...&#x27;;const [ms,rs]=await Promise.all([getDocs(collection(db,&#x27;markets&#x27;)),getDocs(collection(db,&#x27;matka_records&#x27;))]);let markets=[];ms.forEach(d=&gt;{const x=d.data();if(x&amp;&amp;x.name&amp;&amp;x.enabled!==false)markets.push(x)});markets.sort((a,b)=&gt;timeMin(a.openTime)-timeMin(b.openTime));const prev=$(&quot;marketSelect&quot;).value||&#x27;ALL_MERGED&#x27;;$(&quot;marketSelect&quot;).innerHTML=&#x27;&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MARKETS (MERGED)&lt;/option&gt;&#x27;;markets.forEach(m=&gt;{const o=document.createElement(&#x27;option&#x27;);o.value=m.name;o.textContent=m.name;$(&quot;marketSelect&quot;).appendChild(o)});if([...$(&quot;marketSelect&quot;).options].some(o=&gt;o.value===prev))$(&quot;marketSelect&quot;).value=prev;allRows=[];rs.forEach(d=&gt;{const r=d.data();if(r&amp;&amp;r.date&amp;&amp;r.marketName&amp;&amp;markets.some(m=&gt;m.name===r.marketName))allRows.push({...r,id:d.id,openTime:r.openTime||markets.find(m=&gt;m.name===r.marketName)?.openTime||&#x27;00:00&#x27;})});calculate()}
+$(&quot;marketSelect&quot;).onchange=()=&gt;{view=&#x27;ALL&#x27;;calculate()};$(&quot;refreshBtn&quot;).onclick=async()=&gt;{view=&#x27;ALL&#x27;;await load()};$(&quot;topBtn&quot;).onclick=()=&gt;{view=&#x27;TOP&#x27;;render()};$(&quot;midBtn&quot;).onclick=()=&gt;{view=&#x27;MID&#x27;;render()};$(&quot;recentBtn&quot;).onclick=()=&gt;{view=&#x27;RECENT&#x27;;render()};$(&quot;openTab&quot;).onclick=()=&gt;setMode(&#x27;OPEN&#x27;);$(&quot;closeTab&quot;).onclick=()=&gt;setMode(&#x27;CLOSE&#x27;);$(&quot;otcTab&quot;).onclick=()=&gt;setMode(&#x27;OTC&#x27;);
+let p3IntelTab = &#x27;CUT&#x27;;
+function renderP3Intel(st, rows) {
+  const body = $(&quot;p3IntelBody&quot;);
+  if (!body) return;
+  const n = st.length;
+  if (p3IntelTab === &#x27;CUT&#x27;) {
+    const pairs = [[&#x27;0&#x27;,&#x27;5&#x27;],[&#x27;1&#x27;,&#x27;6&#x27;],[&#x27;2&#x27;,&#x27;7&#x27;],[&#x27;3&#x27;,&#x27;8&#x27;],[&#x27;4&#x27;,&#x27;9&#x27;]];
+    const list = pairs.map(([a, b]) =&gt; {
+      const occ = [];
+      st.forEach((e, i) =&gt; { const d = String(e.d); if (d === a || d === b) occ.push(i); });
+      const d = occ.length ? n - 1 - occ[occ.length - 1] : n;
+      const gaps = occ.length ? [occ[0]] : [n];
+      for (let i = 1; i &lt; occ.length; i++) gaps.push(occ[i] - occ[i - 1] - 1);
+      if (occ.length) gaps.push(n - 1 - occ[occ.length - 1]);
+      return { label: `${a}–${b}`, d, max: Math.max(0, ...gaps), hits: occ.length };
+    });
+    body.innerHTML = &#x27;&lt;div class=&quot;grid grid-cols-5 gap-1.5&quot;&gt;&#x27; + list.map(x =&gt; `
+      &lt;div class=&quot;rounded-xl border ${x.d===0?&#x27;border-emerald-400 bg-emerald-50&#x27;:&#x27;border-indigo-200 bg-indigo-50/70&#x27;} p-2 text-center&quot;&gt;
+        &lt;div class=&quot;text-xs font-black text-slate-900&quot;&gt;${x.label}&lt;/div&gt;
+        &lt;div class=&quot;text-[10px] font-black text-indigo-700 mt-0.5&quot;&gt;D ${x.d}&lt;/div&gt;
+        &lt;div class=&quot;text-[8px] font-bold text-slate-500&quot;&gt;M ${x.max} • H ${x.hits}&lt;/div&gt;
+      &lt;/div&gt;
+    `).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  } else if (p3IntelTab === &#x27;SHIFT&#x27;) {
+    const shifts = Array.from({ length: 10 }, (_, k) =&gt; ({ k, occ: [], hits: 0 }));
+    const validGames = rows.filter(r =&gt; digit(r.openAnk) !== null &amp;&amp; digit(r.closeAnk) !== null);
+    validGames.forEach((r, i) =&gt; {
+      const s = (digit(r.closeAnk) - digit(r.openAnk) + 10) % 10;
+      shifts[s].occ.push(i);
+      shifts[s].hits++;
+    });
+    const m = validGames.length;
+    shifts.forEach(x =&gt; {
+      x.d = x.occ.length ? m - 1 - x.occ[x.occ.length - 1] : m;
+      const gaps = x.occ.length ? [x.occ[0]] : [m];
+      for (let i = 1; i &lt; x.occ.length; i++) gaps.push(x.occ[i] - x.occ[i - 1] - 1);
+      if (x.occ.length) gaps.push(m - 1 - x.occ[x.occ.length - 1]);
+      x.max = Math.max(0, ...gaps);
+    });
+    body.innerHTML = &#x27;&lt;div class=&quot;grid grid-cols-5 sm:grid-cols-10 gap-1.5&quot;&gt;&#x27; + shifts.map(x =&gt; `
+      &lt;div class=&quot;rounded-lg border border-amber-200 bg-amber-50/70 p-1.5 text-center&quot;&gt;
+        &lt;div class=&quot;text-xs font-black text-amber-900&quot;&gt;+${x.k}&lt;/div&gt;
+        &lt;div class=&quot;text-[9px] font-black text-indigo-700&quot;&gt;D ${x.d}&lt;/div&gt;
+        &lt;div class=&quot;text-[7px] font-bold text-slate-500&quot;&gt;M ${x.max} • H ${x.hits}&lt;/div&gt;
+      &lt;/div&gt;
+    `).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  } else {
+    const ratios = Object.values(stats).map(x =&gt; {
+      const gaps = [];
+      for (let i = 1; i &lt; x.occ.length; i++) gaps.push(x.occ[i] - x.occ[i - 1] - 1);
+      const avg = gaps.length ? (gaps.reduce((a, b) =&gt; a + b, 0) / gaps.length) : Math.max(1, n / 10);
+      return { d: x.jodi, cur: x.currentDelay, avg, ratio: avg &gt; 0 ? (x.currentDelay / avg) : 0 };
+    }).sort((a, b) =&gt; b.ratio - a.ratio || b.cur - a.cur);
+    body.innerHTML = &#x27;&lt;div class=&quot;grid grid-cols-5 sm:grid-cols-10 gap-1.5&quot;&gt;&#x27; + ratios.map(x =&gt; `
+      &lt;div class=&quot;rounded-lg border ${x.ratio&gt;=1.5?&#x27;border-rose-400 bg-rose-50&#x27;:&#x27;border-slate-200 bg-slate-50&#x27;} p-1.5 text-center&quot;&gt;
+        &lt;div class=&quot;text-xs font-black&quot;&gt;${x.d}&lt;/div&gt;
+        &lt;div class=&quot;text-[9px] font-black text-rose-700&quot;&gt;${x.ratio.toFixed(1)}x&lt;/div&gt;
+        &lt;div class=&quot;text-[7px] font-bold text-slate-500&quot;&gt;D${x.cur}/A${x.avg.toFixed(1)}&lt;/div&gt;
+      &lt;/div&gt;
+    `).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  }
+}
+function setP3IntelTab(t) {
+  p3IntelTab = t;
+  [[&#x27;p3SubCut&#x27;,&#x27;CUT&#x27;],[&#x27;p3SubShift&#x27;,&#x27;SHIFT&#x27;],[&#x27;p3SubRatio&#x27;,&#x27;RATIO&#x27;]].forEach(([id, v]) =&gt; {
+    const b = $(id);
+    if (b) b.className = v === t ? &#x27;px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[9px] font-black&#x27; : &#x27;px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[9px] font-black&#x27;;
+  });
+  calculate();
+}
+$(&quot;p3SubCut&quot;)?.addEventListener(&#x27;click&#x27;, () =&gt; setP3IntelTab(&#x27;CUT&#x27;));
+$(&quot;p3SubShift&quot;)?.addEventListener(&#x27;click&#x27;, () =&gt; setP3IntelTab(&#x27;SHIFT&#x27;));
+$(&quot;p3SubRatio&quot;)?.addEventListener(&#x27;click&#x27;, () =&gt; setP3IntelTab(&#x27;RATIO&#x27;));
+
+load().catch(e=&gt;{$(&quot;status&quot;).textContent=&#x27;ERROR: &#x27;+(e.message||e);console.error(e)});
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" id="page-3" style="display:none" title="Digit Analysis"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;gu&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1.0&quot;&gt;&lt;title&gt;TOTAL / DIFFERENCE DIGIT&lt;/title&gt;&lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;&lt;style&gt;body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif}&lt;/style&gt;&lt;script&gt;
 /* LOCALDB iframe bridge — use the already initialized parent engine directly.
    This avoids a timing race where the iframe proxy could be unavailable on
@@ -1484,7 +1575,7 @@ $(&quot;marketSelect&quot;).onchange=()=&gt;{view='ALL';calculate()};$(&quot;ref
 (function(){
   function install(){
     const api=parent &amp;&amp; parent.LocalDB;
-    if(!api) throw new Error('Parent LocalDB is not initialized');
+    if(!api) throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);
     window.__LocalDBProxy=api;
     window.LocalDB=api;
   }
@@ -1501,19 +1592,33 @@ $(&quot;marketSelect&quot;).onchange=()=&gt;{view='ALL';calculate()};$(&quot;ref
 &lt;/head&gt;&lt;body class=&quot;bg-slate-100 min-h-screen p-3 text-slate-800&quot;&gt;&lt;div class=&quot;max-w-3xl mx-auto space-y-3 pb-8&quot;&gt;
 &lt;div class=&quot;bg-white rounded-2xl shadow-sm border border-slate-200 p-3&quot;&gt;&lt;div class=&quot;flex items-center justify-between gap-2&quot;&gt;&lt;div&gt;&lt;div class=&quot;text-lg font-black text-indigo-700&quot;&gt;TOTAL / DIFFERENCE DIGIT&lt;/div&gt;&lt;div class=&quot;text-[10px] font-semibold text-slate-500&quot;&gt;TOTAL + DIFFERENCE • 10 DIGITS • Current Delay • Max Delay&lt;/div&gt;&lt;/div&gt;&lt;button id=&quot;refreshBtn&quot; class=&quot;px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-black&quot;&gt;REFRESH&lt;/button&gt;&lt;/div&gt;&lt;select id=&quot;marketSelect&quot; class=&quot;mt-3 w-full border border-slate-300 rounded-lg p-2.5 text-sm font-bold bg-white&quot;&gt;&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MARKETS (MERGED)&lt;/option&gt;&lt;/select&gt;&lt;div class=&quot;grid grid-cols-2 gap-2 mt-2&quot;&gt;&lt;button id=&quot;totalMode&quot; class=&quot;modeBtn rounded-xl border p-2 text-[10px] font-black bg-indigo-50 border-indigo-300 text-indigo-700&quot;&gt;➕ TOTAL&lt;/button&gt;&lt;button id=&quot;differenceMode&quot; class=&quot;modeBtn rounded-xl border p-2 text-[10px] font-black bg-white border-slate-300&quot;&gt;➖ DIFFERENCE&lt;/button&gt;&lt;/div&gt;&lt;div id=&quot;status&quot; class=&quot;mt-2 text-[10px] font-bold text-slate-500&quot;&gt;Loading...&lt;/div&gt;&lt;/div&gt;
 &lt;div class=&quot;grid grid-cols-3 gap-2&quot;&gt;&lt;button id=&quot;topBtn&quot; class=&quot;rounded-xl bg-orange-500 text-white p-2.5 text-center shadow-sm&quot;&gt;&lt;div class=&quot;text-[10px] font-black&quot;&gt;🔥 TOP 3&lt;/div&gt;&lt;div id=&quot;topDelay&quot; class=&quot;text-[9px] font-black mt-1&quot;&gt;DELAY: —&lt;/div&gt;&lt;/button&gt;&lt;button id=&quot;midBtn&quot; class=&quot;rounded-xl bg-indigo-600 text-white p-2.5 text-center shadow-sm&quot;&gt;&lt;div class=&quot;text-[10px] font-black&quot;&gt;📊 MID 4&lt;/div&gt;&lt;div id=&quot;midDelay&quot; class=&quot;text-[9px] font-black mt-1&quot;&gt;DELAY: —&lt;/div&gt;&lt;/button&gt;&lt;button id=&quot;recentBtn&quot; class=&quot;rounded-xl bg-emerald-600 text-white p-2.5 text-center shadow-sm&quot;&gt;&lt;div class=&quot;text-[10px] font-black&quot;&gt;⚡ RECENT 3&lt;/div&gt;&lt;div id=&quot;recentDelay&quot; class=&quot;text-[9px] font-black mt-1&quot;&gt;DELAY: —&lt;/div&gt;&lt;/button&gt;&lt;/div&gt;
-&lt;div class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3&quot;&gt;&lt;div class=&quot;flex items-center justify-between mb-2&quot;&gt;&lt;div id=&quot;metricTitle&quot; class=&quot;font-black text-sm&quot;&gt;10 TOTAL DIGIT&lt;/div&gt;&lt;div id=&quot;filterLabel&quot; class=&quot;text-[9px] font-black text-indigo-600&quot;&gt;ALL 10&lt;/div&gt;&lt;/div&gt;&lt;div id=&quot;digitGrid&quot; class=&quot;grid grid-cols-5 sm:grid-cols-10 gap-1.5&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3&quot;&gt;&lt;div class=&quot;flex items-center justify-between mb-2&quot;&gt;&lt;div id=&quot;metricTitle&quot; class=&quot;font-black text-sm&quot;&gt;10 TOTAL DIGIT&lt;/div&gt;&lt;div id=&quot;filterLabel&quot; class=&quot;text-[9px] font-black text-indigo-600&quot;&gt;ALL 10&lt;/div&gt;&lt;/div&gt;&lt;div id=&quot;digitGrid&quot; class=&quot;grid grid-cols-5 sm:grid-cols-10 gap-1.5&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div id=&quot;p4IntelSection&quot; class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3 space-y-3&quot;&gt;
+  &lt;div class=&quot;flex flex-wrap items-center justify-between gap-2&quot;&gt;
+    &lt;div&gt;
+      &lt;div class=&quot;text-sm font-black text-indigo-800&quot;&gt;🔗 TOTAL / DIFFERENCE CUT &amp;amp; RATIO&lt;/div&gt;
+      &lt;div class=&quot;text-[9px] font-semibold text-slate-500&quot;&gt;5 Cut-Pair Delay (0–5 થી 4–9) • Overdue Ratio&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;flex gap-1.5&quot;&gt;
+      &lt;button type=&quot;button&quot; id=&quot;p4SubCut&quot; class=&quot;px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[9px] font-black&quot;&gt;CUT PAIRS (5)&lt;/button&gt;
+      &lt;button type=&quot;button&quot; id=&quot;p4SubRatio&quot; class=&quot;px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[9px] font-black&quot;&gt;OVERDUE RATIO&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div id=&quot;p4IntelBody&quot; class=&quot;text-[10px]&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
 &lt;script type=&quot;module&quot;&gt;
 
 
 const {collection,where,query,doc,getDocs,addDoc,updateDoc,deleteDoc}=window.__LocalDBProxy;
 const db=window.__LocalDBProxy;
-const marketSelect=document.getElementById('marketSelect'),digitGrid=document.getElementById('digitGrid'),statusEl=document.getElementById('status');
-let allRows=[],stats={},top10=[],mid10=[],recent10=[],groupDelayState={top:0,mid:0,recent:0},view='ALL';
-const digit=v=&gt;{if(v===undefined||v===null||v==='')return null;const n=parseInt(v,10);return Number.isFinite(n)?((n%10)+10)%10:null;};
-let metricMode='TOTAL'; const metricOf=r=&gt;{const o=digit(r.openAnk),c=digit(r.closeAnk);if(o===null||c===null)return null;return metricMode==='TOTAL'?((o+c)%10):((c-o+10)%10);};
+const marketSelect=document.getElementById(&#x27;marketSelect&#x27;),digitGrid=document.getElementById(&#x27;digitGrid&#x27;),statusEl=document.getElementById(&#x27;status&#x27;);
+let allRows=[],stats={},top10=[],mid10=[],recent10=[],groupDelayState={top:0,mid:0,recent:0},view=&#x27;ALL&#x27;;
+const digit=v=&gt;{if(v===undefined||v===null||v===&#x27;&#x27;)return null;const n=parseInt(v,10);return Number.isFinite(n)?((n%10)+10)%10:null;};
+let metricMode=&#x27;TOTAL&#x27;; const metricOf=r=&gt;{const o=digit(r.openAnk),c=digit(r.closeAnk);if(o===null||c===null)return null;return metricMode===&#x27;TOTAL&#x27;?((o+c)%10):((c-o+10)%10);};
 const timeMin=s=&gt;{if(!s)return 1439;const m=String(s).match(/(\d{1,2}):(\d{2})/);return m?parseInt(m[1])*60+parseInt(m[2]):1439;};
-function sortRows(rows){return rows.slice().sort((a,b)=&gt;new Date(a.date)-new Date(b.date)||timeMin(a.openTime)-timeMin(b.openTime)||String(a.marketName||'').localeCompare(String(b.marketName||'')));}
-async function load(){statusEl.textContent='Loading local database...';const [mSnap,rSnap]=await Promise.all([getDocs(collection(db,'markets')),getDocs(collection(db,'matka_records'))]);let markets=[];mSnap.forEach(d=&gt;markets.push({id:d.id,...d.data()}));markets=markets.filter(m=&gt;m.enabled!==false);markets.sort((a,b)=&gt;timeMin(a.openTime)-timeMin(b.openTime));marketSelect.innerHTML='&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MARKETS (MERGED)&lt;/option&gt;';markets.forEach(m=&gt;{if(!m.name)return;const o=document.createElement('option');o.value=m.name;o.textContent=m.name;marketSelect.appendChild(o);});allRows=[];rSnap.forEach(d=&gt;{const r=d.data();if(r.date&amp;&amp;r.marketName&amp;&amp;markets.some(m=&gt;m.name===r.marketName))allRows.push({...r,id:d.id,openTime:r.openTime||markets.find(m=&gt;m.name===r.marketName)?.openTime||'00:00'});});calculate();}
+function sortRows(rows){return rows.slice().sort((a,b)=&gt;new Date(a.date)-new Date(b.date)||timeMin(a.openTime)-timeMin(b.openTime)||String(a.marketName||&#x27;&#x27;).localeCompare(String(b.marketName||&#x27;&#x27;)));}
+async function load(){statusEl.textContent=&#x27;Loading local database...&#x27;;const [mSnap,rSnap]=await Promise.all([getDocs(collection(db,&#x27;markets&#x27;)),getDocs(collection(db,&#x27;matka_records&#x27;))]);let markets=[];mSnap.forEach(d=&gt;markets.push({id:d.id,...d.data()}));markets=markets.filter(m=&gt;m.enabled!==false);markets.sort((a,b)=&gt;timeMin(a.openTime)-timeMin(b.openTime));marketSelect.innerHTML=&#x27;&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MARKETS (MERGED)&lt;/option&gt;&#x27;;markets.forEach(m=&gt;{if(!m.name)return;const o=document.createElement(&#x27;option&#x27;);o.value=m.name;o.textContent=m.name;marketSelect.appendChild(o);});allRows=[];rSnap.forEach(d=&gt;{const r=d.data();if(r.date&amp;&amp;r.marketName&amp;&amp;markets.some(m=&gt;m.name===r.marketName))allRows.push({...r,id:d.id,openTime:r.openTime||markets.find(m=&gt;m.name===r.marketName)?.openTime||&#x27;00:00&#x27;});});calculate();}
 function makeStats(history){const n=history.length,keys=Array.from({length:10},(_,i)=&gt;String(i)),a=Object.fromEntries(keys.map(k=&gt;[k,{jodi:k,occ:[],lastSeen:-1,count:0,currentDelay:n,maxDelay:0}]));history.forEach((r,i)=&gt;{const d=metricOf(r);if(d!==null){a[d].occ.push(i);a[d].lastSeen=i;a[d].count++;}});keys.forEach(k=&gt;{const x=a[k],o=x.occ;x.currentDelay=o.length?n-1-o[o.length-1]:n;let gaps=o.length?[o[0]]:[n];for(let i=1;i&lt;o.length;i++)gaps.push(o[i]-o[i-1]-1);if(o.length)gaps.push(n-1-o[o.length-1]);x.maxDelay=Math.max(0,...gaps);});return a;}
 function calculate(){
  const selected=marketSelect.value||&quot;ALL_MERGED&quot;;
@@ -1594,12 +1699,64 @@ function calculate(){
  recent10=recent.map(d=&gt;stats[d]).filter(Boolean).slice(0,3);
 
  render();
+ renderP4Intel(rows);
  statusEl.textContent=`${rows.length} completed games • ${metricMode} • TOP 3 / MID 4 / RECENT 3 • DYNAMIC GROUP DELAY`;
 }
 
-function render(){const topSet=new Set(top10.map(x=&gt;x.jodi)),midSet=new Set(mid10.map(x=&gt;x.jodi)),recentSet=new Set(recent10.map(x=&gt;x.jodi));let list=Object.values(stats).sort((a,b)=&gt;Number(a.jodi)-Number(b.jodi));if(view==='TOP')list=top10;if(view==='MID')list=mid10;if(view==='RECENT')list=recent10;document.getElementById('filterLabel').textContent=view==='ALL'?'ALL 10':view+' '+list.length;document.getElementById('topDelay').textContent=`DELAY: ${groupDelayState.top}`;document.getElementById('midDelay').textContent=`DELAY: ${groupDelayState.mid}`;document.getElementById('recentDelay').textContent=`DELAY: ${groupDelayState.recent}`;digitGrid.innerHTML='';list.forEach(x=&gt;{const cls=topSet.has(x.jodi)?'border-orange-400 bg-orange-50':midSet.has(x.jodi)?'border-indigo-400 bg-indigo-50':recentSet.has(x.jodi)?'border-emerald-400 bg-emerald-50':'border-slate-200 bg-slate-50';const b=document.createElement('div');b.className=`rounded-lg border p-2 text-center ${cls}`;b.innerHTML=`&lt;div class=&quot;text-sm font-black&quot;&gt;${x.jodi}&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-indigo-700&quot;&gt;D ${x.currentDelay}&lt;/div&gt;&lt;div class=&quot;text-[8px] font-bold text-slate-500&quot;&gt;M ${x.maxDelay}&lt;/div&gt;&lt;div class=&quot;text-[7px] font-bold text-slate-400&quot;&gt;H ${x.count}&lt;/div&gt;`;digitGrid.appendChild(b);});}
-function setMetricMode(m){metricMode=m;document.getElementById('totalMode').className='modeBtn rounded-xl border p-2 text-[10px] font-black '+(m==='TOTAL'?'bg-indigo-50 border-indigo-300 text-indigo-700':'bg-white border-slate-300');document.getElementById('differenceMode').className='modeBtn rounded-xl border p-2 text-[10px] font-black '+(m==='DIFFERENCE'?'bg-indigo-50 border-indigo-300 text-indigo-700':'bg-white border-slate-300');document.getElementById('metricTitle').textContent=m==='TOTAL'?'10 TOTAL DIGIT':'10 DIFFERENCE DIGIT';view='ALL';calculate()}document.getElementById('totalMode').onclick=()=&gt;setMetricMode('TOTAL');document.getElementById('differenceMode').onclick=()=&gt;setMetricMode('DIFFERENCE');
-marketSelect.onchange=()=&gt;{view='ALL';calculate()};document.getElementById('refreshBtn').onclick=async()=&gt;{view='ALL';await load();window.scrollTo(0,0)};document.getElementById('topBtn').onclick=()=&gt;{view='TOP';render()};document.getElementById('midBtn').onclick=()=&gt;{view='MID';render()};document.getElementById('recentBtn').onclick=()=&gt;{view='RECENT';render()};load().catch(e=&gt;{statusEl.textContent='ERROR: '+(e.message||e);console.error(e);});
+function render(){const topSet=new Set(top10.map(x=&gt;x.jodi)),midSet=new Set(mid10.map(x=&gt;x.jodi)),recentSet=new Set(recent10.map(x=&gt;x.jodi));let list=Object.values(stats).sort((a,b)=&gt;Number(a.jodi)-Number(b.jodi));if(view===&#x27;TOP&#x27;)list=top10;if(view===&#x27;MID&#x27;)list=mid10;if(view===&#x27;RECENT&#x27;)list=recent10;document.getElementById(&#x27;filterLabel&#x27;).textContent=view===&#x27;ALL&#x27;?&#x27;ALL 10&#x27;:view+&#x27; &#x27;+list.length;document.getElementById(&#x27;topDelay&#x27;).textContent=`DELAY: ${groupDelayState.top}`;document.getElementById(&#x27;midDelay&#x27;).textContent=`DELAY: ${groupDelayState.mid}`;document.getElementById(&#x27;recentDelay&#x27;).textContent=`DELAY: ${groupDelayState.recent}`;digitGrid.innerHTML=&#x27;&#x27;;list.forEach(x=&gt;{const cls=topSet.has(x.jodi)?&#x27;border-orange-400 bg-orange-50&#x27;:midSet.has(x.jodi)?&#x27;border-indigo-400 bg-indigo-50&#x27;:recentSet.has(x.jodi)?&#x27;border-emerald-400 bg-emerald-50&#x27;:&#x27;border-slate-200 bg-slate-50&#x27;;const b=document.createElement(&#x27;div&#x27;);b.className=`rounded-lg border p-2 text-center ${cls}`;b.innerHTML=`&lt;div class=&quot;text-sm font-black&quot;&gt;${x.jodi}&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-indigo-700&quot;&gt;D ${x.currentDelay}&lt;/div&gt;&lt;div class=&quot;text-[8px] font-bold text-slate-500&quot;&gt;M ${x.maxDelay}&lt;/div&gt;&lt;div class=&quot;text-[7px] font-bold text-slate-400&quot;&gt;H ${x.count}&lt;/div&gt;`;digitGrid.appendChild(b);});}
+function setMetricMode(m){metricMode=m;document.getElementById(&#x27;totalMode&#x27;).className=&#x27;modeBtn rounded-xl border p-2 text-[10px] font-black &#x27;+(m===&#x27;TOTAL&#x27;?&#x27;bg-indigo-50 border-indigo-300 text-indigo-700&#x27;:&#x27;bg-white border-slate-300&#x27;);document.getElementById(&#x27;differenceMode&#x27;).className=&#x27;modeBtn rounded-xl border p-2 text-[10px] font-black &#x27;+(m===&#x27;DIFFERENCE&#x27;?&#x27;bg-indigo-50 border-indigo-300 text-indigo-700&#x27;:&#x27;bg-white border-slate-300&#x27;);document.getElementById(&#x27;metricTitle&#x27;).textContent=m===&#x27;TOTAL&#x27;?&#x27;10 TOTAL DIGIT&#x27;:&#x27;10 DIFFERENCE DIGIT&#x27;;view=&#x27;ALL&#x27;;calculate()}document.getElementById(&#x27;totalMode&#x27;).onclick=()=&gt;setMetricMode(&#x27;TOTAL&#x27;);document.getElementById(&#x27;differenceMode&#x27;).onclick=()=&gt;setMetricMode(&#x27;DIFFERENCE&#x27;);
+marketSelect.onchange=()=&gt;{view=&#x27;ALL&#x27;;calculate()};document.getElementById(&#x27;refreshBtn&#x27;).onclick=async()=&gt;{view=&#x27;ALL&#x27;;await load();window.scrollTo(0,0)};document.getElementById(&#x27;topBtn&#x27;).onclick=()=&gt;{view=&#x27;TOP&#x27;;render()};document.getElementById(&#x27;midBtn&#x27;).onclick=()=&gt;{view=&#x27;MID&#x27;;render()};document.getElementById(&#x27;recentBtn&#x27;).onclick=()=&gt;{view=&#x27;RECENT&#x27;;render()};
+let p4IntelTab = &#x27;CUT&#x27;;
+function renderP4Intel(rows) {
+  const body = document.getElementById(&#x27;p4IntelBody&#x27;);
+  if (!body) return;
+  const n = rows.length;
+  if (p4IntelTab === &#x27;CUT&#x27;) {
+    const pairs = [[&#x27;0&#x27;,&#x27;5&#x27;],[&#x27;1&#x27;,&#x27;6&#x27;],[&#x27;2&#x27;,&#x27;7&#x27;],[&#x27;3&#x27;,&#x27;8&#x27;],[&#x27;4&#x27;,&#x27;9&#x27;]];
+    const list = pairs.map(([a, b]) =&gt; {
+      const occ = [];
+      rows.forEach((r, i) =&gt; { const d = String(metricOf(r)); if (d === a || d === b) occ.push(i); });
+      const d = occ.length ? n - 1 - occ[occ.length - 1] : n;
+      const gaps = occ.length ? [occ[0]] : [n];
+      for (let i = 1; i &lt; occ.length; i++) gaps.push(occ[i] - occ[i - 1] - 1);
+      if (occ.length) gaps.push(n - 1 - occ[occ.length - 1]);
+      return { label: `${a}–${b}`, d, max: Math.max(0, ...gaps), hits: occ.length };
+    });
+    body.innerHTML = &#x27;&lt;div class=&quot;grid grid-cols-5 gap-1.5&quot;&gt;&#x27; + list.map(x =&gt; `
+      &lt;div class=&quot;rounded-xl border ${x.d===0?&#x27;border-emerald-400 bg-emerald-50&#x27;:&#x27;border-indigo-200 bg-indigo-50/70&#x27;} p-2 text-center&quot;&gt;
+        &lt;div class=&quot;text-xs font-black text-slate-900&quot;&gt;${x.label}&lt;/div&gt;
+        &lt;div class=&quot;text-[10px] font-black text-indigo-700 mt-0.5&quot;&gt;D ${x.d}&lt;/div&gt;
+        &lt;div class=&quot;text-[8px] font-bold text-slate-500&quot;&gt;M ${x.max} • H ${x.hits}&lt;/div&gt;
+      &lt;/div&gt;
+    `).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  } else {
+    const ratios = Object.values(stats).map(x =&gt; {
+      const gaps = [];
+      for (let i = 1; i &lt; x.occ.length; i++) gaps.push(x.occ[i] - x.occ[i - 1] - 1);
+      const avg = gaps.length ? (gaps.reduce((a, b) =&gt; a + b, 0) / gaps.length) : Math.max(1, n / 10);
+      return { d: x.jodi, cur: x.currentDelay, avg, ratio: avg &gt; 0 ? (x.currentDelay / avg) : 0 };
+    }).sort((a, b) =&gt; b.ratio - a.ratio || b.cur - a.cur);
+    body.innerHTML = &#x27;&lt;div class=&quot;grid grid-cols-5 sm:grid-cols-10 gap-1.5&quot;&gt;&#x27; + ratios.map(x =&gt; `
+      &lt;div class=&quot;rounded-lg border ${x.ratio&gt;=1.5?&#x27;border-rose-400 bg-rose-50&#x27;:&#x27;border-slate-200 bg-slate-50&#x27;} p-1.5 text-center&quot;&gt;
+        &lt;div class=&quot;text-xs font-black&quot;&gt;${x.d}&lt;/div&gt;
+        &lt;div class=&quot;text-[9px] font-black text-rose-700&quot;&gt;${x.ratio.toFixed(1)}x&lt;/div&gt;
+        &lt;div class=&quot;text-[7px] font-bold text-slate-500&quot;&gt;D${x.cur}/A${x.avg.toFixed(1)}&lt;/div&gt;
+      &lt;/div&gt;
+    `).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  }
+}
+function setP4IntelTab(t) {
+  p4IntelTab = t;
+  [[&#x27;p4SubCut&#x27;,&#x27;CUT&#x27;],[&#x27;p4SubRatio&#x27;,&#x27;RATIO&#x27;]].forEach(([id, v]) =&gt; {
+    const b = document.getElementById(id);
+    if (b) b.className = v === t ? &#x27;px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[9px] font-black&#x27; : &#x27;px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[9px] font-black&#x27;;
+  });
+  calculate();
+}
+document.getElementById(&#x27;p4SubCut&#x27;)?.addEventListener(&#x27;click&#x27;, () =&gt; setP4IntelTab(&#x27;CUT&#x27;));
+document.getElementById(&#x27;p4SubRatio&#x27;)?.addEventListener(&#x27;click&#x27;, () =&gt; setP4IntelTab(&#x27;RATIO&#x27;));
+
+load().catch(e=&gt;{statusEl.textContent=&#x27;ERROR: &#x27;+(e.message||e);console.error(e);});
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" id="page-4" style="display:none" title="Total / Difference Digit"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
