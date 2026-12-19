@@ -2273,9 +2273,77 @@ function topCutJodisForMarket(rows, preferredOpenDigits){
   return pool.sort((a,b)=&gt;b.delay-a.delay||a.label.localeCompare(b.label)).slice(0,2);
 }
 
-// Top delayed 8-panna family matching top ank
-function topPanelFamilyForMarket(rows, targetDigits){
-  const pannas=rows.map(r=&gt;validPanna(r.openPana)).filter(Boolean);
+
+// Open-Anchored Conditional Close Selection Engine
+function buildCloseRecommendations(rows, openDigitVal, closeTop, openCutPairs){
+  const completed = rows.map(r =&gt; {
+    const o = digit(r.openAnk), c = digit(r.closeAnk);
+    return (o === null || c === null) ? null : { o, c, jodi: `${o}${c}` };
+  }).filter(Boolean);
+  const n = completed.length;
+
+  // 1. Overdue Total &amp; Difference digits
+  const totalDelay = Array(10).fill(n), diffDelay = Array(10).fill(n);
+  for (let d = 0; d &lt;= 9; d++) {
+    const tIdx = completed.map((x, i) =&gt; ((x.o + x.c) % 10 === d ? i : -1)).filter(i =&gt; i &gt;= 0);
+    const dfIdx = completed.map((x, i) =&gt; ((x.c - x.o + 10) % 10 === d ? i : -1)).filter(i =&gt; i &gt;= 0);
+    totalDelay[d] = tIdx.length ? n - 1 - tIdx.at(-1) : n;
+    diffDelay[d] = dfIdx.length ? n - 1 - dfIdx.at(-1) : n;
+  }
+  const bestTotal = totalDelay.map((d, k) =&gt; ({ k, d })).sort((a, b) =&gt; b.d - a.d)[0]?.k ?? 0;
+  const bestDiff  = diffDelay.map((d, k) =&gt; ({ k, d })).sort((a, b) =&gt; b.d - a.d)[0]?.k ?? 0;
+
+  // 2. Parity bias (OO / OE / EO / EE)
+  const openIsOdd = openDigitVal !== null &amp;&amp; (openDigitVal % 2 === 1);
+  const parityKeys = openIsOdd ? [&#x27;OO&#x27;, &#x27;OE&#x27;] : [&#x27;EO&#x27;, &#x27;EE&#x27;];
+  const pStats = parityKeys.map(pk =&gt; {
+    const idxs = completed.map((x, i) =&gt; {
+      const p = (x.o % 2 ? &#x27;O&#x27; : &#x27;E&#x27;) + (x.c % 2 ? &#x27;O&#x27; : &#x27;E&#x27;);
+      return p === pk ? i : -1;
+    }).filter(i =&gt; i &gt;= 0);
+    const d = idxs.length ? n - 1 - idxs.at(-1) : n;
+    return { pk, d, hits: idxs.length };
+  }).sort((a, b) =&gt; b.d - a.d);
+  const preferredParity = pStats[0]?.pk || (openIsOdd ? &#x27;OE&#x27; : &#x27;EO&#x27;);
+
+  // 3. Score candidate close digits (0-9) when Open is known
+  const candidates = [];
+  if (openDigitVal !== null) {
+    const cutAnchor = (openDigitVal + 5) % 10;
+    for (let c = 0; c &lt;= 9; c++) {
+      const jodi = `${openDigitVal}${c}`;
+      const jIdx = completed.map((x, i) =&gt; (x.jodi === jodi ? i : -1)).filter(i =&gt; i &gt;= 0);
+      const jDelay = jIdx.length ? n - 1 - jIdx.at(-1) : n;
+      const p = (openDigitVal % 2 ? &#x27;O&#x27; : &#x27;E&#x27;) + (c % 2 ? &#x27;O&#x27; : &#x27;E&#x27;);
+      const tDig = (openDigitVal + c) % 10;
+      const dfDig = (c - openDigitVal + 10) % 10;
+      let score = jDelay * 1.2;
+      if (c === openDigitVal || c === cutAnchor) score += 25;
+      if (closeTop.includes(String(c))) score += 20;
+      if (p === preferredParity) score += 12;
+      if (tDig === bestTotal) score += 10;
+      if (dfDig === bestDiff) score += 10;
+      candidates.push({ c: String(c), jodi, jDelay, score, parity: p });
+    }
+  }
+  candidates.sort((a, b) =&gt; b.score - a.score || b.jDelay - a.jDelay);
+  const topCloseJodis = candidates.slice(0, 3);
+  const cutPairs = openCutPairs &amp;&amp; openCutPairs.length ? openCutPairs : topCutJodisForMarket(rows, openDigitVal !== null ? [String(openDigitVal)] : closeTop);
+
+  return {
+    openDigitVal,
+    cutAnchor: openDigitVal !== null ? (openDigitVal + 5) % 10 : null,
+    preferredParity,
+    bestTotal,
+    bestDiff,
+    topCloseJodis,
+    cutPairs
+  };
+}
+
+// Top delayed 8-panna family matching top ank for OPEN or CLOSE side
+function topPanelFamilyForMarket(rows, targetDigits, side=&#x27;open&#x27;){
+  const pannas=rows.map(r=&gt;validPanna(side===&#x27;close&#x27;?r.closePana:r.openPana)).filter(Boolean);
   const n=pannas.length;
   const scored=FAMILY_PANNA.map(f=&gt;{
     let d=0;for(let i=n-1;i&gt;=0;i--){if(f.members.includes(pannas[i]))break;d++;}
@@ -2362,7 +2430,7 @@ function updatePlannerUI(){
   $(&#x27;jodiPer&#x27;).textContent=&#x27;₹&#x27;+p.jEach+&#x27; / Jodi (4 Jodi)&#x27;;
   $(&#x27;panelAmt&#x27;).textContent=&#x27;₹&#x27;+p.pTotal;
   $(&#x27;panelPer&#x27;).textContent=&#x27;₹&#x27;+p.pEach+&#x27; / Panna (4 Panna)&#x27;;
-  $(&#x27;plannerNote&#x27;).textContent=`કુલ ₹${p.baseBudget} બેંકરોલમાંથી હાલના round માટે ₹${p.activeUnit} (60% Digit + 25% Cut Jodi + 15% Panel) નક્કી થયા છે. જો Hit થાય તો નફાના ${p.lockPct}% અલગ Lock કરો અને Step ફરી 1 પર લાવો.`;
+  $(&#x27;plannerNote&#x27;).textContent=`કુલ ₹${p.baseBudget} બેંકરોલમાંથી હાલના round માટે ₹${p.activeUnit} (60% Digit + 25% Cut Jodi + 15% Panel). નિયમ: Open Hit → Close Flat Base; Open Miss → Capped Step (max ${p.maxCap}); Hit થાય તો ${p.lockPct}% Profit Lock.`;
 
   // Top Signal Banner (What &amp; When)
   const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
@@ -2394,7 +2462,12 @@ function updatePlannerUI(){
     const openDone=rec&amp;&amp;digit(rec.openAnk)!==null;
     const slot=!openDone?`OPEN (${format12(nextM.openTime)})`:`CLOSE (${format12(nextM.closeTime)})`;
     $(&#x27;signalTime&#x27;).textContent=`NEXT: ${nextM.name} • ${slot}`;
-    $(&#x27;signalBody&#x27;).textContent=`ક્યારે રમવું: ${nextM.name} ના ${slot} પહેલાં. શું રમવું: નીચે કાર્ડમાં બતાવેલા Top 3 Ank (₹${p.dEach}/ank) + Top 2 Cut Jodi Groups (₹${p.jEach}/jodi) + Family Panna (₹${p.pEach}/panna).`;
+    const mRows=computed.byMarket[nextM.name]||[];
+    const oTop=topThree(mRows.map(r=&gt;digit(r.openAnk)).filter(v=&gt;v!==null));
+    const cTop=topThree(mRows.map(r=&gt;digit(r.closeAnk)).filter(v=&gt;v!==null));
+    const oPan=topPanelFamilyForMarket(mRows,oTop,&#x27;open&#x27;).matchingPannas.slice(0,3).join(&#x27;, &#x27;);
+    const cPan=topPanelFamilyForMarket(mRows,cTop,&#x27;close&#x27;).matchingPannas.slice(0,3).join(&#x27;, &#x27;);
+    $(&#x27;signalBody&#x27;).textContent=`ક્યારે રમવું: ${nextM.name} ના ${slot} પહેલાં • OPEN Ank: [${oTop.join(&#x27;, &#x27;)}] (Panna: ${oPan}) | CLOSE Ank: [${cTop.join(&#x27;, &#x27;)}] (Panna: ${cPan}) • Amount: ₹${p.dEach}/Ank, ₹${p.jEach}/Jodi, ₹${p.pEach}/Panna.`;
   }
 }
 
@@ -2452,25 +2525,35 @@ function cardFor(m,rows){
   sideRow.append(makeSide(&#x27;OPEN&#x27;,openTop,oe,computed.openStreak),makeSide(&#x27;CLOSE&#x27;,closeTop,ce,computed.closeStreak));
   card.appendChild(sideRow);
 
-  // Actionable Recommendation Strip (What to play &amp; How much)
+  // Actionable Recommendation Strip (Both OPEN &amp; CLOSE Ank + Panna + Cut Jodi)
   const p=getPlanNumbers();
-  const activeAnks=!openDone?openTop:closeTop;
-  const cutPairs=topCutJodisForMarket(rows,!openDone?openTop:[String(digit(todayRec.openAnk))]);
-  const panelFam=topPanelFamilyForMarket(rows,activeAnks);
+  const openCutPairs=topCutJodisForMarket(rows,openTop);
+  const closeCutPairs=topCutJodisForMarket(rows,openDone?[String(digit(todayRec.openAnk))]:closeTop);
+  const openPanelFam=topPanelFamilyForMarket(rows,openTop,&#x27;open&#x27;);
+  const closePanelFam=topPanelFamilyForMarket(rows,closeTop,&#x27;close&#x27;);
 
   const rec=document.createElement(&#x27;div&#x27;);rec.className=&#x27;rec-strip&#x27;;
   rec.innerHTML=`
-    &lt;div class=&quot;rec-item&quot;&gt;
-      &lt;div class=&quot;rec-k&quot;&gt;1️⃣ DIGIT PLAY (₹${p.dEach}/Ank)&lt;/div&gt;
-      &lt;div class=&quot;rec-v&quot;&gt;${!openDone?&#x27;OPEN&#x27;:&#x27;CLOSE&#x27;}: ${activeAnks.join(&#x27; • &#x27;)} (Total ₹${p.dTotal})&lt;/div&gt;
+    &lt;div class=&quot;rec-item&quot; style=&quot;${!openDone?&#x27;border-color:#6366f1;background:#eef2ff55&#x27;:&#x27;&#x27;}&quot;&gt;
+      &lt;div class=&quot;rec-k&quot;&gt;🟢 OPEN ANK &amp;amp; PANNA ${openDone?&#x27;(DONE: &#x27;+(todayRec.openPana||digit(todayRec.openAnk))+&#x27;)&#x27;:&#x27;(NEXT)&#x27;}&lt;/div&gt;
+      &lt;div class=&quot;rec-v&quot;&gt;Ank: &lt;b&gt;${openTop.join(&#x27; • &#x27;)}&lt;/b&gt; (₹${p.dEach}/ank)&lt;/div&gt;
+      &lt;div class=&quot;rec-v&quot; style=&quot;color:#4338ca&quot;&gt;Panna (#${openPanelFam.name}): &lt;b&gt;${openPanelFam.matchingPannas.slice(0,4).join(&#x27; • &#x27;)}&lt;/b&gt; (₹${p.pEach})&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;rec-item&quot; style=&quot;${openDone&amp;&amp;!closeDone?&#x27;border-color:#e11d48;background:#fff1f255&#x27;:&#x27;&#x27;}&quot;&gt;
+      &lt;div class=&quot;rec-k&quot;&gt;🔴 CLOSE ANK &amp;amp; PANNA ${closeDone?&#x27;(DONE: &#x27;+(todayRec.closePana||digit(todayRec.closeAnk))+&#x27;)&#x27;:&#x27;&#x27;}&lt;/div&gt;
+      &lt;div class=&quot;rec-v&quot;&gt;Ank: &lt;b&gt;${closeTop.join(&#x27; • &#x27;)}&lt;/b&gt; (₹${p.dEach}/ank)&lt;/div&gt;
+      &lt;div class=&quot;rec-v&quot; style=&quot;color:#be123c&quot;&gt;Panna (#${closePanelFam.name}): &lt;b&gt;${closePanelFam.matchingPannas.slice(0,4).join(&#x27; • &#x27;)}&lt;/b&gt; (₹${p.pEach})&lt;/div&gt;
+      ${openDone ? (()=&gt;{
+        const oDig=digit(todayRec.openAnk);
+        const cr=buildCloseRecommendations(rows,oDig,closeTop,closeCutPairs);
+        const jStr=cr.topCloseJodis.map(x=&gt;`${x.jodi}(D${x.jDelay})`).join(&#x27; • &#x27;);
+        return `&lt;div class=&quot;rec-v&quot; style=&quot;color:#0f172a;margin-top:3px;font-size:9px&quot;&gt;Best Close Jodi: &lt;b&gt;${jStr}&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;rec-v&quot; style=&quot;color:#64748b;font-size:8px&quot;&gt;Cut ${oDig}/${cr.cutAnchor} • Parity ${cr.preferredParity} • T${cr.bestTotal}/D${cr.bestDiff}&lt;/div&gt;`;
+      })() : `&lt;div class=&quot;rec-v&quot; style=&quot;color:#64748b;font-size:8px;margin-top:2px&quot;&gt;Open આવ્યા પછી Cut ±5, Parity &amp;amp; Total/Diff Close Jodi બનશે&lt;/div&gt;`}
     &lt;/div&gt;
     &lt;div class=&quot;rec-item&quot;&gt;
-      &lt;div class=&quot;rec-k&quot;&gt;2️⃣ CUT JODI (₹${p.jEach}/Jodi)&lt;/div&gt;
-      &lt;div class=&quot;rec-v&quot;&gt;${cutPairs.map(g=&gt;`${g.label} (D${g.delay})`).join(&#x27; | &#x27;)}&lt;/div&gt;
-    &lt;/div&gt;
-    &lt;div class=&quot;rec-item&quot;&gt;
-      &lt;div class=&quot;rec-k&quot;&gt;3️⃣ PANEL FAMILY #${panelFam.name} (₹${p.pEach}/Panna)&lt;/div&gt;
-      &lt;div class=&quot;rec-v&quot;&gt;${panelFam.matchingPannas.slice(0,4).join(&#x27; • &#x27;)} (D${panelFam.delay})&lt;/div&gt;
+      &lt;div class=&quot;rec-k&quot;&gt;🔗 CUT JODI (₹${p.jEach}/Jodi)&lt;/div&gt;
+      &lt;div class=&quot;rec-v&quot;&gt;Open-based: &lt;b&gt;${openCutPairs.map(g=&gt;`${g.label}(D${g.delay})`).join(&#x27;, &#x27;)}&lt;/b&gt;&lt;/div&gt;
+      &lt;div class=&quot;rec-v&quot; style=&quot;color:#9a3412&quot;&gt;Close-based: &lt;b&gt;${closeCutPairs.map(g=&gt;`${g.label}(D${g.delay})`).join(&#x27;, &#x27;)}&lt;/b&gt;&lt;/div&gt;
     &lt;/div&gt;
   `;
   card.appendChild(rec);
