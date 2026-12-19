@@ -740,7 +740,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;
 (function(){
   function install(){
     const api=parent &amp;&amp; parent.LocalDB;
-    if(!api) throw new Error('Parent LocalDB is not initialized');
+    if(!api) throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);
     window.__LocalDBProxy=api;
     window.LocalDB=api;
   }
@@ -756,97 +756,378 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;
 &lt;/script&gt;
 &lt;/head&gt;
 &lt;body class=&quot;bg-slate-100 min-h-screen p-3 text-slate-800&quot;&gt;
-&lt;div class=&quot;max-w-3xl mx-auto space-y-3&quot;&gt;
+&lt;div class=&quot;max-w-3xl mx-auto space-y-3 pb-8&quot;&gt;
   &lt;div class=&quot;bg-white rounded-2xl shadow-sm border border-slate-200 p-3&quot;&gt;
     &lt;div class=&quot;flex items-center justify-between gap-2&quot;&gt;
-      &lt;div&gt;&lt;div class=&quot;text-lg font-black text-indigo-700&quot;&gt;JODI 00–99&lt;/div&gt;&lt;div class=&quot;text-[10px] font-semibold text-slate-500&quot;&gt;100 Jodi • Current Delay • Max Delay&lt;/div&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;div class=&quot;text-lg font-black text-indigo-700&quot;&gt;JODI 00–99&lt;/div&gt;&lt;div class=&quot;text-[10px] font-semibold text-slate-500&quot;&gt;100 Individual Jodi + 50 Combined Cut Jodi Groups&lt;/div&gt;&lt;/div&gt;
       &lt;button id=&quot;refreshBtn&quot; class=&quot;px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-black&quot;&gt;REFRESH&lt;/button&gt;
     &lt;/div&gt;
     &lt;select id=&quot;marketSelect&quot; class=&quot;mt-3 w-full border border-slate-300 rounded-lg p-2.5 text-sm font-bold bg-white&quot;&gt;&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MARKETS (MERGED)&lt;/option&gt;&lt;/select&gt;
     &lt;div id=&quot;status&quot; class=&quot;mt-2 text-[10px] font-bold text-slate-500&quot;&gt;Loading...&lt;/div&gt;
   &lt;/div&gt;
 
-  &lt;div class=&quot;grid grid-cols-2 gap-2&quot;&gt;
-    &lt;button id=&quot;topBtn&quot; class=&quot;rounded-xl bg-orange-500 text-white p-3 text-left shadow-sm&quot;&gt;
-      &lt;div class=&quot;text-[10px] font-black&quot;&gt;🔥 TOP 10&lt;/div&gt;&lt;div class=&quot;text-[9px] opacity-90&quot;&gt;Highest current delay&lt;/div&gt;
-    &lt;/button&gt;
-    &lt;button id=&quot;recentBtn&quot; class=&quot;rounded-xl bg-emerald-600 text-white p-3 text-left shadow-sm&quot;&gt;
-      &lt;div class=&quot;text-[10px] font-black&quot;&gt;⚡ RECENT 10&lt;/div&gt;&lt;div class=&quot;text-[9px] opacity-90&quot;&gt;Lowest current delay&lt;/div&gt;
-    &lt;/button&gt;
+  &lt;!-- Mode Switcher Tabs --&gt;
+  &lt;div class=&quot;grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm&quot;&gt;
+    &lt;button id=&quot;tabIndividual&quot; class=&quot;py-2.5 px-3 rounded-xl bg-indigo-600 text-white text-xs font-black transition&quot;&gt;🔢 INDIVIDUAL JODI (100)&lt;/button&gt;
+    &lt;button id=&quot;tabCombined&quot; class=&quot;py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-black transition&quot;&gt;🔗 COMBINED CUT JODI (50)&lt;/button&gt;
   &lt;/div&gt;
 
-  &lt;div class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3&quot;&gt;
-    &lt;div class=&quot;text-sm font-black mb-2&quot;&gt;DIGIT FILTER&lt;/div&gt;
-    &lt;div id=&quot;digitGrid&quot; class=&quot;grid grid-cols-5 gap-2&quot;&gt;&lt;/div&gt;
-    &lt;div class=&quot;mt-2 text-[9px] font-semibold text-slate-500&quot;&gt;Digit પર ક્લિક કરવાથી તે digitની બધી 10 Jodi popupમાં TOP 3 / MID 4 / RECENT 3 અને Group Delay સાથે દેખાશે.&lt;/div&gt;
+  &lt;!-- SECTION 1: INDIVIDUAL JODI 00-99 --&gt;
+  &lt;div id=&quot;individualSection&quot; class=&quot;space-y-3&quot;&gt;
+    &lt;div class=&quot;grid grid-cols-2 gap-2&quot;&gt;
+      &lt;button id=&quot;topBtn&quot; class=&quot;rounded-xl bg-orange-500 text-white p-3 text-left shadow-sm&quot;&gt;
+        &lt;div class=&quot;text-[10px] font-black&quot;&gt;🔥 TOP 10&lt;/div&gt;&lt;div class=&quot;text-[9px] opacity-90&quot;&gt;Highest current delay&lt;/div&gt;
+      &lt;/button&gt;
+      &lt;button id=&quot;recentBtn&quot; class=&quot;rounded-xl bg-emerald-600 text-white p-3 text-left shadow-sm&quot;&gt;
+        &lt;div class=&quot;text-[10px] font-black&quot;&gt;⚡ RECENT 10&lt;/div&gt;&lt;div class=&quot;text-[9px] opacity-90&quot;&gt;Lowest current delay&lt;/div&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3&quot;&gt;
+      &lt;div class=&quot;text-sm font-black mb-2&quot;&gt;DIGIT FILTER&lt;/div&gt;
+      &lt;div id=&quot;digitGrid&quot; class=&quot;grid grid-cols-5 gap-2&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;mt-2 text-[9px] font-semibold text-slate-500&quot;&gt;Digit પર ક્લિક કરવાથી તે digitની બધી 10 Jodi popupમાં TOP 3 / MID 4 / RECENT 3 અને Group Delay સાથે દેખાશે.&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3&quot;&gt;
+      &lt;div class=&quot;flex justify-between items-center mb-2&quot;&gt;&lt;div class=&quot;font-black text-sm&quot;&gt;100 JODI FILTER&lt;/div&gt;&lt;div id=&quot;filterLabel&quot; class=&quot;text-[9px] font-black text-indigo-600&quot;&gt;ALL&lt;/div&gt;&lt;/div&gt;
+      &lt;div id=&quot;jodiGrid&quot; class=&quot;grid grid-cols-5 sm:grid-cols-10 gap-1.5&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
   &lt;/div&gt;
 
-  &lt;div class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3&quot;&gt;
-    &lt;div class=&quot;flex justify-between items-center mb-2&quot;&gt;&lt;div class=&quot;font-black text-sm&quot;&gt;100 JODI FILTER&lt;/div&gt;&lt;div id=&quot;filterLabel&quot; class=&quot;text-[9px] font-black text-indigo-600&quot;&gt;ALL&lt;/div&gt;&lt;/div&gt;
-    &lt;div id=&quot;jodiGrid&quot; class=&quot;grid grid-cols-5 sm:grid-cols-10 gap-1.5&quot;&gt;&lt;/div&gt;
+  &lt;!-- SECTION 2: COMBINED CUT JODI DELAY ANALYSIS (50 GROUPS) --&gt;
+  &lt;div id=&quot;combinedSection&quot; class=&quot;hidden space-y-3&quot;&gt;
+    &lt;div class=&quot;grid grid-cols-3 gap-2&quot;&gt;
+      &lt;button id=&quot;combAllBtn&quot; class=&quot;rounded-xl bg-indigo-600 text-white p-2.5 text-center shadow-sm&quot;&gt;
+        &lt;div class=&quot;text-[10px] font-black&quot;&gt;📋 ALL 50&lt;/div&gt;&lt;div class=&quot;text-[8px] opacity-90&quot;&gt;00-05 થી 94-99&lt;/div&gt;
+      &lt;/button&gt;
+      &lt;button id=&quot;combTopBtn&quot; class=&quot;rounded-xl bg-orange-500 text-white p-2.5 text-center shadow-sm&quot;&gt;
+        &lt;div class=&quot;text-[10px] font-black&quot;&gt;🔥 TOP 10&lt;/div&gt;&lt;div class=&quot;text-[8px] opacity-90&quot;&gt;Highest Delay&lt;/div&gt;
+      &lt;/button&gt;
+      &lt;button id=&quot;combRecentBtn&quot; class=&quot;rounded-xl bg-emerald-600 text-white p-2.5 text-center shadow-sm&quot;&gt;
+        &lt;div class=&quot;text-[10px] font-black&quot;&gt;⚡ RECENT 10&lt;/div&gt;&lt;div class=&quot;text-[8px] opacity-90&quot;&gt;Lowest Delay&lt;/div&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3&quot;&gt;
+      &lt;div class=&quot;flex items-center justify-between mb-2&quot;&gt;
+        &lt;div class=&quot;text-sm font-black&quot;&gt;OPEN DIGIT FILTER (CUT GROUPS)&lt;/div&gt;
+        &lt;button id=&quot;combClearDigit&quot; class=&quot;hidden text-[10px] font-black text-rose-600 bg-rose-50 px-2 py-1 rounded-lg&quot;&gt;CLEAR FILTER ✕&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div id=&quot;combDigitGrid&quot; class=&quot;grid grid-cols-5 sm:grid-cols-10 gap-1.5&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;mt-2 text-[9px] font-semibold text-slate-500&quot;&gt;કોઈપણ Open Digit પર ક્લિક કરવાથી તે digitના 5 Combined Cut Groups (જેમ કે 5 માટે 50-55, 51-56, 52-57, 53-58, 54-59) દેખાશે.&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3&quot;&gt;
+      &lt;div class=&quot;flex justify-between items-center mb-2&quot;&gt;
+        &lt;div&gt;
+          &lt;div class=&quot;font-black text-sm&quot;&gt;COMBINED CUT JODI GROUPS&lt;/div&gt;
+          &lt;div class=&quot;text-[9px] font-semibold text-slate-500&quot;&gt;બંનેમાંથી કોઈ પણ Jodi આવે તો Group HIT • Delay = 0&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;combFilterLabel&quot; class=&quot;text-[9px] font-black text-indigo-600 bg-indigo-50 px-2 py-1 rounded-lg&quot;&gt;ALL 50&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div id=&quot;combinedGrid&quot; class=&quot;grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
   &lt;/div&gt;
 &lt;/div&gt;
 
+&lt;!-- Digit Filter Modal (Individual Jodi) --&gt;
 &lt;div id=&quot;modal&quot; class=&quot;hidden fixed inset-0 z-50 bg-black/50 p-4 flex items-center justify-center&quot;&gt;&lt;div class=&quot;bg-white w-full max-w-md rounded-2xl shadow-xl max-h-[88vh] overflow-hidden&quot;&gt;&lt;div class=&quot;p-3 border-b flex items-center justify-between&quot;&gt;&lt;div&gt;&lt;div id=&quot;modalTitle&quot; class=&quot;font-black text-indigo-700&quot;&gt;DIGIT 1&lt;/div&gt;&lt;div id=&quot;modalSub&quot; class=&quot;text-[9px] text-slate-500&quot;&gt;10 JODI • TOP 3 • MID 4 • RECENT 3&lt;/div&gt;&lt;/div&gt;&lt;button id=&quot;closeModal&quot; class=&quot;w-8 h-8 rounded-full bg-slate-100 font-black&quot;&gt;×&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;p-3 pb-1&quot;&gt;&lt;div id=&quot;modalGroupBtns&quot; class=&quot;modalGroupBtns&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div id=&quot;modalBody&quot; class=&quot;px-3 pb-3 overflow-y-auto space-y-1&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
 
+&lt;!-- Combined Group Detail Modal --&gt;
+&lt;div id=&quot;combModal&quot; class=&quot;hidden fixed inset-0 z-50 bg-black/50 p-4 flex items-center justify-center&quot;&gt;
+  &lt;div class=&quot;bg-white w-full max-w-md rounded-2xl shadow-xl max-h-[88vh] overflow-hidden flex flex-col&quot;&gt;
+    &lt;div class=&quot;p-3.5 border-b flex items-center justify-between bg-indigo-50&quot;&gt;
+      &lt;div&gt;
+        &lt;div id=&quot;combModalTitle&quot; class=&quot;font-black text-base text-indigo-800&quot;&gt;GROUP 53–58&lt;/div&gt;
+        &lt;div id=&quot;combModalSub&quot; class=&quot;text-[10px] font-bold text-slate-600&quot;&gt;53 અથવા 58 આવે તો HIT • Delay Reset = 0&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;button id=&quot;closeCombModal&quot; class=&quot;w-8 h-8 rounded-full bg-white text-slate-700 font-black shadow-sm&quot;&gt;×&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;combModalBody&quot; class=&quot;p-3.5 overflow-y-auto space-y-3&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
 &lt;script type=&quot;module&quot;&gt;
-
-
-
 const {collection,where,query,doc,getDocs,addDoc,updateDoc,deleteDoc}=window.__LocalDBProxy;
 const db=window.__LocalDBProxy;
-const marketSelect=document.getElementById('marketSelect'),jodiGrid=document.getElementById('jodiGrid'),digitGrid=document.getElementById('digitGrid'),statusEl=document.getElementById('status');
+const marketSelect=document.getElementById(&#x27;marketSelect&#x27;),jodiGrid=document.getElementById(&#x27;jodiGrid&#x27;),digitGrid=document.getElementById(&#x27;digitGrid&#x27;),statusEl=document.getElementById(&#x27;status&#x27;);
+const combinedGrid=document.getElementById(&#x27;combinedGrid&#x27;),combDigitGrid=document.getElementById(&#x27;combDigitGrid&#x27;);
 let allRows=[], stats={}, top10=[], recent10=[];
+let combinedStats=[], combTop10=[], combRecent10=[], combView=&#x27;ALL&#x27;, combSelectedDigit=null;
 
-const digit=v=&gt;{ if(v===undefined||v===null||v==='') return null; const n=parseInt(v,10); return Number.isFinite(n)?((n%10)+10)%10:null; };
+const digit=v=&gt;{ if(v===undefined||v===null||v===&#x27;&#x27;) return null; const n=parseInt(v,10); return Number.isFinite(n)?((n%10)+10)%10:null; };
 const jodiOf=r=&gt;{const o=digit(r.openAnk),c=digit(r.closeAnk);return o===null||c===null?null:`${o}${c}`;};
 const timeMin=s=&gt;{if(!s)return 1439;const m=String(s).match(/(\d{1,2}):(\d{2})/);return m?parseInt(m[1])*60+parseInt(m[2]):1439;};
 function sortRows(rows){return rows.slice().sort((a,b)=&gt;new Date(a.date)-new Date(b.date)||timeMin(a.openTime)-timeMin(b.openTime));}
 
+// Generate 50 Combined Cut Jodi Groups: 00-05, 01-06, 02-07, 03-08, 04-09, 10-15 ... 94-99
+const COMBINED_GROUPS = [];
+for (let o = 0; o &lt;= 9; o++) {
+  for (let c = 0; c &lt;= 4; c++) {
+    const j1 = `${o}${c}`;
+    const j2 = `${o}${c + 5}`;
+    COMBINED_GROUPS.push({
+      id: `${j1}-${j2}`,
+      label: `${j1}–${j2}`,
+      openDigit: o,
+      j1,
+      j2,
+      members: [j1, j2]
+    });
+  }
+}
+
 async function load(){
- statusEl.textContent='Loading local database...';
- const [mSnap,rSnap]=await Promise.all([getDocs(collection(db,'markets')),getDocs(collection(db,'matka_records'))]);
- marketSelect.innerHTML='&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MARKETS (MERGED)&lt;/option&gt;';
+ statusEl.textContent=&#x27;Loading local database...&#x27;;
+ const [mSnap,rSnap]=await Promise.all([getDocs(collection(db,&#x27;markets&#x27;)),getDocs(collection(db,&#x27;matka_records&#x27;))]);
+ marketSelect.innerHTML=&#x27;&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MARKETS (MERGED)&lt;/option&gt;&#x27;;
  let markets=[];mSnap.forEach(d=&gt;markets.push({id:d.id,...d.data()}));
  markets=markets.filter(m=&gt;m.enabled!==false);
- const activeNames=new Set(markets.map(m=&gt;m.name));
  markets.sort((a,b)=&gt;timeMin(a.openTime)-timeMin(b.openTime));
- markets.forEach(m=&gt;{const o=document.createElement('option');o.value=m.name;o.textContent=m.name;marketSelect.appendChild(o);});
- allRows=[];rSnap.forEach(d=&gt;{const r=d.data();if(r.date&amp;&amp;r.marketName&amp;&amp;markets.some(m=&gt;m.name===r.marketName))allRows.push({...r,id:d.id,openTime:r.openTime||markets.find(m=&gt;m.name===r.marketName)?.openTime||'00:00'});});
+ markets.forEach(m=&gt;{const o=document.createElement(&#x27;option&#x27;);o.value=m.name;o.textContent=m.name;marketSelect.appendChild(o);});
+ allRows=[];rSnap.forEach(d=&gt;{const r=d.data();if(r.date&amp;&amp;r.marketName&amp;&amp;markets.some(m=&gt;m.name===r.marketName))allRows.push({...r,id:d.id,openTime:r.openTime||markets.find(m=&gt;m.name===r.marketName)?.openTime||&#x27;00:00&#x27;});});
  statusEl.textContent=`${allRows.length} raw records loaded`;
  calculate();
 }
 
 function calculate(){
- const selected=marketSelect.value||'ALL_MERGED';
- const rows=sortRows(allRows.filter(r=&gt;selected==='ALL_MERGED'||r.marketName===selected).filter(r=&gt;jodiOf(r)!==null));
- const keys=Array.from({length:100},(_,i)=&gt;String(i).padStart(2,'0'));
- stats=Object.fromEntries(keys.map(k=&gt;[k,{occ:[],currentDelay:rows.length,maxDelay:rows.length,lastSeen:-1,count:0}]));
+ const selected=marketSelect.value||&#x27;ALL_MERGED&#x27;;
+ const rows=sortRows(allRows.filter(r=&gt;selected===&#x27;ALL_MERGED&#x27;||r.marketName===selected).filter(r=&gt;jodiOf(r)!==null));
+ const n=rows.length;
+
+ // 1. Individual 100 Jodi Calculation (Unchanged)
+ const keys=Array.from({length:100},(_,i)=&gt;String(i).padStart(2,&#x27;0&#x27;));
+ stats=Object.fromEntries(keys.map(k=&gt;[k,{occ:[],currentDelay:n,maxDelay:n,lastSeen:-1,count:0}]));
  rows.forEach((r,i)=&gt;{const j=jodiOf(r);stats[j].occ.push(i);stats[j].lastSeen=i;stats[j].count++;});
- keys.forEach(k=&gt;{const s=stats[k],o=s.occ,n=rows.length;s.currentDelay=o.length?n-1-o[o.length-1]:n;let gaps=o.length?[o[0]]:[n];for(let i=1;i&lt;o.length;i++)gaps.push(o[i]-o[i-1]-1);if(o.length)gaps.push(n-1-o[o.length-1]);s.maxDelay=Math.max(0,...gaps);});
+ keys.forEach(k=&gt;{const s=stats[k],o=s.occ;s.currentDelay=o.length?n-1-o[o.length-1]:n;let gaps=o.length?[o[0]]:[n];for(let i=1;i&lt;o.length;i++)gaps.push(o[i]-o[i-1]-1);if(o.length)gaps.push(n-1-o[o.length-1]);s.maxDelay=Math.max(0,...gaps);});
  const arr=keys.map(j=&gt;({jodi:j,...stats[j]}));
  top10=arr.slice().sort((a,b)=&gt;b.currentDelay-a.currentDelay||b.maxDelay-a.maxDelay||a.jodi.localeCompare(b.jodi)).slice(0,10);
  recent10=arr.slice().sort((a,b)=&gt;a.currentDelay-b.currentDelay||b.lastSeen-a.lastSeen||a.jodi.localeCompare(b.jodi)).slice(0,10);
- renderGrid(arr,'ALL');
- statusEl.textContent=`${rows.length} completed Jodi games • TOP 10 = highest delay • RECENT 10 = lowest delay`;
+ renderGrid(arr,&#x27;ALL&#x27;);
+
+ // 2. Combined Cut Jodi Calculation (50 Groups)
+ combinedStats = COMBINED_GROUPS.map(g =&gt; {
+   const occ = [];
+   const hitRecords = [];
+   rows.forEach((r, i) =&gt; {
+     const j = jodiOf(r);
+     if (j === g.j1 || j === g.j2) {
+       occ.push(i);
+       hitRecords.push({ index: i, jodi: j, date: r.date || &#x27;—&#x27;, marketName: r.marketName || &#x27;—&#x27; });
+     }
+   });
+   const currentDelay = occ.length ? n - 1 - occ[occ.length - 1] : n;
+   let gaps = occ.length ? [occ[0]] : [n];
+   for (let i = 1; i &lt; occ.length; i++) gaps.push(occ[i] - occ[i - 1] - 1);
+   if (occ.length) gaps.push(n - 1 - occ[occ.length - 1]);
+   const maxDelay = Math.max(0, ...gaps);
+   const lastSeen = occ.length ? occ[occ.length - 1] : -1;
+   const lastHit = hitRecords.length ? hitRecords[hitRecords.length - 1] : null;
+   return {
+     ...g,
+     occ,
+     hitRecords,
+     count: occ.length,
+     currentDelay,
+     maxDelay,
+     lastSeen,
+     lastHit
+   };
+ });
+
+ combTop10 = combinedStats.slice().sort((a, b) =&gt; b.currentDelay - a.currentDelay || b.maxDelay - a.maxDelay || a.id.localeCompare(b.id)).slice(0, 10);
+ combRecent10 = combinedStats.slice().sort((a, b) =&gt; a.currentDelay - b.currentDelay || b.lastSeen - a.lastSeen || a.id.localeCompare(b.id)).slice(0, 10);
+ renderCombinedGrid();
+
+ statusEl.textContent=`${rows.length} completed Jodi games • 100 Individual &amp; 50 Combined Cut Groups updated`;
 }
+
+// Individual Jodi Rendering
 function badgeSet(){return {top:new Set(top10.map(x=&gt;x.jodi)),recent:new Set(recent10.map(x=&gt;x.jodi))};}
 function renderGrid(arr,mode){
  const bs=badgeSet();
  let list=arr;
- if(mode==='TOP')list=top10;
- if(mode==='RECENT')list=recent10;
- document.getElementById('filterLabel').textContent=mode;
- jodiGrid.innerHTML='';
+ if(mode===&#x27;TOP&#x27;)list=top10;
+ if(mode===&#x27;RECENT&#x27;)list=recent10;
+ document.getElementById(&#x27;filterLabel&#x27;).textContent=mode;
+ jodiGrid.innerHTML=&#x27;&#x27;;
  list.forEach(x=&gt;{
    const top=bs.top.has(x.jodi),recent=bs.recent.has(x.jodi);
-   const el=document.createElement('button');
-   el.className=`rounded-lg border p-2 text-center ${top?'border-orange-400 bg-orange-50':recent?'border-emerald-400 bg-emerald-50':'border-slate-200 bg-slate-50'} hover:shadow-sm`;
+   const el=document.createElement(&#x27;button&#x27;);
+   el.className=`rounded-lg border p-2 text-center ${top?&#x27;border-orange-400 bg-orange-50&#x27;:recent?&#x27;border-emerald-400 bg-emerald-50&#x27;:&#x27;border-slate-200 bg-slate-50&#x27;} hover:shadow-sm`;
    el.innerHTML=`&lt;div class=&quot;text-sm font-black&quot;&gt;${x.jodi}&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-indigo-700&quot;&gt;D ${x.currentDelay}&lt;/div&gt;&lt;div class=&quot;text-[8px] font-bold text-slate-500&quot;&gt;M ${x.maxDelay}&lt;/div&gt;`;
    el.title=`Jodi ${x.jodi} • Delay ${x.currentDelay} • Max ${x.maxDelay}`;
    jodiGrid.appendChild(el);
  });
 }
+
+// Combined Cut Jodi Rendering
+function renderCombinedGrid() {
+ const topSet = new Set(combTop10.map(x =&gt; x.id));
+ const recSet = new Set(combRecent10.map(x =&gt; x.id));
+ let list = combinedStats;
+ let label = &#x27;ALL 50 GROUPS&#x27;;
+
+ if (combSelectedDigit !== null) {
+   list = combinedStats.filter(g =&gt; g.openDigit === combSelectedDigit);
+   label = `DIGIT ${combSelectedDigit} (${list.length} GROUPS)`;
+   document.getElementById(&#x27;combClearDigit&#x27;).classList.remove(&#x27;hidden&#x27;);
+ } else {
+   document.getElementById(&#x27;combClearDigit&#x27;).classList.add(&#x27;hidden&#x27;);
+   if (combView === &#x27;TOP&#x27;) {
+     list = combTop10;
+     label = &#x27;🔥 TOP 10 DELAYED&#x27;;
+   } else if (combView === &#x27;RECENT&#x27;) {
+     list = combRecent10;
+     label = &#x27;⚡ RECENT 10 HIT&#x27;;
+   }
+ }
+
+ document.getElementById(&#x27;combFilterLabel&#x27;).textContent = label;
+ combinedGrid.innerHTML = &#x27;&#x27;;
+
+ list.forEach(g =&gt; {
+   const isTop = topSet.has(g.id);
+   const isHitZero = g.currentDelay === 0;
+   const isRec = recSet.has(g.id);
+   const cardCls = isHitZero
+     ? &#x27;border-emerald-500 bg-emerald-50/90&#x27;
+     : isTop
+     ? &#x27;border-orange-400 bg-orange-50&#x27;
+     : isRec
+     ? &#x27;border-teal-300 bg-teal-50/50&#x27;
+     : &#x27;border-slate-200 bg-slate-50&#x27;;
+
+   const lastHitText = g.lastHit
+     ? `${g.lastHit.jodi} (${g.lastHit.date.slice(5)})`
+     : &#x27;Never&#x27;;
+
+   const el = document.createElement(&#x27;button&#x27;);
+   el.type = &#x27;button&#x27;;
+   el.className = `rounded-xl border p-2.5 text-left transition hover:shadow-sm active:scale-[0.99] ${cardCls}`;
+   el.innerHTML = `
+     &lt;div class=&quot;flex items-center justify-between gap-1&quot;&gt;
+       &lt;span class=&quot;text-sm font-black text-slate-900&quot;&gt;${g.label}&lt;/span&gt;
+       &lt;span class=&quot;text-[9px] font-black px-1.5 py-0.5 rounded-md ${isHitZero ? &#x27;bg-emerald-600 text-white&#x27; : &#x27;bg-indigo-100 text-indigo-800&#x27;}&quot;&gt;D ${g.currentDelay}&lt;/span&gt;
+     &lt;/div&gt;
+     &lt;div class=&quot;mt-1.5 flex items-center justify-between text-[9px] font-bold text-slate-600&quot;&gt;
+       &lt;span&gt;MAX: &lt;b class=&quot;text-slate-800&quot;&gt;${g.maxDelay}&lt;/b&gt;&lt;/span&gt;
+       &lt;span&gt;HIT: &lt;b class=&quot;text-indigo-700&quot;&gt;${g.count}&lt;/b&gt;&lt;/span&gt;
+     &lt;/div&gt;
+     &lt;div class=&quot;mt-1 pt-1 border-t border-slate-200/70 text-[8px] font-bold text-slate-500 truncate&quot;&gt;
+       Last: &lt;span class=&quot;text-slate-700&quot;&gt;${lastHitText}&lt;/span&gt;
+     &lt;/div&gt;
+   `;
+   el.onclick = () =&gt; showCombinedModal(g);
+   combinedGrid.appendChild(el);
+ });
+}
+
+function showCombinedModal(g) {
+ const s1 = stats[g.j1] || { count: 0, currentDelay: 0, maxDelay: 0 };
+ const s2 = stats[g.j2] || { count: 0, currentDelay: 0, maxDelay: 0 };
+ document.getElementById(&#x27;combModalTitle&#x27;).textContent = `COMBINED GROUP ${g.label}`;
+ document.getElementById(&#x27;combModalSub&#x27;).textContent = `${g.j1} અથવા ${g.j2} આવે તો Group HIT • Current Delay Reset = 0`;
+
+ const recentHits = g.hitRecords.slice(-15).reverse();
+ const hitsHtml = recentHits.length
+   ? recentHits.map(h =&gt; `
+       &lt;div class=&quot;flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[10px]&quot;&gt;
+         &lt;div&gt;
+           &lt;span class=&quot;font-black text-slate-800&quot;&gt;${h.date}&lt;/span&gt;
+           &lt;span class=&quot;text-slate-500 font-bold ml-1.5&quot;&gt;${h.marketName}&lt;/span&gt;
+         &lt;/div&gt;
+         &lt;span class=&quot;px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-black&quot;&gt;HIT: ${h.jodi}&lt;/span&gt;
+       &lt;/div&gt;
+     `).join(&#x27;&#x27;)
+   : `&lt;div class=&quot;text-center py-4 text-xs font-bold text-slate-400&quot;&gt;આ Combined Group નો હજુ કોઈ Hit રેકોર્ડ નથી.&lt;/div&gt;`;
+
+ document.getElementById(&#x27;combModalBody&#x27;).innerHTML = `
+   &lt;div class=&quot;grid grid-cols-2 gap-2&quot;&gt;
+     &lt;div class=&quot;rounded-xl border border-indigo-200 bg-indigo-50 p-2.5 text-center&quot;&gt;
+       &lt;div class=&quot;text-[8px] font-black text-indigo-500&quot;&gt;CURRENT DELAY&lt;/div&gt;
+       &lt;div class=&quot;text-2xl font-black text-indigo-800&quot;&gt;${g.currentDelay}&lt;/div&gt;
+     &lt;/div&gt;
+     &lt;div class=&quot;rounded-xl border border-orange-200 bg-orange-50 p-2.5 text-center&quot;&gt;
+       &lt;div class=&quot;text-[8px] font-black text-orange-600&quot;&gt;MAXIMUM DELAY&lt;/div&gt;
+       &lt;div class=&quot;text-2xl font-black text-orange-700&quot;&gt;${g.maxDelay}&lt;/div&gt;
+     &lt;/div&gt;
+     &lt;div class=&quot;rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-center&quot;&gt;
+       &lt;div class=&quot;text-[8px] font-black text-emerald-600&quot;&gt;TOTAL HIT&lt;/div&gt;
+       &lt;div class=&quot;text-xl font-black text-emerald-800&quot;&gt;${g.count}&lt;/div&gt;
+     &lt;/div&gt;
+     &lt;div class=&quot;rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center&quot;&gt;
+       &lt;div class=&quot;text-[8px] font-black text-slate-500&quot;&gt;LAST HIT&lt;/div&gt;
+       &lt;div class=&quot;text-xs font-black text-slate-800 mt-1&quot;&gt;${g.lastHit ? `${g.lastHit.jodi} • ${g.lastHit.date}` : &#x27;—&#x27;}&lt;/div&gt;
+       &lt;div class=&quot;text-[8px] font-bold text-slate-500 truncate&quot;&gt;${g.lastHit ? g.lastHit.marketName : &#x27;No Hit Yet&#x27;}&lt;/div&gt;
+     &lt;/div&gt;
+   &lt;/div&gt;
+
+   &lt;div class=&quot;rounded-xl border border-slate-200 p-2.5 bg-white&quot;&gt;
+     &lt;div class=&quot;text-[9px] font-black text-slate-500 mb-2&quot;&gt;INDIVIDUAL JODI BREAKDOWN (${g.j1} &amp; ${g.j2})&lt;/div&gt;
+     &lt;div class=&quot;grid grid-cols-2 gap-2&quot;&gt;
+       &lt;div class=&quot;rounded-lg bg-slate-50 border border-slate-200 p-2 text-center&quot;&gt;
+         &lt;div class=&quot;text-base font-black text-indigo-700&quot;&gt;${g.j1}&lt;/div&gt;
+         &lt;div class=&quot;text-[9px] font-bold text-slate-600 mt-0.5&quot;&gt;Hits: &lt;b&gt;${s1.count}&lt;/b&gt; • D: &lt;b&gt;${s1.currentDelay}&lt;/b&gt; • M: &lt;b&gt;${s1.maxDelay}&lt;/b&gt;&lt;/div&gt;
+       &lt;/div&gt;
+       &lt;div class=&quot;rounded-lg bg-slate-50 border border-slate-200 p-2 text-center&quot;&gt;
+         &lt;div class=&quot;text-base font-black text-indigo-700&quot;&gt;${g.j2}&lt;/div&gt;
+         &lt;div class=&quot;text-[9px] font-bold text-slate-600 mt-0.5&quot;&gt;Hits: &lt;b&gt;${s2.count}&lt;/b&gt; • D: &lt;b&gt;${s2.currentDelay}&lt;/b&gt; • M: &lt;b&gt;${s2.maxDelay}&lt;/b&gt;&lt;/div&gt;
+       &lt;/div&gt;
+     &lt;/div&gt;
+   &lt;/div&gt;
+
+   &lt;div&gt;
+     &lt;div class=&quot;text-[9px] font-black text-slate-500 mb-1.5&quot;&gt;RECENT GROUP HITS (LAST 15)&lt;/div&gt;
+     &lt;div class=&quot;space-y-1.5 max-h-48 overflow-y-auto&quot;&gt;${hitsHtml}&lt;/div&gt;
+   &lt;/div&gt;
+ `;
+ document.getElementById(&#x27;combModal&#x27;).classList.remove(&#x27;hidden&#x27;);
+}
+
+function initCombDigits() {
+ combDigitGrid.innerHTML = &#x27;&#x27;;
+ for (let d = 0; d &lt;= 9; d++) {
+   const b = document.createElement(&#x27;button&#x27;);
+   b.type = &#x27;button&#x27;;
+   b.className = &#x27;py-2 rounded-xl bg-slate-100 text-slate-800 border border-slate-300 font-black text-xs transition&#x27;;
+   b.textContent = d;
+   b.onclick = () =&gt; {
+     combSelectedDigit = (combSelectedDigit === d) ? null : d;
+     combDigitGrid.querySelectorAll(&#x27;button&#x27;).forEach((btn, idx) =&gt; {
+       const active = idx === combSelectedDigit;
+       btn.className = active
+         ? &#x27;py-2 rounded-xl bg-indigo-600 text-white border border-indigo-600 font-black text-xs shadow-sm transition&#x27;
+         : &#x27;py-2 rounded-xl bg-slate-100 text-slate-800 border border-slate-300 font-black text-xs transition&#x27;;
+     });
+     renderCombinedGrid();
+   };
+   combDigitGrid.appendChild(b);
+ }
+}
+
+// Tab Switching
+const tabIndividual = document.getElementById(&#x27;tabIndividual&#x27;);
+const tabCombined = document.getElementById(&#x27;tabCombined&#x27;);
+const individualSection = document.getElementById(&#x27;individualSection&#x27;);
+const combinedSection = document.getElementById(&#x27;combinedSection&#x27;);
+
+tabIndividual.onclick = () =&gt; {
+ tabIndividual.className = &#x27;py-2.5 px-3 rounded-xl bg-indigo-600 text-white text-xs font-black transition shadow-sm&#x27;;
+ tabCombined.className = &#x27;py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-black transition&#x27;;
+ individualSection.classList.remove(&#x27;hidden&#x27;);
+ combinedSection.classList.add(&#x27;hidden&#x27;);
+};
+
+tabCombined.onclick = () =&gt; {
+ tabCombined.className = &#x27;py-2.5 px-3 rounded-xl bg-indigo-600 text-white text-xs font-black transition shadow-sm&#x27;;
+ tabIndividual.className = &#x27;py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-black transition&#x27;;
+ combinedSection.classList.remove(&#x27;hidden&#x27;);
+ individualSection.classList.add(&#x27;hidden&#x27;);
+};
+
+// Individual Digit Filter Modal (Unchanged)
 function analyzeDigitJodis(d){
  const items=Array.from({length:10},(_,c)=&gt;`${d}${c}`);
  const selected=marketSelect.value||&#x27;ALL_MERGED&#x27;;
@@ -854,7 +1135,6 @@ function analyzeDigitJodis(d){
  const ranked=items.map(j=&gt;({jodi:j,...stats[j]}))
    .sort((a,b)=&gt;b.currentDelay-a.currentDelay||b.maxDelay-a.maxDelay||b.count-a.count||a.jodi.localeCompare(b.jodi));
 
- // Same dynamic TOP 3 / MID 4 / RECENT 3 replay used by Digit Analysis.
  let top=ranked.slice(0,3).map(x=&gt;String(x.jodi));
  let mid=ranked.slice(3,7).map(x=&gt;String(x.jodi));
  let recent=ranked.slice(7,10).map(x=&gt;String(x.jodi));
@@ -896,7 +1176,6 @@ function analyzeDigitJodis(d){
    normalize();
  };
 
- // Replay every completed Jodi record, including outcomes outside this digit family.
  rows.forEach(r=&gt;{
    const j=jodiOf(r);
    const inTop=top.includes(j),inMid=mid.includes(j),inRecent=recent.includes(j);
@@ -911,42 +1190,61 @@ function analyzeDigitJodis(d){
 
 function renderDigitPopup(group){
  const a=window.__digitPopupGroups;
- const jodiList = group==='TOP' ? a.top : group==='MID' ? a.mid : group==='RECENT' ? a.recent : a.items;
+ const jodiList = group===&#x27;TOP&#x27; ? a.top : group===&#x27;MID&#x27; ? a.mid : group===&#x27;RECENT&#x27; ? a.recent : a.items;
  const list = jodiList.map(j=&gt;{
    const s=stats[String(j)];
    return s ? {jodi:String(j), ...s} : null;
  }).filter(Boolean);
- const cls=group==='TOP'?'top':group==='MID'?'mid':group==='RECENT'?'recent':'';
- const body=document.getElementById('modalBody'); body.innerHTML='';
- if(group!=='ALL'){
-   const h=document.createElement('div');
-   h.className='rounded-xl border border-slate-200 bg-slate-50 p-2 mb-2 flex items-center justify-between';
+ const cls=group===&#x27;TOP&#x27;?&#x27;top&#x27;:group===&#x27;MID&#x27;?&#x27;mid&#x27;:group===&#x27;RECENT&#x27;?&#x27;recent&#x27;:&#x27;&#x27;;
+ const body=document.getElementById(&#x27;modalBody&#x27;); body.innerHTML=&#x27;&#x27;;
+ if(group!==&#x27;ALL&#x27;){
+   const h=document.createElement(&#x27;div&#x27;);
+   h.className=&#x27;rounded-xl border border-slate-200 bg-slate-50 p-2 mb-2 flex items-center justify-between&#x27;;
    h.innerHTML=`&lt;div class=&quot;text-[10px] font-black&quot;&gt;${group} ${list.length} JODI&lt;/div&gt;&lt;div class=&quot;text-[10px] font-black text-indigo-700&quot;&gt;GROUP DELAY: ${a.delay[group.toLowerCase()]}&lt;/div&gt;`;
    body.appendChild(h);
  }
  list.forEach(x=&gt;{
-   const row=document.createElement('div'); row.className=`modalJodiBlock ${cls}`;
-   row.innerHTML=`&lt;div class=&quot;flex items-center justify-between gap-2&quot;&gt;&lt;div class=&quot;flex items-center gap-2&quot;&gt;&lt;span class=&quot;text-lg font-black&quot;&gt;${String(x.jodi).padStart(2,'0')}&lt;/span&gt;&lt;span class=&quot;text-[7px] font-black ${cls==='top'?'text-orange-700':cls==='mid'?'text-indigo-700':cls==='recent'?'text-emerald-700':'text-slate-500'}&quot;&gt;${group}&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-right&quot;&gt;&lt;div class=&quot;text-[10px] font-black text-indigo-700&quot;&gt;DELAY: ${x.currentDelay}&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-slate-500&quot;&gt;MAX DELAY: ${x.maxDelay}&lt;/div&gt;&lt;div class=&quot;text-[8px] font-bold text-slate-400&quot;&gt;HITS: ${x.count}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`;
+   const row=document.createElement(&#x27;div&#x27;); row.className=`modalJodiBlock ${cls}`;
+   row.innerHTML=`&lt;div class=&quot;flex items-center justify-between gap-2&quot;&gt;&lt;div class=&quot;flex items-center gap-2&quot;&gt;&lt;span class=&quot;text-lg font-black&quot;&gt;${String(x.jodi).padStart(2,&#x27;0&#x27;)}&lt;/span&gt;&lt;span class=&quot;text-[7px] font-black ${cls===&#x27;top&#x27;?&#x27;text-orange-700&#x27;:cls===&#x27;mid&#x27;?&#x27;text-indigo-700&#x27;:cls===&#x27;recent&#x27;?&#x27;text-emerald-700&#x27;:&#x27;text-slate-500&#x27;}&quot;&gt;${group}&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;text-right&quot;&gt;&lt;div class=&quot;text-[10px] font-black text-indigo-700&quot;&gt;DELAY: ${x.currentDelay}&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-slate-500&quot;&gt;MAX DELAY: ${x.maxDelay}&lt;/div&gt;&lt;div class=&quot;text-[8px] font-bold text-slate-400&quot;&gt;HITS: ${x.count}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`;
    body.appendChild(row);
  });
 }
 function showDigit(d){
  const a=analyzeDigitJodis(d); window.__digitPopupGroups=a;
- document.getElementById('modalTitle').textContent=`DIGIT ${d} • JODI FILTER`;
- document.getElementById('modalSub').textContent='10 Jodi • TOP 3 / MID 4 / RECENT 3 • Individual Delay + Max Delay';
- const box=document.getElementById('modalGroupBtns'); box.innerHTML='';
- [['TOP',a.top,'top'],['MID',a.mid,'mid'],['RECENT',a.recent,'recent']].forEach(([name,list,cls])=&gt;{
-   const b=document.createElement('button'); b.className=`modalGroupBtn ${cls}`;
+ document.getElementById(&#x27;modalTitle&#x27;).textContent=`DIGIT ${d} • JODI FILTER`;
+ document.getElementById(&#x27;modalSub&#x27;).textContent=&#x27;10 Jodi • TOP 3 / MID 4 / RECENT 3 • Individual Delay + Max Delay&#x27;;
+ const box=document.getElementById(&#x27;modalGroupBtns&#x27;); box.innerHTML=&#x27;&#x27;;
+ [[&#x27;TOP&#x27;,a.top,&#x27;top&#x27;],[&#x27;MID&#x27;,a.mid,&#x27;mid&#x27;],[&#x27;RECENT&#x27;,a.recent,&#x27;recent&#x27;]].forEach(([name,list,cls])=&gt;{
+   const b=document.createElement(&#x27;button&#x27;); b.className=`modalGroupBtn ${cls}`;
    b.innerHTML=`&lt;div class=&quot;text-[10px] font-black&quot;&gt;${name} ${list.length}&lt;/div&gt;&lt;div class=&quot;text-[9px] font-black mt-1&quot;&gt;DELAY: ${a.delay[name.toLowerCase()]}&lt;/div&gt;`;
-   b.onclick=()=&gt;{box.querySelectorAll('button').forEach(x=&gt;x.classList.remove('active'));b.classList.add('active');renderDigitPopup(name)};
+   b.onclick=()=&gt;{box.querySelectorAll(&#x27;button&#x27;).forEach(x=&gt;x.classList.remove(&#x27;active&#x27;));b.classList.add(&#x27;active&#x27;);renderDigitPopup(name)};
    box.appendChild(b);
  });
- renderDigitPopup('ALL');
- document.getElementById('modal').classList.remove('hidden');
+ renderDigitPopup(&#x27;ALL&#x27;);
+ document.getElementById(&#x27;modal&#x27;).classList.remove(&#x27;hidden&#x27;);
 }
-function initDigits(){digitGrid.innerHTML='';for(let d=0;d&lt;=9;d++){const b=document.createElement('button');b.className='py-2 rounded-xl bg-indigo-600 text-white font-black text-sm shadow-sm';b.textContent=d;b.onclick=()=&gt;showDigit(d);digitGrid.appendChild(b);}}
-marketSelect.addEventListener('change',calculate);document.getElementById('refreshBtn').onclick=load;document.getElementById('topBtn').onclick=()=&gt;renderGrid(top10,'TOP');document.getElementById('recentBtn').onclick=()=&gt;renderGrid(recent10,'RECENT');document.getElementById('closeModal').onclick=()=&gt;document.getElementById('modal').classList.add('hidden');document.getElementById('modal').addEventListener('click',e=&gt;{if(e.target.id==='modal')e.currentTarget.classList.add('hidden');});
-initDigits();load().catch(e=&gt;{statusEl.textContent='ERROR: '+(e.message||e);console.error(e);});
+function initDigits(){digitGrid.innerHTML=&#x27;&#x27;;for(let d=0;d&lt;=9;d++){const b=document.createElement(&#x27;button&#x27;);b.className=&#x27;py-2 rounded-xl bg-indigo-600 text-white font-black text-sm shadow-sm&#x27;;b.textContent=d;b.onclick=()=&gt;showDigit(d);digitGrid.appendChild(b);}}
+
+// Event Listeners
+marketSelect.addEventListener(&#x27;change&#x27;,calculate);
+document.getElementById(&#x27;refreshBtn&#x27;).onclick=load;
+document.getElementById(&#x27;topBtn&#x27;).onclick=()=&gt;renderGrid(top10,&#x27;TOP&#x27;);
+document.getElementById(&#x27;recentBtn&#x27;).onclick=()=&gt;renderGrid(recent10,&#x27;RECENT&#x27;);
+document.getElementById(&#x27;closeModal&#x27;).onclick=()=&gt;document.getElementById(&#x27;modal&#x27;).classList.add(&#x27;hidden&#x27;);
+document.getElementById(&#x27;modal&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{if(e.target.id===&#x27;modal&#x27;)e.currentTarget.classList.add(&#x27;hidden&#x27;);});
+
+document.getElementById(&#x27;combAllBtn&#x27;).onclick=()=&gt;{combSelectedDigit=null;combView=&#x27;ALL&#x27;;resetCombDigitBtns();renderCombinedGrid();};
+document.getElementById(&#x27;combTopBtn&#x27;).onclick=()=&gt;{combSelectedDigit=null;combView=&#x27;TOP&#x27;;resetCombDigitBtns();renderCombinedGrid();};
+document.getElementById(&#x27;combRecentBtn&#x27;).onclick=()=&gt;{combSelectedDigit=null;combView=&#x27;RECENT&#x27;;resetCombDigitBtns();renderCombinedGrid();};
+document.getElementById(&#x27;combClearDigit&#x27;).onclick=()=&gt;{combSelectedDigit=null;resetCombDigitBtns();renderCombinedGrid();};
+function resetCombDigitBtns(){combDigitGrid.querySelectorAll(&#x27;button&#x27;).forEach(btn=&gt;btn.className=&#x27;py-2 rounded-xl bg-slate-100 text-slate-800 border border-slate-300 font-black text-xs transition&#x27;);}
+
+document.getElementById(&#x27;closeCombModal&#x27;).onclick=()=&gt;document.getElementById(&#x27;combModal&#x27;).classList.add(&#x27;hidden&#x27;);
+document.getElementById(&#x27;combModal&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{if(e.target.id===&#x27;combModal&#x27;)e.currentTarget.classList.add(&#x27;hidden&#x27;);});
+
+initDigits();
+initCombDigits();
+load().catch(e=&gt;{statusEl.textContent=&#x27;ERROR: &#x27;+(e.message||e);console.error(e);});
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
