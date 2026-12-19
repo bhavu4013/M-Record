@@ -461,7 +461,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;
 (function(){
   function install(){
     const api=parent &amp;&amp; parent.LocalDB;
-    if(!api) throw new Error('Parent LocalDB is not initialized');
+    if(!api) throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);
     window.__LocalDBProxy=api;
     window.LocalDB=api;
   }
@@ -525,6 +525,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;
   &lt;button onclick=&quot;go(3)&quot; class=&quot;rounded-xl bg-rose-50 border border-rose-200 p-3 text-left&quot;&gt;&lt;div&gt;🔴&lt;/div&gt;&lt;div class=&quot;text-[9px] font-black mt-1&quot;&gt;DIGIT ANALYSIS&lt;/div&gt;&lt;/button&gt;
  &lt;/div&gt;
 &lt;/section&gt;
+&lt;section class=&quot;card p-3&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-slate-400 mb-1&quot;&gt;COMBINED CUT WATCHLIST&lt;/div&gt;&lt;div id=&quot;cutAlert&quot; class=&quot;text-xs font-black text-indigo-700&quot;&gt;Calculating...&lt;/div&gt;&lt;/section&gt;
 &lt;div id=&quot;error&quot; class=&quot;text-center text-[10px] font-black text-red-500&quot;&gt;&lt;/div&gt;
 &lt;/div&gt;
 
@@ -567,7 +568,7 @@ async function load(){
    focusSub=&quot;Use the time-based market list to prepare the next entry.&quot;;
    focusCls=&quot;bg-indigo-50 border-indigo-200 text-indigo-800&quot;;
  }else if(complete.length){
-   focusTitle=&quot;✅ Today's entries are up to date&quot;;
+   focusTitle=&quot;✅ Today&#x27;s entries are up to date&quot;;
    focusSub=&quot;Open the analysis modules when you want to review the recorded data.&quot;;
    focusCls=&quot;bg-emerald-50 border-emerald-200 text-emerald-800&quot;;
  }else{
@@ -576,18 +577,27 @@ async function load(){
    focusCls=&quot;bg-indigo-50 border-indigo-200 text-indigo-800&quot;;
  }
  $(&quot;focus&quot;).className=&quot;rounded-xl border p-3 &quot;+focusCls;
- $(&quot;focus&quot;).innerHTML='&lt;div class=&quot;font-black text-sm&quot;&gt;'+focusTitle+'&lt;/div&gt;&lt;div class=&quot;text-[9px] font-semibold mt-1 opacity-80&quot;&gt;'+focusSub+'&lt;/div&gt;';
+ $(&quot;focus&quot;).innerHTML=&#x27;&lt;div class=&quot;font-black text-sm&quot;&gt;&#x27;+focusTitle+&#x27;&lt;/div&gt;&lt;div class=&quot;text-[9px] font-semibold mt-1 opacity-80&quot;&gt;&#x27;+focusSub+&#x27;&lt;/div&gt;&#x27;;
 
  $(&quot;markets&quot;).innerHTML=markets.length?markets.map(m=&gt;{
    const rs=tr.filter(r=&gt;r.marketName===m.name);
    const r=rs[rs.length-1];
    const state=r?.openPana&amp;&amp;r?.closePana?&quot;COMPLETE&quot;:r?.openPana?&quot;OPEN ENTERED&quot;:r?.closePana?&quot;CLOSE ONLY&quot;:&quot;PENDING&quot;;
    const cls=state===&quot;COMPLETE&quot;?&quot;text-emerald-600&quot;:state===&quot;OPEN ENTERED&quot;?&quot;text-orange-500&quot;:state===&quot;CLOSE ONLY&quot;?&quot;text-rose-600&quot;:&quot;text-slate-400&quot;;
-   return '&lt;div class=&quot;flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3&quot;&gt;'+
-   '&lt;div&gt;&lt;div class=&quot;font-black text-sm&quot;&gt;'+String(m.name).replace(/[&amp;&lt;&gt;&quot;']/g,&quot;&quot;)+'&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-slate-400&quot;&gt;OPEN '+timeText(m.openTime)+' • CLOSE '+timeText(m.closeTime)+'&lt;/div&gt;&lt;/div&gt;'+
-   '&lt;div class=&quot;text-right&quot;&gt;&lt;div class=&quot;text-[9px] font-black '+cls+'&quot;&gt;'+state+'&lt;/div&gt;'+(r?.jodi?'&lt;div class=&quot;text-xs font-black&quot;&gt;JODI '+r.jodi+'&lt;/div&gt;':'')+'&lt;/div&gt;&lt;/div&gt;';
- }).join(&quot;&quot;):'&lt;div class=&quot;text-center text-[10px] text-slate-400 py-4&quot;&gt;ADD MARKETS FROM LOGGER&lt;/div&gt;';
+   return &#x27;&lt;div class=&quot;flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3&quot;&gt;&#x27;+
+   &#x27;&lt;div&gt;&lt;div class=&quot;font-black text-sm&quot;&gt;&#x27;+String(m.name).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,&quot;&quot;)+&#x27;&lt;/div&gt;&lt;div class=&quot;text-[9px] font-bold text-slate-400&quot;&gt;OPEN &#x27;+timeText(m.openTime)+&#x27; • CLOSE &#x27;+timeText(m.closeTime)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;+
+   &#x27;&lt;div class=&quot;text-right&quot;&gt;&lt;div class=&quot;text-[9px] font-black &#x27;+cls+&#x27;&quot;&gt;&#x27;+state+&#x27;&lt;/div&gt;&#x27;+(r?.jodi?&#x27;&lt;div class=&quot;text-xs font-black&quot;&gt;JODI &#x27;+r.jodi+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+ }).join(&quot;&quot;):&#x27;&lt;div class=&quot;text-center text-[10px] text-slate-400 py-4&quot;&gt;ADD MARKETS FROM LOGGER&lt;/div&gt;&#x27;;
 }
+
+ const jodiOf=r=&gt;{const o=parseInt(r.openAnk,10),c=parseInt(r.closeAnk,10);return Number.isFinite(o)&amp;&amp;Number.isFinite(c)?`${((o%10)+10)%10}${((c%10)+10)%10}`:null;};
+ const completed=records.map(jodiOf).filter(Boolean);
+ const groups=[];
+ for(let o=0;o&lt;=9;o++)for(let c=0;c&lt;=4;c++){const j1=`${o}${c}`,j2=`${o}${c+5}`;let d=0;for(let i=completed.length-1;i&gt;=0;i--){if(completed[i]===j1||completed[i]===j2)break;d++;}groups.push({label:`${j1}–${j2}`,d});}
+ groups.sort((a,b)=&gt;b.d-a.d);
+ const topG=groups.slice(0,3).map(x=&gt;`${x.label} (D ${x.d})`).join(&#x27; • &#x27;);
+ if($(&quot;cutAlert&quot;))$(&quot;cutAlert&quot;).textContent=topG||&#x27;No completed Jodi data&#x27;;
+
 $(&quot;refresh&quot;).onclick=()=&gt;load().catch(e=&gt;$(&quot;error&quot;).textContent=&quot;ERROR: &quot;+(e.message||e));
 load().catch(e=&gt;$(&quot;error&quot;).textContent=&quot;ERROR: &quot;+(e.message||e));
 &lt;/script&gt;
@@ -797,6 +807,21 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;
 
   &lt;!-- SECTION 2: COMBINED CUT JODI DELAY ANALYSIS (50 GROUPS) --&gt;
   &lt;div id=&quot;combinedSection&quot; class=&quot;hidden space-y-3&quot;&gt;
+    &lt;div id=&quot;combAnalyticsHub&quot; class=&quot;bg-white rounded-2xl border border-slate-200 shadow-sm p-3 space-y-3&quot;&gt;
+      &lt;div class=&quot;flex flex-wrap items-center justify-between gap-2&quot;&gt;
+        &lt;div&gt;
+          &lt;div class=&quot;text-sm font-black text-indigo-800&quot;&gt;📊 ADVANCED CUT INTELLIGENCE&lt;/div&gt;
+          &lt;div class=&quot;text-[9px] font-semibold text-slate-500&quot;&gt;Overdue Watchlist • Due-Window Matrix • Combined Backtest&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;flex gap-1.5&quot;&gt;
+          &lt;button type=&quot;button&quot; id=&quot;subWatchBtn&quot; class=&quot;px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[9px] font-black&quot;&gt;WATCHLIST&lt;/button&gt;
+          &lt;button type=&quot;button&quot; id=&quot;subMatrixBtn&quot; class=&quot;px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[9px] font-black&quot;&gt;DUE MATRIX&lt;/button&gt;
+          &lt;button type=&quot;button&quot; id=&quot;subBacktestBtn&quot; class=&quot;px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[9px] font-black&quot;&gt;BACKTEST&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div id=&quot;combSubPanel&quot; class=&quot;text-[10px]&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    
     &lt;div class=&quot;grid grid-cols-3 gap-2&quot;&gt;
       &lt;button id=&quot;combAllBtn&quot; class=&quot;rounded-xl bg-indigo-600 text-white p-2.5 text-center shadow-sm&quot;&gt;
         &lt;div class=&quot;text-[10px] font-black&quot;&gt;📋 ALL 50&lt;/div&gt;&lt;div class=&quot;text-[8px] opacity-90&quot;&gt;00-05 થી 94-99&lt;/div&gt;
@@ -941,6 +966,7 @@ function calculate(){
  combTop10 = combinedStats.slice().sort((a, b) =&gt; b.currentDelay - a.currentDelay || b.maxDelay - a.maxDelay || a.id.localeCompare(b.id)).slice(0, 10);
  combRecent10 = combinedStats.slice().sort((a, b) =&gt; a.currentDelay - b.currentDelay || b.lastSeen - a.lastSeen || a.id.localeCompare(b.id)).slice(0, 10);
  renderCombinedGrid();
+ renderCombSubPanel();
 
  statusEl.textContent=`${rows.length} completed Jodi games • 100 Individual &amp; 50 Combined Cut Groups updated`;
 }
@@ -1250,6 +1276,92 @@ function resetCombDigitBtns(){combDigitGrid.querySelectorAll(&#x27;button&#x27;)
 document.getElementById(&#x27;closeCombModal&#x27;).onclick=()=&gt;document.getElementById(&#x27;combModal&#x27;).classList.add(&#x27;hidden&#x27;);
 document.getElementById(&#x27;combModal&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{if(e.target.id===&#x27;combModal&#x27;)e.currentTarget.classList.add(&#x27;hidden&#x27;);});
 
+
+function computeCutIntelligence(rows) {
+  const n = rows.length;
+  const enriched = combinedStats.map(g =&gt; {
+    const gaps = [];
+    for (let i = 1; i &lt; g.occ.length; i++) gaps.push(g.occ[i] - g.occ[i - 1] - 1);
+    const avgGap = gaps.length ? (gaps.reduce((a, b) =&gt; a + b, 0) / gaps.length) : Math.max(1, n / 20);
+    const ratio = avgGap &gt; 0 ? (g.currentDelay / avgGap) : 0;
+    const cutRevJ1 = String((g.openDigit + 5) % 10) + g.j1[1];
+    const cutRevJ2 = String((g.openDigit + 5) % 10) + g.j2[1];
+    return { ...g, avgGap, ratio, cutReverse: `${cutRevJ1}–${cutRevJ2}` };
+  });
+
+  const buckets = { &#x27;0–3&#x27;: { hit: 0, total: 0 }, &#x27;4–7&#x27;: { hit: 0, total: 0 }, &#x27;8–12&#x27;: { hit: 0, total: 0 }, &#x27;13+&#x27;: { hit: 0, total: 0 } };
+  const streak = Object.fromEntries(COMBINED_GROUPS.map(g =&gt; [g.id, 0]));
+  rows.forEach(r =&gt; {
+    const j = jodiOf(r);
+    COMBINED_GROUPS.forEach(g =&gt; {
+      const d = streak[g.id];
+      const b = d &lt;= 3 ? &#x27;0–3&#x27; : d &lt;= 7 ? &#x27;4–7&#x27; : d &lt;= 12 ? &#x27;8–12&#x27; : &#x27;13+&#x27;;
+      buckets[b].total++;
+      if (j === g.j1 || j === g.j2) { buckets[b].hit++; streak[g.id] = 0; }
+      else { streak[g.id]++; }
+    });
+  });
+
+  let tests = 0, hits = 0, curMiss = 0, maxMiss = 0;
+  const runStreak = Object.fromEntries(COMBINED_GROUPS.map(g =&gt; [g.id, 0]));
+  rows.forEach((r, idx) =&gt; {
+    const j = jodiOf(r);
+    if (idx &gt;= 5) {
+      const ranked = COMBINED_GROUPS.map(g =&gt; ({ id: g.id, d: runStreak[g.id] })).sort((a, b) =&gt; b.d - a.d).slice(0, 5);
+      const topIds = new Set(ranked.map(x =&gt; x.id));
+      const matched = COMBINED_GROUPS.some(g =&gt; topIds.has(g.id) &amp;&amp; (j === g.j1 || j === g.j2));
+      tests++;
+      if (matched) { hits++; curMiss = 0; } else { curMiss++; if (curMiss &gt; maxMiss) maxMiss = curMiss; }
+    }
+    COMBINED_GROUPS.forEach(g =&gt; {
+      if (j === g.j1 || j === g.j2) runStreak[g.id] = 0;
+      else runStreak[g.id]++;
+    });
+  });
+
+  return { enriched, buckets, backtest: { tests, hits, pct: tests ? ((hits / tests) * 100).toFixed(1) : &#x27;0.0&#x27;, maxMiss } };
+}
+
+let activeCombSub = &#x27;WATCH&#x27;;
+function renderCombSubPanel() {
+  const panel = document.getElementById(&#x27;combSubPanel&#x27;);
+  if (!panel || !combinedStats.length) return;
+  const rows = sortRows(allRows.filter(r =&gt; (marketSelect.value || &#x27;ALL_MERGED&#x27;) === &#x27;ALL_MERGED&#x27; || r.marketName === marketSelect.value).filter(r =&gt; jodiOf(r) !== null));
+  const intel = computeCutIntelligence(rows);
+
+  if (activeCombSub === &#x27;WATCH&#x27;) {
+    const watch = intel.enriched.slice().sort((a, b) =&gt; b.ratio - a.ratio || b.currentDelay - a.currentDelay).slice(0, 8);
+    panel.innerHTML = &#x27;&lt;div class=&quot;grid grid-cols-2 sm:grid-cols-4 gap-1.5&quot;&gt;&#x27; + watch.map(w =&gt; `
+      &lt;div class=&quot;rounded-xl border border-amber-200 bg-amber-50/70 p-2&quot;&gt;
+        &lt;div class=&quot;flex justify-between font-black text-[10px]&quot;&gt;&lt;span&gt;${w.label}&lt;/span&gt;&lt;span class=&quot;text-rose-700&quot;&gt;${w.ratio.toFixed(1)}x&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;text-[8px] text-slate-600 mt-0.5&quot;&gt;D ${w.currentDelay} • Avg ${w.avgGap.toFixed(1)}&lt;/div&gt;
+        &lt;div class=&quot;text-[8px] text-indigo-700 font-bold&quot;&gt;CutRev: ${w.cutReverse}&lt;/div&gt;
+      &lt;/div&gt;
+    `).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  } else if (activeCombSub === &#x27;MATRIX&#x27;) {
+    panel.innerHTML = &#x27;&lt;div class=&quot;grid grid-cols-2 sm:grid-cols-4 gap-1.5&quot;&gt;&#x27; + Object.entries(intel.buckets).map(([k, v]) =&gt; {
+      const pct = v.total ? ((v.hit / v.total) * 100).toFixed(1) : &#x27;0.0&#x27;;
+      return `&lt;div class=&quot;rounded-xl border border-indigo-200 bg-indigo-50/70 p-2 text-center&quot;&gt;
+        &lt;div class=&quot;text-[9px] font-black text-indigo-800&quot;&gt;DELAY ${k}&lt;/div&gt;
+        &lt;div class=&quot;text-sm font-black text-slate-900 mt-0.5&quot;&gt;${pct}%&lt;/div&gt;
+        &lt;div class=&quot;text-[8px] text-slate-600&quot;&gt;${v.hit} / ${v.total}&lt;/div&gt;
+      &lt;/div&gt;`;
+    }).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  } else {
+    const bt = intel.backtest;
+    panel.innerHTML = `&lt;div class=&quot;grid grid-cols-4 gap-1.5 text-center&quot;&gt;
+      &lt;div class=&quot;rounded-xl border bg-slate-50 p-2&quot;&gt;&lt;div class=&quot;text-[8px] font-black text-slate-500&quot;&gt;TESTS&lt;/div&gt;&lt;div class=&quot;text-sm font-black&quot;&gt;${bt.tests}&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;rounded-xl border bg-emerald-50 p-2&quot;&gt;&lt;div class=&quot;text-[8px] font-black text-emerald-700&quot;&gt;HIT %&lt;/div&gt;&lt;div class=&quot;text-sm font-black text-emerald-800&quot;&gt;${bt.pct}%&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;rounded-xl border bg-indigo-50 p-2&quot;&gt;&lt;div class=&quot;text-[8px] font-black text-indigo-700&quot;&gt;HITS&lt;/div&gt;&lt;div class=&quot;text-sm font-black text-indigo-800&quot;&gt;${bt.hits}&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;rounded-xl border bg-rose-50 p-2&quot;&gt;&lt;div class=&quot;text-[8px] font-black text-rose-700&quot;&gt;MAX MISS&lt;/div&gt;&lt;div class=&quot;text-sm font-black text-rose-800&quot;&gt;${bt.maxMiss}&lt;/div&gt;&lt;/div&gt;
+    &lt;/div&gt;`;
+  }
+}
+
+function setCombSub(mode){activeCombSub=mode;[&#x27;subWatchBtn&#x27;,&#x27;subMatrixBtn&#x27;,&#x27;subBacktestBtn&#x27;].forEach((id,i)=&gt;{const b=document.getElementById(id);if(!b)return;const on=(i===0&amp;&amp;mode===&#x27;WATCH&#x27;)||(i===1&amp;&amp;mode===&#x27;MATRIX&#x27;)||(i===2&amp;&amp;mode===&#x27;BACKTEST&#x27;);b.className=on?&#x27;px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[9px] font-black&#x27;:&#x27;px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[9px] font-black&#x27;;});renderCombSubPanel();}
+document.getElementById(&#x27;subWatchBtn&#x27;)?.addEventListener(&#x27;click&#x27;,()=&gt;setCombSub(&#x27;WATCH&#x27;));
+document.getElementById(&#x27;subMatrixBtn&#x27;)?.addEventListener(&#x27;click&#x27;,()=&gt;setCombSub(&#x27;MATRIX&#x27;));
+document.getElementById(&#x27;subBacktestBtn&#x27;)?.addEventListener(&#x27;click&#x27;,()=&gt;setCombSub(&#x27;BACKTEST&#x27;));
 initDigits();
 initCombDigits();
 load().catch(e=&gt;{statusEl.textContent=&#x27;ERROR: &#x27;+(e.message||e);console.error(e);});
