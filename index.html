@@ -826,6 +826,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;
         &lt;/div&gt;
         &lt;div id=&quot;combFilterLabel&quot; class=&quot;text-[9px] font-black text-indigo-600 bg-indigo-50 px-2 py-1 rounded-lg&quot;&gt;ALL 50&lt;/div&gt;
       &lt;/div&gt;
+      &lt;div id=&quot;combSummaryStrip&quot; class=&quot;grid grid-cols-3 gap-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-2.5 text-center&quot;&gt;&lt;div class=&quot;rounded-xl bg-emerald-50 border border-emerald-200 p-2&quot;&gt;&lt;div class=&quot;text-[8px] font-black text-emerald-700&quot;&gt;HIT TODAY (D=0)&lt;/div&gt;&lt;div id=&quot;combHitZeroCount&quot; class=&quot;text-lg font-black text-emerald-800&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;rounded-xl bg-amber-50 border border-amber-200 p-2&quot;&gt;&lt;div class=&quot;text-[8px] font-black text-amber-700&quot;&gt;AVG DELAY&lt;/div&gt;&lt;div id=&quot;combAvgDelay&quot; class=&quot;text-lg font-black text-amber-800&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;rounded-xl bg-rose-50 border border-rose-200 p-2&quot;&gt;&lt;div class=&quot;text-[8px] font-black text-rose-700&quot;&gt;MAX GAP (50)&lt;/div&gt;&lt;div id=&quot;combMaxGap&quot; class=&quot;text-lg font-black text-rose-800&quot;&gt;0&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
       &lt;div id=&quot;combinedGrid&quot; class=&quot;grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2&quot;&gt;&lt;/div&gt;
     &lt;/div&gt;
   &lt;/div&gt;
@@ -859,7 +860,8 @@ let combinedStats=[], combTop10=[], combRecent10=[], combView=&#x27;ALL&#x27;, c
 const digit=v=&gt;{ if(v===undefined||v===null||v===&#x27;&#x27;) return null; const n=parseInt(v,10); return Number.isFinite(n)?((n%10)+10)%10:null; };
 const jodiOf=r=&gt;{const o=digit(r.openAnk),c=digit(r.closeAnk);return o===null||c===null?null:`${o}${c}`;};
 const timeMin=s=&gt;{if(!s)return 1439;const m=String(s).match(/(\d{1,2}):(\d{2})/);return m?parseInt(m[1])*60+parseInt(m[2]):1439;};
-function sortRows(rows){return rows.slice().sort((a,b)=&gt;new Date(a.date)-new Date(b.date)||timeMin(a.openTime)-timeMin(b.openTime));}
+function dateValue(v){const s=String(v||&#x27;&#x27;).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]).getTime();m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(m)return new Date(+m[3],+m[2]-1,+m[1]).getTime();const t=Date.parse(s);return Number.isFinite(t)?t:0;}
+function sortRows(rows){return rows.slice().sort((a,b)=&gt;dateValue(a.date)-dateValue(b.date)||timeMin(a.openTime)-timeMin(b.openTime));}
 
 // Generate 50 Combined Cut Jodi Groups: 00-05, 01-06, 02-07, 03-08, 04-09, 10-15 ... 94-99
 const COMBINED_GROUPS = [];
@@ -985,6 +987,12 @@ function renderCombinedGrid() {
  }
 
  document.getElementById(&#x27;combFilterLabel&#x27;).textContent = label;
+ const h0=document.getElementById(&#x27;combHitZeroCount&#x27;),ad=document.getElementById(&#x27;combAvgDelay&#x27;),mg=document.getElementById(&#x27;combMaxGap&#x27;);
+ if(h0&amp;&amp;ad&amp;&amp;mg&amp;&amp;combinedStats.length){
+   h0.textContent=combinedStats.filter(x=&gt;x.currentDelay===0).length;
+   ad.textContent=(combinedStats.reduce((s,x)=&gt;s+x.currentDelay,0)/combinedStats.length).toFixed(1);
+   mg.textContent=Math.max(0,...combinedStats.map(x=&gt;x.maxDelay));
+ }
  combinedGrid.innerHTML = &#x27;&#x27;;
 
  list.forEach(g =&gt; {
@@ -1503,7 +1511,7 @@ body{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
 (function(){
   function install(){
     const api=parent &amp;&amp; parent.LocalDB;
-    if(!api) throw new Error('Parent LocalDB is not initialized');
+    if(!api) throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);
     window.__LocalDBProxy=api;
     window.LocalDB=api;
   }
@@ -1611,6 +1619,7 @@ function pattern(r){
  return o&amp;&amp;c?o+c:null;
 }
 function dateKey(r){return String(r.date||&quot;&quot;);}
+function dateValue(v){const s=String(v||&#x27;&#x27;).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]).getTime();m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(m)return new Date(+m[3],+m[2]-1,+m[1]).getTime();const t=Date.parse(s);return Number.isFinite(t)?t:0;}
 function timeMinutes(v){
  if(v===undefined||v===null)return 1439;
  const m=String(v).match(/(\d{1,2})\s*[:.]\s*(\d{2})/);
@@ -1623,7 +1632,7 @@ function rowsForMarket(){
    if(!r.date||!r.marketName)return false;
    if(openDigit(r)===null||closeDigit(r)===null)return false;
    return selected===&quot;ALL_MERGED&quot;||String(r.marketName)===selected;
- }).sort((a,b)=&gt;dateKey(a).localeCompare(dateKey(b))||
+ }).sort((a,b)=&gt;dateValue(a.date)-dateValue(b.date)||
    timeMinutes(a.openTime)-timeMinutes(b.openTime));
 }
 function calculate(){
@@ -1722,18 +1731,19 @@ $(&quot;market&quot;).onchange=render;
 
 async function load(){
  try{
-  const snap=await getDocs(collection(db,&quot;matka_records&quot;));
-  records=snap.docs.map(d=&gt;({id:d.id,...d.data()}));
+  const [mSnap,snap]=await Promise.all([getDocs(collection(db,&quot;markets&quot;)),getDocs(collection(db,&quot;matka_records&quot;))]);
+  const activeMarkets=new Set(mSnap.docs.map(d=&gt;d.data()).filter(m=&gt;m&amp;&amp;m.name&amp;&amp;m.enabled!==false).map(m=&gt;String(m.name)));
+  records=snap.docs.map(d=&gt;({id:d.id,...d.data()})).filter(r=&gt;!activeMarkets.size||activeMarkets.has(String(r.marketName||&quot;&quot;)));
   const names=[...new Set(records.map(r=&gt;String(r.marketName||&quot;&quot;)).filter(Boolean))];
   names.sort((a,b)=&gt;a.localeCompare(b));
-  const marketSelect=document.getElementById('market');
-  marketSelect.innerHTML='';
-  const allOption=document.createElement('option');
-  allOption.value='ALL_MERGED';
-  allOption.textContent='All Markets';
+  const marketSelect=document.getElementById(&#x27;market&#x27;);
+  marketSelect.innerHTML=&#x27;&#x27;;
+  const allOption=document.createElement(&#x27;option&#x27;);
+  allOption.value=&#x27;ALL_MERGED&#x27;;
+  allOption.textContent=&#x27;All Markets&#x27;;
   marketSelect.appendChild(allOption);
   names.forEach(n=&gt;{
-    const option=document.createElement('option');
+    const option=document.createElement(&#x27;option&#x27;);
     option.value=String(n);
     option.textContent=String(n);
     marketSelect.appendChild(option);
@@ -2189,28 +2199,30 @@ window.addEventListener(&#x27;message&#x27;,async function(e){
 });
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" id="page-9" style="display:none" title="Panna Logger"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1.0&quot;&gt;&lt;title&gt;Top 10 Delayed Jodi Backtest&lt;/title&gt;&lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;&lt;style&gt;body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif}.num{font-variant-numeric:tabular-nums}&lt;/style&gt;&lt;script&gt;(function(){function install(){const api=parent&amp;&amp;parent.LocalDB;if(!api)throw new Error('Parent LocalDB is not initialized');window.__LocalDBProxy=api;window.LocalDB=api}try{install()}catch(e){if(parent&amp;&amp;parent.LocalDBReady)parent.LocalDBReady.then(install).catch(()=&gt;{});else setTimeout(()=&gt;{try{install()}catch(_){ }},50)}})();&lt;/script&gt;&lt;/head&gt;&lt;body class=&quot;bg-slate-100 min-h-screen p-3 text-slate-800&quot;&gt;&lt;main class=&quot;max-w-5xl mx-auto space-y-3 pb-10&quot;&gt;
+&lt;/html&gt;" id="page-9" style="display:none" title="Panna Logger"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1.0&quot;&gt;&lt;title&gt;Top 10 Delayed Jodi Backtest&lt;/title&gt;&lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;&lt;style&gt;body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif}.num{font-variant-numeric:tabular-nums}&lt;/style&gt;&lt;script&gt;(function(){function install(){const api=parent&amp;&amp;parent.LocalDB;if(!api)throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);window.__LocalDBProxy=api;window.LocalDB=api}try{install()}catch(e){if(parent&amp;&amp;parent.LocalDBReady)parent.LocalDBReady.then(install).catch(()=&gt;{});else setTimeout(()=&gt;{try{install()}catch(_){ }},50)}})();&lt;/script&gt;&lt;/head&gt;&lt;body class=&quot;bg-slate-100 min-h-screen p-3 text-slate-800&quot;&gt;&lt;main class=&quot;max-w-5xl mx-auto space-y-3 pb-10&quot;&gt;
 &lt;section class=&quot;bg-white rounded-2xl border p-3 shadow-sm&quot;&gt;&lt;div class=&quot;flex items-center justify-between gap-2&quot;&gt;&lt;div&gt;&lt;h1 class=&quot;text-lg font-black text-indigo-700&quot;&gt;TOP 10 DELAYED JODI BACKTEST&lt;/h1&gt;&lt;p class=&quot;text-[10px] text-slate-500 font-semibold&quot;&gt;JODI DELAY ONLY • NO OPEN/CLOSE SIDE MODE&lt;/p&gt;&lt;/div&gt;&lt;button id=&quot;run&quot; class=&quot;bg-indigo-600 text-white rounded-xl px-4 py-2 text-xs font-black&quot;&gt;↻ RUN BACKTEST&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3&quot;&gt;&lt;select id=&quot;scope&quot; class=&quot;border rounded-xl p-2.5 text-sm font-bold&quot;&gt;&lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MERGED MARKETS&lt;/option&gt;&lt;option value=&quot;MARKET_WISE&quot;&gt;SEPARATE MARKET-WISE&lt;/option&gt;&lt;/select&gt;&lt;select id=&quot;topCount&quot; class=&quot;border rounded-xl p-2.5 text-sm font-bold&quot;&gt;&lt;option value=&quot;1&quot;&gt;TOP DELAYED SINGLE&lt;/option&gt;&lt;option value=&quot;5&quot;&gt;TOP 5 DELAYED JODI&lt;/option&gt;&lt;option value=&quot;10&quot; selected&gt;TOP 10 DELAYED JODI&lt;/option&gt;&lt;/select&gt;&lt;select id=&quot;window&quot; class=&quot;border rounded-xl p-2.5 text-sm font-bold&quot;&gt;&lt;option value=&quot;30&quot;&gt;LAST 30 TARGET RECORDS&lt;/option&gt;&lt;option value=&quot;60&quot;&gt;LAST 60 TARGET RECORDS&lt;/option&gt;&lt;option value=&quot;90&quot;&gt;LAST 90 TARGET RECORDS&lt;/option&gt;&lt;option value=&quot;ALL&quot; selected&gt;ALL AVAILABLE TARGET RECORDS&lt;/option&gt;&lt;/select&gt;&lt;select id=&quot;market&quot; class=&quot;border rounded-xl p-2.5 text-sm font-bold&quot; style=&quot;display:none&quot;&gt;&lt;option value=&quot;&quot;&gt;All markets&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;div id=&quot;status&quot; class=&quot;mt-2 text-[10px] font-bold text-slate-500&quot;&gt;Loading local database...&lt;/div&gt;&lt;/section&gt;
 &lt;section class=&quot;grid grid-cols-2 sm:grid-cols-5 gap-2&quot;&gt;&lt;div class=&quot;bg-white border rounded-xl p-3&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-slate-400&quot;&gt;TARGETS TESTED&lt;/div&gt;&lt;div id=&quot;tests&quot; class=&quot;text-2xl font-black&quot;&gt;-&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;bg-white border rounded-xl p-3&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-emerald-600&quot;&gt;TOP 10 HIT&lt;/div&gt;&lt;div id=&quot;hits&quot; class=&quot;text-2xl font-black text-emerald-700&quot;&gt;-&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;bg-white border rounded-xl p-3&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-rose-600&quot;&gt;MISS&lt;/div&gt;&lt;div id=&quot;miss&quot; class=&quot;text-2xl font-black text-rose-700&quot;&gt;-&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;bg-white border rounded-xl p-3&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-indigo-600&quot;&gt;HIT %&lt;/div&gt;&lt;div id=&quot;pct&quot; class=&quot;text-2xl font-black text-indigo-700&quot;&gt;-&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;bg-white border rounded-xl p-3&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-slate-400&quot;&gt;UNIQUE JODI&lt;/div&gt;&lt;div id=&quot;unique&quot; class=&quot;text-2xl font-black&quot;&gt;100&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;
 &lt;section class=&quot;bg-white border rounded-2xl p-3&quot;&gt;&lt;div id=&quot;topHeading&quot; class=&quot;font-black text-sm mb-2&quot;&gt;TOP 10 CURRENT DELAYED JODI&lt;/div&gt;&lt;div id=&quot;top&quot; class=&quot;grid grid-cols-2 sm:grid-cols-5 gap-2&quot;&gt;&lt;div class=&quot;text-xs text-slate-400&quot;&gt;Calculating...&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;
 &lt;section class=&quot;bg-white border rounded-2xl p-3&quot;&gt;&lt;div class=&quot;flex justify-between items-center mb-2&quot;&gt;&lt;div class=&quot;font-black text-sm&quot;&gt;HISTORICAL BACKTEST&lt;/div&gt;&lt;div id=&quot;label&quot; class=&quot;text-[9px] font-black text-slate-400&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;overflow-auto&quot;&gt;&lt;table class=&quot;w-full text-[10px]&quot;&gt;&lt;thead&gt;&lt;tr class=&quot;bg-slate-100&quot;&gt;&lt;th class=&quot;p-2 text-left&quot;&gt;DATE&lt;/th&gt;&lt;th class=&quot;p-2 text-left&quot;&gt;MARKET&lt;/th&gt;&lt;th class=&quot;p-2&quot;&gt;ACTUAL JODI&lt;/th&gt;&lt;th class=&quot;p-2&quot;&gt;TOP 10 HIT?&lt;/th&gt;&lt;th class=&quot;p-2 text-left&quot;&gt;TOP 10 JODI AT THAT TIME&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;history&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;5&quot; class=&quot;p-5 text-center text-slate-400&quot;&gt;Loading...&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;/section&gt;&lt;/main&gt;
 &lt;script&gt;
 const db=window.__LocalDBProxy;const $=id=&gt;document.getElementById(id);let records=[],markets=[];
-function esc(s){return String(s??'').replace(/[&amp;&lt;&gt;&quot;']/g,m=&gt;({'&amp;':'&amp;amp;','&lt;':'&amp;lt;','&gt;':'&amp;gt;','&quot;':'&amp;quot;',&quot;'&quot;:'&amp;#39;'}[m]))}
-const val=(r,...keys)=&gt;{for(const k of keys){if(r&amp;&amp;r[k]!==undefined&amp;&amp;r[k]!==null&amp;&amp;r[k]!=='')return r[k]}return ''};
-const time=v=&gt;{if(v&amp;&amp;typeof v.toDate==='function')return v.toDate().getTime();let n=new Date(v).getTime();return Number.isFinite(n)?n:0};
-const dateText=r=&gt;{let v=val(r,'date','resultDate','createdAt');if(v&amp;&amp;typeof v.toDate==='function')v=v.toDate();let d=new Date(v);return Number.isNaN(d.getTime())?String(v||'—'):d.toISOString().slice(0,10)};
-const marketName=r=&gt;String(val(r,'marketName','market','market_name','name')||'Unknown Market');
-const ank=(r,side)=&gt;{let v=val(r,side==='open'?'openAnk':'closeAnk',side==='open'?'openDigit':'closeDigit');if(v==='')return null;let n=Number(v);return Number.isInteger(n)&amp;&amp;n&gt;=0&amp;&amp;n&lt;=9?n:null};
-const jodi=r=&gt;{let o=ank(r,'open'),c=ank(r,'close');return o===null||c===null?null:''+o+c};
-const sort=a=&gt;a.slice().sort((a,b)=&gt;time(val(a,'date','resultDate','createdAt'))-time(val(b,'date','resultDate','createdAt'))||String(val(a,'openTime')).localeCompare(String(val(b,'openTime')))||marketName(a).localeCompare(marketName(b)));
-function ranking(history){const n=history.length,last=Array(100).fill(-1),hits=Array(100).fill(0);history.forEach((r,i)=&gt;{const j=jodi(r);if(j!==null){const x=Number(j);last[x]=i;hits[x]++}});return Array.from({length:100},(_,i)=&gt;({jodi:String(i).padStart(2,'0'),delay:last[i]&lt;0?n:n-1-last[i],hits:hits[i]})).sort((a,b)=&gt;b.delay-a.delay||a.hits-b.hits||a.jodi.localeCompare(b.jodi)).slice(0,Number($('topCount')?.value||10))}
-function groups(){const mode=$('scope').value,chosen=$('market').value;const good=records.filter(r=&gt;jodi(r)!==null);if(mode==='ALL_MERGED')return [{name:'ALL MERGED',rows:sort(good)}];let names=[...new Set(good.map(marketName))].sort();if(chosen)names=names.filter(n=&gt;n===chosen);return names.map(name=&gt;({name,rows:sort(good.filter(r=&gt;marketName(r)===name))}));}
-function renderTop(){const g=groups();let h=[];if($('scope').value==='ALL_MERGED'){const a=g[0]?.rows||[];h=ranking(a);$('top').innerHTML=h.map((x,i)=&gt;`&lt;div class=&quot;rounded-xl border bg-indigo-50 p-2 text-center&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-indigo-500&quot;&gt;#${i+1} • DELAY ${x.delay}&lt;/div&gt;&lt;div class=&quot;text-2xl font-black text-indigo-800&quot;&gt;${x.jodi}&lt;/div&gt;&lt;div class=&quot;text-[9px] text-slate-500&quot;&gt;hits in history: ${x.hits}&lt;/div&gt;&lt;/div&gt;`).join('')}else{$('top').innerHTML=g.map(gr=&gt;{let t=ranking(gr.rows);return `&lt;div class=&quot;col-span-full font-black text-xs mt-2&quot;&gt;${esc(gr.name)}&lt;/div&gt;`+t.map((x,i)=&gt;`&lt;div class=&quot;rounded-xl border bg-indigo-50 p-2 text-center&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-indigo-500&quot;&gt;#${i+1} • ${esc(gr.name)} • D${x.delay}&lt;/div&gt;&lt;div class=&quot;text-xl font-black text-indigo-800&quot;&gt;${x.jodi}&lt;/div&gt;&lt;/div&gt;`).join('')}).join('')||'&lt;div class=&quot;text-xs text-slate-400&quot;&gt;No market records.&lt;/div&gt;'}}
-function run(){const gs=groups(),limit=$('window').value,results=[];const n=Number($('topCount').value||10);$('topHeading').textContent=`TOP ${n===1?'DELAYED SINGLE':n+' DELAYED JODI'} • CURRENT`;const histHeading=document.querySelector('#history')?.closest('section')?.querySelector('h2, h3, [data-history-heading]');if(histHeading)histHeading.textContent=`HISTORICAL BACKTEST • TOP ${n}`;for(const gr of gs){let target=gr.rows;if(limit!=='ALL')target=target.slice(-Number(limit));for(const targetRow of target){const idx=gr.rows.indexOf(targetRow);if(idx&lt;1)continue;const hist=gr.rows.slice(0,idx);const top=ranking(hist);const actual=jodi(targetRow);results.push({date:dateText(targetRow),market:marketName(targetRow),actual,hit:top.some(x=&gt;x.jodi===actual),top:top.map(x=&gt;x.jodi).join(', '),scope:gr.name})}}
-const hits=results.filter(x=&gt;x.hit).length,miss=results.length-hits;$('tests').textContent=results.length;$('hits').textContent=hits;$('miss').textContent=miss;$('pct').textContent=(results.length?(hits/results.length*100).toFixed(2):'0.00')+'%';$('label').textContent=$('scope').value==='ALL_MERGED'?'ALL MERGED':'MARKET-WISE';$('history').innerHTML=results.slice().reverse().map(x=&gt;`&lt;tr class=&quot;border-b&quot;&gt;&lt;td class=&quot;p-2 whitespace-nowrap&quot;&gt;${esc(x.date)}&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;${esc(x.market)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center font-black&quot;&gt;${x.actual}&lt;/td&gt;&lt;td class=&quot;p-2 text-center&quot;&gt;&lt;span class=&quot;rounded px-2 py-1 font-black ${x.hit?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}&quot;&gt;${x.hit?'HIT':'MISS'}&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;${x.top}&lt;/td&gt;&lt;/tr&gt;`).join('')||'&lt;tr&gt;&lt;td colspan=&quot;5&quot; class=&quot;p-5 text-center text-slate-400&quot;&gt;No historical targets found.&lt;/td&gt;&lt;/tr&gt;';$('status').textContent=`${records.length} records loaded • ${results.length} target tests • walk-forward ranking uses only earlier records.`;renderTop()}
-async function load(){try{$('status').textContent='Loading local database...';await parent.LocalDBReady;const [ms,rs]=await Promise.all([db.getDocs(db.collection(db,'markets')),db.getDocs(db.collection(db,'matka_records'))]);markets=(ms.docs||[]).map(d=&gt;d.data());records=(rs.docs||[]).map(d=&gt;d.data());const sel=$('market');sel.innerHTML='&lt;option value=&quot;&quot;&gt;ALL MARKETS&lt;/option&gt;'+[...new Set(records.map(marketName))].sort().map(n=&gt;`&lt;option&gt;${esc(n)}&lt;/option&gt;`).join('');run()}catch(e){$('status').textContent='LOAD ERROR: '+(e.message||e)}}
-$('run').onclick=run;$('topCount').onchange=run;$('scope').onchange=()=&gt;{$('market').style.display=$('scope').value==='MARKET_WISE'?'block':'none';run()};$('window').onchange=run;$('market').onchange=run;window.addEventListener('message',e=&gt;{if(e.data&amp;&amp;e.data.type==='TOP_DELAYED_JODI_ACTIVATE')load()});load();
+function esc(s){return String(s??&#x27;&#x27;).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,m=&gt;({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;,&quot;&#x27;&quot;:&#x27;&amp;#39;&#x27;}[m]))}
+const val=(r,...keys)=&gt;{for(const k of keys){if(r&amp;&amp;r[k]!==undefined&amp;&amp;r[k]!==null&amp;&amp;r[k]!==&#x27;&#x27;)return r[k]}return &#x27;&#x27;};
+const time=v=&gt;{if(v&amp;&amp;typeof v.toDate===&#x27;function&#x27;)return v.toDate().getTime();let n=new Date(v).getTime();return Number.isFinite(n)?n:0};
+const dateText=r=&gt;{let v=val(r,&#x27;date&#x27;,&#x27;resultDate&#x27;,&#x27;createdAt&#x27;);if(v&amp;&amp;typeof v.toDate===&#x27;function&#x27;)v=v.toDate();let d=new Date(v);return Number.isNaN(d.getTime())?String(v||&#x27;—&#x27;):d.toISOString().slice(0,10)};
+const marketName=r=&gt;String(val(r,&#x27;marketName&#x27;,&#x27;market&#x27;,&#x27;market_name&#x27;,&#x27;name&#x27;)||&#x27;Unknown Market&#x27;);
+const ank=(r,side)=&gt;{let v=val(r,side===&#x27;open&#x27;?&#x27;openAnk&#x27;:&#x27;closeAnk&#x27;,side===&#x27;open&#x27;?&#x27;openDigit&#x27;:&#x27;closeDigit&#x27;);if(v===&#x27;&#x27;)return null;let n=Number(v);return Number.isInteger(n)&amp;&amp;n&gt;=0&amp;&amp;n&lt;=9?n:null};
+const jodi=r=&gt;{let o=ank(r,&#x27;open&#x27;),c=ank(r,&#x27;close&#x27;);return o===null||c===null?null:&#x27;&#x27;+o+c};
+const sort=a=&gt;a.slice().sort((a,b)=&gt;time(val(a,&#x27;date&#x27;,&#x27;resultDate&#x27;,&#x27;createdAt&#x27;))-time(val(b,&#x27;date&#x27;,&#x27;resultDate&#x27;,&#x27;createdAt&#x27;))||String(val(a,&#x27;openTime&#x27;)).localeCompare(String(val(b,&#x27;openTime&#x27;)))||marketName(a).localeCompare(marketName(b)));
+function ranking(history){const n=history.length,last=Array(100).fill(-1),hits=Array(100).fill(0);history.forEach((r,i)=&gt;{const j=jodi(r);if(j!==null){const x=Number(j);last[x]=i;hits[x]++}});return Array.from({length:100},(_,i)=&gt;({jodi:String(i).padStart(2,&#x27;0&#x27;),delay:last[i]&lt;0?n:n-1-last[i],hits:hits[i]})).sort((a,b)=&gt;b.delay-a.delay||a.hits-b.hits||a.jodi.localeCompare(b.jodi)).slice(0,Number($(&#x27;topCount&#x27;)?.value||10))}
+function groups(){const mode=$(&#x27;scope&#x27;).value,chosen=$(&#x27;market&#x27;).value;const good=records.filter(r=&gt;jodi(r)!==null);if(mode===&#x27;ALL_MERGED&#x27;)return [{name:&#x27;ALL MERGED&#x27;,rows:sort(good)}];let names=[...new Set(good.map(marketName))].sort();if(chosen)names=names.filter(n=&gt;n===chosen);return names.map(name=&gt;({name,rows:sort(good.filter(r=&gt;marketName(r)===name))}));}
+function renderTop(){const g=groups();let h=[];if($(&#x27;scope&#x27;).value===&#x27;ALL_MERGED&#x27;){const a=g[0]?.rows||[];h=ranking(a);$(&#x27;top&#x27;).innerHTML=h.map((x,i)=&gt;`&lt;div class=&quot;rounded-xl border bg-indigo-50 p-2 text-center&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-indigo-500&quot;&gt;#${i+1} • DELAY ${x.delay}&lt;/div&gt;&lt;div class=&quot;text-2xl font-black text-indigo-800&quot;&gt;${x.jodi}&lt;/div&gt;&lt;div class=&quot;text-[9px] text-slate-500&quot;&gt;hits in history: ${x.hits}&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}else{$(&#x27;top&#x27;).innerHTML=g.map(gr=&gt;{let t=ranking(gr.rows);return `&lt;div class=&quot;col-span-full font-black text-xs mt-2&quot;&gt;${esc(gr.name)}&lt;/div&gt;`+t.map((x,i)=&gt;`&lt;div class=&quot;rounded-xl border bg-indigo-50 p-2 text-center&quot;&gt;&lt;div class=&quot;text-[9px] font-black text-indigo-500&quot;&gt;#${i+1} • ${esc(gr.name)} • D${x.delay}&lt;/div&gt;&lt;div class=&quot;text-xl font-black text-indigo-800&quot;&gt;${x.jodi}&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}).join(&#x27;&#x27;)||&#x27;&lt;div class=&quot;text-xs text-slate-400&quot;&gt;No market records.&lt;/div&gt;&#x27;}}
+function run(){const gs=groups(),limit=$(&#x27;window&#x27;).value,results=[];const n=Number($(&#x27;topCount&#x27;).value||10);$(&#x27;topHeading&#x27;).textContent=`TOP ${n===1?&#x27;DELAYED SINGLE&#x27;:n+&#x27; DELAYED JODI&#x27;} • CURRENT`;const histHeading=document.querySelector(&#x27;#history&#x27;)?.closest(&#x27;section&#x27;)?.querySelector(&#x27;h2, h3, [data-history-heading]&#x27;);if(histHeading)histHeading.textContent=`HISTORICAL BACKTEST • TOP ${n}`;for(const gr of gs){let target=gr.rows;if(limit!==&#x27;ALL&#x27;)target=target.slice(-Number(limit));for(const targetRow of target){const idx=gr.rows.indexOf(targetRow);if(idx&lt;1)continue;const hist=gr.rows.slice(0,idx);const top=ranking(hist);const actual=jodi(targetRow);results.push({date:dateText(targetRow),market:marketName(targetRow),actual,hit:top.some(x=&gt;x.jodi===actual),top:top.map(x=&gt;x.jodi).join(&#x27;, &#x27;),scope:gr.name})}}
+const hits=results.filter(x=&gt;x.hit).length,miss=results.length-hits;$(&#x27;tests&#x27;).textContent=results.length;$(&#x27;hits&#x27;).textContent=hits;$(&#x27;miss&#x27;).textContent=miss;$(&#x27;pct&#x27;).textContent=(results.length?(hits/results.length*100).toFixed(2):&#x27;0.00&#x27;)+&#x27;%&#x27;;$(&#x27;label&#x27;).textContent=$(&#x27;scope&#x27;).value===&#x27;ALL_MERGED&#x27;?&#x27;ALL MERGED&#x27;:&#x27;MARKET-WISE&#x27;;$(&#x27;history&#x27;).innerHTML=results.slice().reverse().map(x=&gt;`&lt;tr class=&quot;border-b&quot;&gt;&lt;td class=&quot;p-2 whitespace-nowrap&quot;&gt;${esc(x.date)}&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;${esc(x.market)}&lt;/td&gt;&lt;td class=&quot;p-2 text-center font-black&quot;&gt;${x.actual}&lt;/td&gt;&lt;td class=&quot;p-2 text-center&quot;&gt;&lt;span class=&quot;rounded px-2 py-1 font-black ${x.hit?&#x27;bg-emerald-100 text-emerald-700&#x27;:&#x27;bg-rose-100 text-rose-700&#x27;}&quot;&gt;${x.hit?&#x27;HIT&#x27;:&#x27;MISS&#x27;}&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;p-2&quot;&gt;${x.top}&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;)||&#x27;&lt;tr&gt;&lt;td colspan=&quot;5&quot; class=&quot;p-5 text-center text-slate-400&quot;&gt;No historical targets found.&lt;/td&gt;&lt;/tr&gt;&#x27;;$(&#x27;status&#x27;).textContent=`${records.length} records loaded • ${results.length} target tests • walk-forward ranking uses only earlier records.`;renderTop()}
+async function load(){try{$(&#x27;status&#x27;).textContent=&#x27;Loading local database...&#x27;;await parent.LocalDBReady;const [ms,rs]=await Promise.all([db.getDocs(db.collection(db,&#x27;markets&#x27;)),db.getDocs(db.collection(db,&#x27;matka_records&#x27;))]);markets=(ms.docs||[]).map(d=&gt;d.data()).filter(m=&gt;m&amp;&amp;m.name&amp;&amp;m.enabled!==false);
+    const activeSet=new Set(markets.map(m=&gt;String(m.name)));
+    records=(rs.docs||[]).map(d=&gt;d.data()).filter(r=&gt;!activeSet.size||activeSet.has(String(r.marketName||&#x27;&#x27;)));const sel=$(&#x27;market&#x27;);sel.innerHTML=&#x27;&lt;option value=&quot;&quot;&gt;ALL MARKETS&lt;/option&gt;&#x27;+[...new Set(records.map(marketName))].sort().map(n=&gt;`&lt;option&gt;${esc(n)}&lt;/option&gt;`).join(&#x27;&#x27;);run()}catch(e){$(&#x27;status&#x27;).textContent=&#x27;LOAD ERROR: &#x27;+(e.message||e)}}
+$(&#x27;run&#x27;).onclick=run;$(&#x27;topCount&#x27;).onchange=run;$(&#x27;scope&#x27;).onchange=()=&gt;{$(&#x27;market&#x27;).style.display=$(&#x27;scope&#x27;).value===&#x27;MARKET_WISE&#x27;?&#x27;block&#x27;:&#x27;none&#x27;;run()};$(&#x27;window&#x27;).onchange=run;$(&#x27;market&#x27;).onchange=run;window.addEventListener(&#x27;message&#x27;,e=&gt;{if(e.data&amp;&amp;e.data.type===&#x27;TOP_DELAYED_JODI_ACTIVATE&#x27;)load()});load();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" id="page-14" style="display:none" title="Top 10 Delayed Jodi Backtest"></iframe><iframe data-srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;gu&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1.0&quot;&gt;&lt;title&gt;Family Jodi Groups&lt;/title&gt;&lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
 &lt;style&gt;body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif}.group-card{border:1px solid #e2e8f0;border-radius:14px;background:#fff;padding:10px;text-align:left}.group-card:active{transform:scale(.99)}.pill{font-size:9px;font-weight:900;border-radius:99px;padding:3px 7px}.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:14px;z-index:50}.modal.show{display:flex}&lt;/style&gt;
@@ -2400,7 +2412,7 @@ async function run(testOnly=false){
    out.push(row);
  }
  if(savedItems.length){try{window.parent.postMessage({type:&#x27;AUTO_RESULT_SAVED&#x27;,items:savedItems},&#x27;*&#x27;)}catch(_){}}
- render(out);const good=out.filter(x=&gt;x.ok).length,partial=out.filter(x=&gt;x.ok&amp;&amp;x.status.includes(&#x27;PARTIAL&#x27;)||x.status===&#x27;OPEN SAVED&#x27;).length;const dates=[...new Set(out.filter(x=&gt;x.date).map(x=&gt;x.date))];$(&#x27;status&#x27;).textContent=`✓ ${good} saved/updated • ${partial} partial • ${out.length} configured results checked • ${dates.join(&#x27;, &#x27;)||today()}`;
+ render(out);const good=out.filter(x=&gt;x.ok).length,partial=out.filter(x=&gt;x.ok&amp;&amp;(x.status.includes(&#x27;PARTIAL&#x27;)||x.status===&#x27;OPEN SAVED&#x27;)).length;const dates=[...new Set(out.filter(x=&gt;x.date).map(x=&gt;x.date))];$(&#x27;status&#x27;).textContent=`✓ ${good} saved/updated • ${partial} partial • ${out.length} configured results checked • ${dates.join(&#x27;, &#x27;)||today()}`;
  }catch(e){$(&#x27;status&#x27;).textContent=&#x27;✕ FETCH ERROR: &#x27;+(e.message||e);render([])}finally{$(&#x27;fetchBtn&#x27;).disabled=false;$(&#x27;fetchBtn&#x27;).textContent=&#x27;FETCH NOW&#x27;}
 }
 $(&#x27;fetchBtn&#x27;).onclick=()=&gt;run(false);$(&#x27;testBtn&#x27;).onclick=()=&gt;run(true);
@@ -2449,7 +2461,7 @@ window.addEventListener(&#x27;message&#x27;,e=&gt;{if(e.data&amp;&amp;e.data.typ
 </script>
 <script>
 const buttons=[...document.querySelectorAll('.nav-btn')],frames=[...document.querySelectorAll('.page-frame')];
-const moreNav=document.getElementById('moreNav'),morePanel=document.getElementById('morePanel'),morePages=[0,1,2,3,4,5,6,14];
+const moreNav=document.getElementById('moreNav'),morePanel=document.getElementById('morePanel'),morePages=[0,2,3,4,5,14];
 function activateFrame(f){if(!f)return;if(!f.srcdoc&&f.dataset.srcdoc){f.srcdoc=f.dataset.srcdoc;f.dataset.loaded='1';}f.style.display='block';}
 function openPage(index){
   // Older navigation labels use page 7 for Difference Digit; its current module
@@ -2464,6 +2476,8 @@ function openPage(index){
 }
 buttons.forEach(b=>b.addEventListener('click',()=>openPage(Number(b.dataset.page))));
 if(moreNav)moreNav.addEventListener('click',e=>{e.stopPropagation();morePanel.classList.toggle('show');});
+const menuBtnEl=document.getElementById('menuBtn');
+if(menuBtnEl)menuBtnEl.addEventListener('click',()=>{const sb=document.querySelector('.sidebar');if(sb)sb.style.display=(sb.style.display==='none'?'block':'');});
 document.addEventListener('click',e=>{if(morePanel&&!morePanel.contains(e.target)&&e.target!==moreNav)morePanel.classList.remove('show');});
 async function updateEmptyState(index){
   const overlay=document.getElementById('localEmptyOverlay');
