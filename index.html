@@ -2033,573 +2033,440 @@ load();
 &lt;head&gt;
 &lt;meta charset=&quot;UTF-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1.0&quot;&gt;
-&lt;title&gt;Play Decision &amp;amp; Budget Planner&lt;/title&gt;
+&lt;title&gt;Play • Clean Signal&lt;/title&gt;
 &lt;style&gt;
 *{box-sizing:border-box}
-body{margin:0;padding:10px;background:#f1f5f9;color:#0f172a;font-family:system-ui,-apple-system,&quot;Segoe UI&quot;,sans-serif}
-.wrap{max-width:960px;margin:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:24px}
-.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:13px;box-shadow:0 2px 6px rgba(15,23,42,.04)}
-.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.title{font-size:17px;font-weight:950;color:#4338ca}
-.sub,.status{font-size:10px;color:#64748b;font-weight:750;margin-top:3px}
-.btn{border:0;border-radius:10px;background:#4338ca;color:#fff;padding:9px 12px;font-size:11px;font-weight:900;cursor:pointer}
-.btn-soft{border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#334155;padding:7px 10px;font-size:10px;font-weight:900;cursor:pointer}
+body{margin:0;padding:12px;background:#f1f5f9;color:#0f172a;font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif}
+.wrap{max-width:760px;margin:auto;display:flex;flex-direction:column;gap:12px;padding-bottom:28px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;box-shadow:0 2px 6px rgba(15,23,42,.04)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.title{font-size:18px;font-weight:950;color:#4338ca;letter-spacing:-.2px}
+.sub{font-size:10px;color:#64748b;font-weight:700;margin-top:2px}
+.btn{border:0;border-radius:10px;background:#4338ca;color:#fff;padding:9px 13px;font-size:11px;font-weight:900;cursor:pointer}
+.btn:active{transform:scale(.98)}
 
-/* Action Banner */
-.signal-box{border-radius:14px;padding:12px;border:1.5px solid;margin-top:10px}
-.signal-ready{background:#ecfdf5;border-color:#10b981;color:#065f46}
-.signal-watch{background:#fffbeb;border-color:#f59e0b;color:#92400e}
-.signal-wait{background:#f8fafc;border-color:#cbd5e1;color:#334155}
-.signal-title{font-size:13px;font-weight:950;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.signal-desc{font-size:10px;font-weight:750;margin-top:4px;line-height:1.45}
+.controls{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+@media(min-width:520px){.controls{grid-template-columns:1fr 1fr}}
+.select{width:100%;border:1.5px solid #cbd5e1;border-radius:11px;padding:10px 11px;font-size:12px;font-weight:900;background:#fff;color:#0f172a}
 
-/* Miss Summary */
-.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
-.sum{border:1px solid #e2e8f0;border-radius:12px;padding:9px;background:#f8fafc}
-.sum b{font-size:9px;color:#475569;display:block}
-.count{font-size:18px;font-weight:950;margin-top:2px}
-.ready{color:#15803d}.waiting{color:#b45309}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.sec-title{font-size:12px;font-weight:950;color:#1e293b;text-transform:uppercase;letter-spacing:.3px}
+.pill{font-size:9px;font-weight:950;padding:4px 9px;border-radius:999px;background:#eef2ff;color:#4338ca}
+.pill.live{background:#dcfce7;color:#15803d}
+.pill.warn{background:#ffedd5;color:#9a3412}
 
-/* Planner Inputs */
-.planner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-@media(min-width:640px){.planner-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.field{background:#f8fafc;border:1px solid #e2e8f0;border-radius:11px;padding:8px}
-.field label{display:block;font-size:8px;font-weight:900;color:#64748b;margin-bottom:4px}
-.field input,.field select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:900;background:#fff;color:#0f172a}
+/* Top 3 Playable Digits */
+.digit-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.d-box{border:1.5px solid #e2e8f0;border-radius:13px;padding:10px 8px;text-align:center;background:#f8fafc}
+.d-box.top1{border-color:#f97316;background:#fff7ed}
+.d-num{font-size:24px;font-weight:950;color:#0f172a;line-height:1.1}
+.d-box.top1 .d-num{color:#c2410c}
+.d-tag{font-size:8px;font-weight:900;color:#64748b;margin-top:4px}
+.d-box.top1 .d-tag{color:#ea580c}
 
-/* Allocation Strip */
-.alloc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
-.alloc-card{border-radius:12px;padding:9px;border:1px solid}
-.alloc-digit{background:#eef2ff;border-color:#c7d2fe;color:#312e81}
-.alloc-jodi{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
-.alloc-panel{background:#fdf2f8;border-color:#fbcfe8;color:#831843}
-.alloc-lbl{font-size:8px;font-weight:950;opacity:.85}
-.alloc-val{font-size:15px;font-weight:950;margin-top:2px}
-.alloc-sub{font-size:8px;font-weight:750;margin-top:2px;opacity:.9}
+/* Highlight Boxes for Most Delayed Cut Jodi &amp; Family Panna */
+.grid-2{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:560px){.grid-2{grid-template-columns:1fr 1fr}}
 
-/* Filters */
-.filters{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.filters select,.filters input[type=date]{min-width:120px;border:1px solid #cbd5e1;border-radius:9px;padding:7px;font-size:11px;font-weight:800;background:#fff;color:#0f172a}
+.cut-card{border:1.5px solid #fed7aa;background:#fff7ed;border-radius:14px;padding:12px}
+.cut-main{font-size:22px;font-weight:950;color:#9a3412;margin:4px 0}
+.cut-meta{font-size:10px;font-weight:800;color:#7c2d12}
 
-/* Market Cards */
-.market{border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;background:#fff}
-.market-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#eef2ff;color:#1e1b4b}
-.market-head.next-up{background:#fef3c7;color:#78350f}
-.market-title{font-size:13px;font-weight:950}
-.market-hours{font-size:9px;font-weight:750;opacity:.8;margin-top:2px}
-.when-pill{font-size:9px;font-weight:950;padding:4px 8px;border-radius:99px;background:#fff;color:#3730a3;white-space:nowrap}
-.when-pill.live{background:#059669;color:#fff}
-.when-pill.done{background:#e2e8f0;color:#475569}
+.panel-card{border:1px solid #cbd5e1;background:#f8fafc;border-radius:14px;padding:12px;opacity:.96}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.panel-name{font-size:15px;font-weight:950;color:#312e81}
+.panna-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.panna-chip{background:#fff;border:1px solid #a5b4fc;color:#1e1b4b;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:950}
+.panna-chip.match{background:#4338ca;border-color:#4338ca;color:#fff}
 
-.side-by-side{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #f1f5f9}
-.side{min-width:0;padding:10px 9px}
-.side+.side{border-left:1px solid #f1f5f9}
-.row-label{font-size:9px;font-weight:950;color:#64748b;margin-bottom:6px;display:flex;justify-content:space-between}
-.row-label.hit{color:#15803d}.row-label.miss{color:#b91c1c}
-.digits{display:flex;gap:5px;flex-wrap:wrap}
-.digit{min-width:30px;text-align:center;padding:5px 7px;border-radius:8px;font-size:13px;font-weight:950;border:1px solid}
-.hit{background:#dcfce7;border-color:#86efac;color:#166534}
-.miss{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
-.na{background:#f1f5f9;border-color:#e2e8f0;color:#64748b}
-
-.rec-strip{border-top:1px solid #f1f5f9;background:#f8fafc;padding:8px 11px;display:grid;grid-template-columns:1fr;gap:5px;font-size:10px}
-@media(min-width:640px){.rec-strip{grid-template-columns:1.2fr 1fr 1fr}}
-.rec-item{background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:6px 8px}
-.rec-k{font-size:8px;font-weight:900;color:#64748b}
-.rec-v{font-size:10px;font-weight:950;color:#0f172a;margin-top:2px}
-
-.history{font-size:10px;border-top:1px solid #f1f5f9;padding:7px 11px;color:#475569;display:flex;justify-content:space-between;gap:8px}
-.empty{padding:22px;text-align:center;color:#64748b;font-size:11px;font-weight:700}
+/* Open -&gt; Conditional Close Section */
+.close-banner{border:1.5px solid #10b981;background:#ecfdf5;border-radius:14px;padding:12px}
+.close-wait{border:1.5px dashed #cbd5e1;background:#f8fafc;border-radius:14px;padding:14px;text-align:center;font-size:11px;font-weight:800;color:#64748b}
+.close-digits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.c-box{background:#fff;border:1.5px solid #6ee7b7;border-radius:12px;padding:9px 6px;text-align:center}
+.c-ank{font-size:22px;font-weight:950;color:#065f46}
+.c-jodi{font-size:10px;font-weight:900;color:#047857;margin-top:2px}
+.c-why{font-size:8px;font-weight:800;color:#64748b;margin-top:3px}
+.c-panels{margin-top:10px;padding-top:10px;border-top:1px solid #a7f3d0}
+.empty{padding:22px;text-align:center;font-size:11px;font-weight:700;color:#64748b}
 &lt;/style&gt;
-&lt;script&gt;(function(){function install(){const api=parent&amp;&amp;parent.LocalDB;if(!api)throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);window.__LocalDBProxy=api;window.LocalDB=api}try{install()}catch(e){if(parent&amp;&amp;parent.LocalDBReady)parent.LocalDBReady.then(install).catch(()=&gt;{});else setTimeout(()=&gt;{try{install()}catch(_){ }},50)}})();&lt;/script&gt;
+&lt;script&gt;
+(function(){
+  function install(){
+    const api=parent&amp;&amp;parent.LocalDB;
+    if(!api)throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);
+    window.__LocalDBProxy=api;
+    window.LocalDB=api;
+  }
+  try{install()}catch(e){
+    if(parent&amp;&amp;parent.LocalDBReady)parent.LocalDBReady.then(install).catch(()=&gt;{});
+    else setTimeout(()=&gt;{try{install()}catch(_){}},50);
+  }
+})();
+&lt;/script&gt;
 &lt;/head&gt;
 &lt;body&gt;
 &lt;main class=&quot;wrap&quot;&gt;
-  &lt;!-- HEADER &amp; LIVE SIGNAL --&gt;
+  &lt;!-- TOP SELECTOR ONLY --&gt;
   &lt;section class=&quot;card&quot;&gt;
     &lt;div class=&quot;head&quot;&gt;
       &lt;div&gt;
-        &lt;div class=&quot;title&quot;&gt;🎯 PLAY DECISION &amp;amp; BUDGET PLANNER&lt;/div&gt;
-        &lt;div class=&quot;sub&quot;&gt;શું રમવું • ક્યારે રમવું • કેટલી Amount થી રમવું (Record-Based Guide)&lt;/div&gt;
+        &lt;div class=&quot;title&quot;&gt;🎯 PLAY&lt;/div&gt;
+        &lt;div class=&quot;sub&quot; id=&quot;status&quot;&gt;લોડ થઈ રહ્યું છે…&lt;/div&gt;
       &lt;/div&gt;
-      &lt;button class=&quot;btn&quot; id=&quot;refresh&quot;&gt;REFRESH&lt;/button&gt;
+      &lt;button class=&quot;btn&quot; id=&quot;refreshBtn&quot; type=&quot;button&quot;&gt;REFRESH&lt;/button&gt;
     &lt;/div&gt;
-    &lt;div class=&quot;status&quot; id=&quot;status&quot;&gt;લોડ થઈ રહ્યું છે…&lt;/div&gt;
-
-    &lt;div id=&quot;signalBanner&quot; class=&quot;signal-box signal-wait&quot;&gt;
-      &lt;div class=&quot;signal-title&quot;&gt;&lt;span id=&quot;signalHead&quot;&gt;⏳ SIGNAL CHECKING...&lt;/span&gt;&lt;span id=&quot;signalTime&quot; class=&quot;text-[10px]&quot;&gt;&lt;/span&gt;&lt;/div&gt;
-      &lt;div id=&quot;signalBody&quot; class=&quot;signal-desc&quot;&gt;ડેટા લોડ થયા પછી હાલના record મુજબ clear indication દેખાશે.&lt;/div&gt;
-    &lt;/div&gt;
-
-    &lt;div class=&quot;summary&quot;&gt;
-      &lt;div class=&quot;sum&quot;&gt;&lt;b&gt;OPEN MISS STREAK&lt;/b&gt;&lt;div class=&quot;count&quot; id=&quot;openCount&quot;&gt;0 / 5&lt;/div&gt;&lt;div class=&quot;text-[9px] font-black waiting&quot; id=&quot;openReady&quot;&gt;WAITING&lt;/div&gt;&lt;/div&gt;
-      &lt;div class=&quot;sum&quot;&gt;&lt;b&gt;CLOSE MISS STREAK&lt;/b&gt;&lt;div class=&quot;count&quot; id=&quot;closeCount&quot;&gt;0 / 5&lt;/div&gt;&lt;div class=&quot;text-[9px] font-black waiting&quot; id=&quot;closeReady&quot;&gt;WAITING&lt;/div&gt;&lt;/div&gt;
-      &lt;div class=&quot;sum&quot;&gt;&lt;b&gt;COMBINED MISS&lt;/b&gt;&lt;div class=&quot;count&quot; id=&quot;combinedCount&quot;&gt;0 / 5&lt;/div&gt;&lt;div class=&quot;text-[9px] font-black waiting&quot; id=&quot;combinedReady&quot;&gt;WAITING&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;controls&quot;&gt;
+      &lt;select id=&quot;scopeSelect&quot; class=&quot;select&quot;&gt;
+        &lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MERGED (બધા માર્કેટ ભેગા)&lt;/option&gt;
+        &lt;option value=&quot;SEPARATE&quot;&gt;SEPARATE MARKET (અલગ માર્કેટ)&lt;/option&gt;
+      &lt;/select&gt;
+      &lt;select id=&quot;marketSelect&quot; class=&quot;select&quot; style=&quot;display:none&quot;&gt;&lt;/select&gt;
     &lt;/div&gt;
   &lt;/section&gt;
 
-  &lt;!-- BUDGET &amp; STAKE CALCULATOR --&gt;
-  &lt;section class=&quot;card&quot;&gt;
-    &lt;div class=&quot;head&quot;&gt;
-      &lt;div&gt;
-        &lt;div style=&quot;font-size:13px;font-weight:950;color:#1e293b&quot;&gt;💰 AMOUNT &amp;amp; RECOVERY PLANNER&lt;/div&gt;
-        &lt;div class=&quot;sub&quot;&gt;Session Budget મુજબ Digit, Cut Jodi અને Panel ની સુરક્ષિત વહેંચણી&lt;/div&gt;
-      &lt;/div&gt;
-      &lt;span id=&quot;stepBadge&quot; style=&quot;font-size:9px;font-weight:950;padding:4px 8px;border-radius:99px;background:#eef2ff;color:#4338ca&quot;&gt;STEP 1 (BASE)&lt;/span&gt;
-    &lt;/div&gt;
-
-    &lt;div class=&quot;planner-grid&quot;&gt;
-      &lt;div class=&quot;field&quot;&gt;&lt;label&gt;SESSION BUDGET (₹)&lt;/label&gt;&lt;input id=&quot;budgetInput&quot; type=&quot;number&quot; min=&quot;100&quot; step=&quot;50&quot; value=&quot;1000&quot;&gt;&lt;/div&gt;
-      &lt;div class=&quot;field&quot;&gt;&lt;label&gt;PROGRESSION MODE&lt;/label&gt;
-        &lt;select id=&quot;stepMode&quot;&gt;
-          &lt;option value=&quot;FLAT&quot;&gt;FLAT (1x Fixed)&lt;/option&gt;
-          &lt;option value=&quot;CAPPED&quot; selected&gt;CAPPED STEP (1x→1.5x→2x)&lt;/option&gt;
-        &lt;/select&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;field&quot;&gt;&lt;label&gt;MAX STEP CAP&lt;/label&gt;
-        &lt;select id=&quot;maxCap&quot;&gt;
-          &lt;option value=&quot;2&quot;&gt;MAX 2 STEPS&lt;/option&gt;
-          &lt;option value=&quot;3&quot; selected&gt;MAX 3 STEPS&lt;/option&gt;
-          &lt;option value=&quot;4&quot;&gt;MAX 4 STEPS&lt;/option&gt;
-        &lt;/select&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;field&quot;&gt;&lt;label&gt;PROFIT LOCK RULE&lt;/label&gt;
-        &lt;select id=&quot;lockRule&quot;&gt;
-          &lt;option value=&quot;50&quot; selected&gt;LOCK 50% ON HIT&lt;/option&gt;
-          &lt;option value=&quot;70&quot;&gt;LOCK 70% ON HIT&lt;/option&gt;
-          &lt;option value=&quot;100&quot;&gt;STOP SESSION ON HIT&lt;/option&gt;
-        &lt;/select&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-
-    &lt;div class=&quot;alloc-grid&quot;&gt;
-      &lt;div class=&quot;alloc-card alloc-digit&quot;&gt;
-        &lt;div class=&quot;alloc-lbl&quot;&gt;1️⃣ DIGIT BASE (60%)&lt;/div&gt;
-        &lt;div class=&quot;alloc-val&quot; id=&quot;digitAmt&quot;&gt;₹600&lt;/div&gt;
-        &lt;div class=&quot;alloc-sub&quot; id=&quot;digitPer&quot;&gt;₹200 / Ank (3 Ank)&lt;/div&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;alloc-card alloc-jodi&quot;&gt;
-        &lt;div class=&quot;alloc-lbl&quot;&gt;2️⃣ CUT JODI (25%)&lt;/div&gt;
-        &lt;div class=&quot;alloc-val&quot; id=&quot;jodiAmt&quot;&gt;₹250&lt;/div&gt;
-        &lt;div class=&quot;alloc-sub&quot; id=&quot;jodiPer&quot;&gt;₹62 / Jodi (Top 2 Cut Groups)&lt;/div&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;alloc-card alloc-panel&quot;&gt;
-        &lt;div class=&quot;alloc-lbl&quot;&gt;3️⃣ PANEL SPIKE (15%)&lt;/div&gt;
-        &lt;div class=&quot;alloc-val&quot; id=&quot;panelAmt&quot;&gt;₹150&lt;/div&gt;
-        &lt;div class=&quot;alloc-sub&quot; id=&quot;panelPer&quot;&gt;₹25 / Panna (Top Family)&lt;/div&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-
-    &lt;div id=&quot;plannerNote&quot; class=&quot;sub&quot; style=&quot;margin-top:8px;color:#334155&quot;&gt;&lt;/div&gt;
-  &lt;/section&gt;
-
-  &lt;!-- FILTERS --&gt;
-  &lt;section class=&quot;card&quot;&gt;
-    &lt;div class=&quot;filters&quot; style=&quot;margin-top:0&quot;&gt;
-      &lt;select id=&quot;marketFilter&quot;&gt;&lt;option value=&quot;ALL&quot;&gt;બધા માર્કેટ&lt;/option&gt;&lt;/select&gt;
-      &lt;select id=&quot;viewFilter&quot;&gt;&lt;option value=&quot;latest&quot;&gt;TODAY / ACTION PLAN&lt;/option&gt;&lt;option value=&quot;history&quot;&gt;HISTORY 30&lt;/option&gt;&lt;/select&gt;
-      &lt;input id=&quot;dateFilter&quot; type=&quot;date&quot; aria-label=&quot;Select record date&quot;&gt;
-      &lt;button class=&quot;btn-soft&quot; id=&quot;clearDate&quot; type=&quot;button&quot;&gt;ALL DATES&lt;/button&gt;
-    &lt;/div&gt;
-  &lt;/section&gt;
-
-  &lt;!-- MARKET CARDS --&gt;
-  &lt;section id=&quot;markets&quot; class=&quot;wrap&quot; style=&quot;gap:9px&quot;&gt;&lt;div class=&quot;empty&quot;&gt;Loading…&lt;/div&gt;&lt;/section&gt;
+  &lt;!-- DYNAMIC PLAY CONTENT --&gt;
+  &lt;div id=&quot;contentArea&quot; class=&quot;wrap&quot; style=&quot;padding-bottom:0&quot;&gt;&lt;/div&gt;
 &lt;/main&gt;
 
 &lt;script&gt;
-const db=window.__LocalDBProxy;const {collection,getDocs}=db;const $=id=&gt;document.getElementById(id);
-let cachedMarkets=[],cachedRecords=[],computed=null;
+const db=window.__LocalDBProxy;
+const {collection,getDocs}=db;
+const $=id=&gt;document.getElementById(id);
 
-const FAMILY_PANNA=[
-  {name:&#x27;123&#x27;,members:[&#x27;128&#x27;,&#x27;123&#x27;,&#x27;678&#x27;,&#x27;178&#x27;,&#x27;236&#x27;,&#x27;367&#x27;,&#x27;137&#x27;,&#x27;268&#x27;]},
-  {name:&#x27;345&#x27;,members:[&#x27;345&#x27;,&#x27;890&#x27;,&#x27;390&#x27;,&#x27;340&#x27;,&#x27;480&#x27;,&#x27;458&#x27;,&#x27;589&#x27;,&#x27;359&#x27;]},
-  {name:&#x27;567&#x27;,members:[&#x27;157&#x27;,&#x27;567&#x27;,&#x27;120&#x27;,&#x27;260&#x27;,&#x27;670&#x27;,&#x27;170&#x27;,&#x27;256&#x27;,&#x27;125&#x27;]},
-  {name:&#x27;789&#x27;,members:[&#x27;789&#x27;,&#x27;234&#x27;,&#x27;248&#x27;,&#x27;478&#x27;,&#x27;239&#x27;,&#x27;289&#x27;,&#x27;347&#x27;,&#x27;379&#x27;]},
-  {name:&#x27;456&#x27;,members:[&#x27;456&#x27;,&#x27;145&#x27;,&#x27;140&#x27;,&#x27;190&#x27;,&#x27;690&#x27;,&#x27;460&#x27;,&#x27;159&#x27;,&#x27;569&#x27;]},
-  {name:&#x27;470&#x27;,members:[&#x27;470&#x27;,&#x27;240&#x27;,&#x27;290&#x27;,&#x27;790&#x27;,&#x27;245&#x27;,&#x27;259&#x27;,&#x27;579&#x27;,&#x27;457&#x27;]},
-  {name:&#x27;246&#x27;,members:[&#x27;246&#x27;,&#x27;269&#x27;,&#x27;129&#x27;,&#x27;124&#x27;,&#x27;147&#x27;,&#x27;179&#x27;,&#x27;679&#x27;,&#x27;467&#x27;]},
-  {name:&#x27;369&#x27;,members:[&#x27;346&#x27;,&#x27;369&#x27;,&#x27;148&#x27;,&#x27;134&#x27;,&#x27;139&#x27;,&#x27;189&#x27;,&#x27;689&#x27;,&#x27;468&#x27;]},
-  {name:&#x27;130&#x27;,members:[&#x27;130&#x27;,&#x27;180&#x27;,&#x27;680&#x27;,&#x27;360&#x27;,&#x27;356&#x27;,&#x27;568&#x27;,&#x27;158&#x27;,&#x27;135&#x27;]},
-  {name:&#x27;230&#x27;,members:[&#x27;230&#x27;,&#x27;280&#x27;,&#x27;780&#x27;,&#x27;370&#x27;,&#x27;258&#x27;,&#x27;235&#x27;,&#x27;357&#x27;,&#x27;578&#x27;]}
-];
+const GROUPS=[{&quot;name&quot;:&quot;222&quot;,&quot;members&quot;:[&quot;777&quot;,&quot;222&quot;,&quot;227&quot;,&quot;277&quot;]},{&quot;name&quot;:&quot;444&quot;,&quot;members&quot;:[&quot;444&quot;,&quot;999&quot;,&quot;499&quot;,&quot;449&quot;]},{&quot;name&quot;:&quot;666&quot;,&quot;members&quot;:[&quot;111&quot;,&quot;666&quot;,&quot;166&quot;,&quot;116&quot;]},{&quot;name&quot;:&quot;888&quot;,&quot;members&quot;:[&quot;888&quot;,&quot;333&quot;,&quot;338&quot;,&quot;388&quot;]},{&quot;name&quot;:&quot;000&quot;,&quot;members&quot;:[&quot;555&quot;,&quot;000&quot;,&quot;500&quot;,&quot;550&quot;]},{&quot;name&quot;:&quot;123&quot;,&quot;members&quot;:[&quot;128&quot;,&quot;123&quot;,&quot;678&quot;,&quot;178&quot;,&quot;236&quot;,&quot;367&quot;,&quot;137&quot;,&quot;268&quot;]},{&quot;name&quot;:&quot;345&quot;,&quot;members&quot;:[&quot;345&quot;,&quot;890&quot;,&quot;390&quot;,&quot;340&quot;,&quot;480&quot;,&quot;458&quot;,&quot;589&quot;,&quot;359&quot;]},{&quot;name&quot;:&quot;567&quot;,&quot;members&quot;:[&quot;157&quot;,&quot;567&quot;,&quot;120&quot;,&quot;260&quot;,&quot;670&quot;,&quot;170&quot;,&quot;256&quot;,&quot;125&quot;]},{&quot;name&quot;:&quot;789&quot;,&quot;members&quot;:[&quot;789&quot;,&quot;234&quot;,&quot;248&quot;,&quot;478&quot;,&quot;239&quot;,&quot;289&quot;,&quot;347&quot;,&quot;379&quot;]},{&quot;name&quot;:&quot;456&quot;,&quot;members&quot;:[&quot;456&quot;,&quot;145&quot;,&quot;140&quot;,&quot;190&quot;,&quot;690&quot;,&quot;460&quot;,&quot;159&quot;,&quot;569&quot;]},{&quot;name&quot;:&quot;470&quot;,&quot;members&quot;:[&quot;470&quot;,&quot;240&quot;,&quot;290&quot;,&quot;790&quot;,&quot;245&quot;,&quot;259&quot;,&quot;579&quot;,&quot;457&quot;]},{&quot;name&quot;:&quot;246&quot;,&quot;members&quot;:[&quot;246&quot;,&quot;269&quot;,&quot;129&quot;,&quot;124&quot;,&quot;147&quot;,&quot;179&quot;,&quot;679&quot;,&quot;467&quot;]},{&quot;name&quot;:&quot;369&quot;,&quot;members&quot;:[&quot;346&quot;,&quot;369&quot;,&quot;148&quot;,&quot;134&quot;,&quot;139&quot;,&quot;189&quot;,&quot;689&quot;,&quot;468&quot;]},{&quot;name&quot;:&quot;130&quot;,&quot;members&quot;:[&quot;130&quot;,&quot;180&quot;,&quot;680&quot;,&quot;360&quot;,&quot;356&quot;,&quot;568&quot;,&quot;158&quot;,&quot;135&quot;]},{&quot;name&quot;:&quot;230&quot;,&quot;members&quot;:[&quot;230&quot;,&quot;280&quot;,&quot;780&quot;,&quot;370&quot;,&quot;258&quot;,&quot;235&quot;,&quot;357&quot;,&quot;578&quot;]},{&quot;name&quot;:&quot;100&quot;,&quot;members&quot;:[&quot;100&quot;,&quot;600&quot;,&quot;155&quot;,&quot;556&quot;,&quot;560&quot;,&quot;150&quot;]},{&quot;name&quot;:&quot;200&quot;,&quot;members&quot;:[&quot;200&quot;,&quot;700&quot;,&quot;255&quot;,&quot;557&quot;,&quot;570&quot;,&quot;250&quot;]},{&quot;name&quot;:&quot;300&quot;,&quot;members&quot;:[&quot;300&quot;,&quot;800&quot;,&quot;355&quot;,&quot;558&quot;,&quot;580&quot;,&quot;350&quot;]},{&quot;name&quot;:&quot;400&quot;,&quot;members&quot;:[&quot;400&quot;,&quot;900&quot;,&quot;455&quot;,&quot;559&quot;,&quot;590&quot;,&quot;450&quot;]},{&quot;name&quot;:&quot;366&quot;,&quot;members&quot;:[&quot;366&quot;,&quot;668&quot;,&quot;113&quot;,&quot;118&quot;,&quot;168&quot;,&quot;136&quot;]},{&quot;name&quot;:&quot;330&quot;,&quot;members&quot;:[&quot;335&quot;,&quot;330&quot;,&quot;588&quot;,&quot;880&quot;,&quot;380&quot;,&quot;358&quot;]},{&quot;name&quot;:&quot;110&quot;,&quot;members&quot;:[&quot;110&quot;,&quot;115&quot;,&quot;660&quot;,&quot;566&quot;,&quot;156&quot;,&quot;160&quot;]},{&quot;name&quot;:&quot;440&quot;,&quot;members&quot;:[&quot;445&quot;,&quot;440&quot;,&quot;599&quot;,&quot;990&quot;,&quot;490&quot;,&quot;459&quot;]},{&quot;name&quot;:&quot;220&quot;,&quot;members&quot;:[&quot;220&quot;,&quot;225&quot;,&quot;770&quot;,&quot;577&quot;,&quot;257&quot;,&quot;270&quot;]},{&quot;name&quot;:&quot;334&quot;,&quot;members&quot;:[&quot;339&quot;,&quot;334&quot;,&quot;889&quot;,&quot;488&quot;,&quot;348&quot;,&quot;389&quot;]},{&quot;name&quot;:&quot;399&quot;,&quot;members&quot;:[&quot;399&quot;,&quot;899&quot;,&quot;344&quot;,&quot;448&quot;,&quot;489&quot;,&quot;349&quot;]},{&quot;name&quot;:&quot;377&quot;,&quot;members&quot;:[&quot;778&quot;,&quot;377&quot;,&quot;228&quot;,&quot;223&quot;,&quot;237&quot;,&quot;278&quot;]},{&quot;name&quot;:&quot;477&quot;,&quot;members&quot;:[&quot;779&quot;,&quot;477&quot;,&quot;229&quot;,&quot;224&quot;,&quot;247&quot;,&quot;279&quot;]},{&quot;name&quot;:&quot;144&quot;,&quot;members&quot;:[&quot;446&quot;,&quot;144&quot;,&quot;699&quot;,&quot;199&quot;,&quot;149&quot;,&quot;469&quot;]},{&quot;name&quot;:&quot;177&quot;,&quot;members&quot;:[&quot;177&quot;,&quot;677&quot;,&quot;122&quot;,&quot;226&quot;,&quot;267&quot;,&quot;127&quot;]},{&quot;name&quot;:&quot;114&quot;,&quot;members&quot;:[&quot;119&quot;,&quot;114&quot;,&quot;669&quot;,&quot;466&quot;,&quot;146&quot;,&quot;169&quot;]},{&quot;name&quot;:&quot;133&quot;,&quot;members&quot;:[&quot;336&quot;,&quot;133&quot;,&quot;688&quot;,&quot;188&quot;,&quot;138&quot;,&quot;368&quot;]},{&quot;name&quot;:&quot;233&quot;,&quot;members&quot;:[&quot;337&quot;,&quot;233&quot;,&quot;788&quot;,&quot;288&quot;,&quot;238&quot;,&quot;378&quot;]},{&quot;name&quot;:&quot;266&quot;,&quot;members&quot;:[&quot;266&quot;,&quot;667&quot;,&quot;112&quot;,&quot;117&quot;,&quot;167&quot;,&quot;126&quot;]},{&quot;name&quot;:&quot;244&quot;,&quot;members&quot;:[&quot;447&quot;,&quot;244&quot;,&quot;799&quot;,&quot;299&quot;,&quot;249&quot;,&quot;479&quot;]}];
 
-function digit(v){if(v===undefined||v===null||v===&#x27;&#x27;)return null;const n=parseInt(v,10);return Number.isFinite(n)?((n%10)+10)%10:null}
-function validPanna(v){if(v===undefined||v===null)return null;const s=String(v).trim();return /^\d{3}$/.test(s)?s:null}
+let cachedMarkets=[],cachedRecords=[];
+
+const digit=v=&gt;{if(v===undefined||v===null||v===&#x27;&#x27;)return null;const n=parseInt(v,10);return Number.isFinite(n)?((n%10)+10)%10:null};
+const validPanna=v=&gt;{if(v===undefined||v===null)return null;const s=String(v).trim();return /^\d{3}$/.test(s)?s:null};
+const pannaAnk=p=&gt;validPanna(p)?((+p[0]+ +p[1]+ +p[2])%10):null;
 function timeMin(v){const m=String(v||&#x27;&#x27;).trim().match(/(\d{1,2})\s*[:.]\s*(\d{2})\s*(AM|PM)?/i);if(!m)return 1439;let h=Number(m[1]),min=Number(m[2]);const ap=(m[3]||&#x27;&#x27;).toUpperCase();if(ap===&#x27;PM&#x27;&amp;&amp;h&lt;12)h+=12;if(ap===&#x27;AM&#x27;&amp;&amp;h===12)h=0;return h*60+min}
-function format12(v){const m=String(v||&#x27;&#x27;).trim().match(/(\d{1,2})\s*[:.]\s*(\d{2})/);if(!m)return v||&#x27;--:--&#x27;;let h=Number(m[1]),min=m[2],ap=h&gt;=12?&#x27;PM&#x27;:&#x27;AM&#x27;;return `${h%12||12}:${min} ${ap}`}
 function todayKey(){const d=new Date();return d.getFullYear()+&#x27;-&#x27;+String(d.getMonth()+1).padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+String(d.getDate()).padStart(2,&#x27;0&#x27;)}
 function dateKey(v){if(v&amp;&amp;typeof v.toDate===&#x27;function&#x27;)v=v.toDate();if(v&amp;&amp;typeof v.seconds===&#x27;number&#x27;)v=new Date(v.seconds*1000);if(v instanceof Date&amp;&amp;!isNaN(v))return v.getFullYear()+&#x27;-&#x27;+String(v.getMonth()+1).padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+String(v.getDate()).padStart(2,&#x27;0&#x27;);const s=String(v||&#x27;&#x27;).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+&#x27;-&#x27;+m[2].padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+m[3].padStart(2,&#x27;0&#x27;);m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(m)return m[3]+&#x27;-&#x27;+m[2].padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+m[1].padStart(2,&#x27;0&#x27;);const d=new Date(s);return isNaN(d)?&#x27;&#x27;:d.getFullYear()+&#x27;-&#x27;+String(d.getMonth()+1).padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+String(d.getDate()).padStart(2,&#x27;0&#x27;)}
 function dateMs(k){const [y,m,d]=k.split(&#x27;-&#x27;).map(Number);return new Date(y,m-1,d).getTime()}
-function shiftDateKey(k,days){const d=new Date(dateMs(k));d.setDate(d.getDate()+days);return d.getFullYear()+&#x27;-&#x27;+String(d.getMonth()+1).padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+String(d.getDate()).padStart(2,&#x27;0&#x27;)}
 function isWorking(m,k){if(!k||!m)return false;const day=new Date(dateMs(k)).getDay();return !Array.isArray(m.workingDays)||m.workingDays.length===0?true:m.workingDays.map(Number).includes(day)}
 function ordered(rows){return rows.slice().sort((a,b)=&gt;dateMs(dateKey(a.date))-dateMs(dateKey(b.date))||timeMin(a.openTime)-timeMin(b.openTime)||String(a.marketName||&#x27;&#x27;).localeCompare(String(b.marketName||&#x27;&#x27;)))}
 
-function makeStats(history){
+function makeDigitStats(history){
   const n=history.length;
-  const a=Object.fromEntries(Array.from({length:10},(_,i)=&gt;[String(i),{jodi:String(i),occ:[],count:0,currentDelay:n,maxDelay:0}]));
+  const a=Object.fromEntries(Array.from({length:10},(_,i)=&gt;[String(i),{digit:String(i),occ:[],count:0,currentDelay:n,maxDelay:0}]));
   history.forEach((d,i)=&gt;{a[String(d)].occ.push(i);a[String(d)].count++});
   Object.values(a).forEach(x=&gt;{
-    const o=x.occ;x.currentDelay=o.length?n-1-o[o.length-1]:n;
+    const o=x.occ;
+    x.currentDelay=o.length?n-1-o[o.length-1]:n;
     const gaps=o.length?[o[0]]:[n];
     for(let i=1;i&lt;o.length;i++)gaps.push(o[i]-o[i-1]-1);
     if(o.length)gaps.push(n-1-o[o.length-1]);
     x.maxDelay=Math.max(0,...gaps);
   });
-  return a;
-}
-function topThree(history){
-  return Object.values(makeStats(history))
-    .sort((a,b)=&gt;b.currentDelay-a.currentDelay||b.maxDelay-a.maxDelay||b.count-a.count||a.jodi.localeCompare(b.jodi))
-    .slice(0,3).map(x=&gt;x.jodi);
+  return Object.values(a).sort((x,y)=&gt;y.currentDelay-x.currentDelay||y.maxDelay-x.maxDelay||y.count-x.count||x.digit.localeCompare(y.digit));
 }
 
-// Top 2 Combined Cut Jodi groups for a given open ank set or overall market rows
-function topCutJodisForMarket(rows, preferredOpenDigits){
-  const completed=rows.map(r=&gt;{const o=digit(r.openAnk),c=digit(r.closeAnk);return o===null||c===null?null:`${o}${c}`}).filter(Boolean);
-  const n=completed.length;
-  const groups=[];
-  for(let o=0;o&lt;=9;o++){
-    for(let c=0;c&lt;=4;c++){
-      const j1=`${o}${c}`,j2=`${o}${c+5}`;
-      let d=0;for(let i=n-1;i&gt;=0;i--){if(completed[i]===j1||completed[i]===j2)break;d++;}
-      groups.push({label:`${j1}–${j2}`,j1,j2,openDigit:o,delay:d});
-    }
-  }
-  const filtered=preferredOpenDigits&amp;&amp;preferredOpenDigits.length
-    ? groups.filter(g=&gt;preferredOpenDigits.includes(String(g.openDigit)))
-    : groups;
-  const pool=filtered.length?filtered:groups;
-  return pool.sort((a,b)=&gt;b.delay-a.delay||a.label.localeCompare(b.label)).slice(0,2);
-}
-
-
-// Open-Anchored Conditional Close Selection Engine
-function buildCloseRecommendations(rows, openDigitVal, closeTop, openCutPairs){
-  const completed = rows.map(r =&gt; {
-    const o = digit(r.openAnk), c = digit(r.closeAnk);
-    return (o === null || c === null) ? null : { o, c, jodi: `${o}${c}` };
+// Most delayed Combined Cut Jodi for the #1 highest-delayed digit
+function mostDelayedCutJodiForDigit(rows, primaryDigit){
+  const completed=rows.map(r=&gt;{
+    const o=digit(r.openAnk),c=digit(r.closeAnk);
+    return (o===null||c===null)?null:`${o}${c}`;
   }).filter(Boolean);
-  const n = completed.length;
-
-  // 1. Overdue Total &amp; Difference digits
-  const totalDelay = Array(10).fill(n), diffDelay = Array(10).fill(n);
-  for (let d = 0; d &lt;= 9; d++) {
-    const tIdx = completed.map((x, i) =&gt; ((x.o + x.c) % 10 === d ? i : -1)).filter(i =&gt; i &gt;= 0);
-    const dfIdx = completed.map((x, i) =&gt; ((x.c - x.o + 10) % 10 === d ? i : -1)).filter(i =&gt; i &gt;= 0);
-    totalDelay[d] = tIdx.length ? n - 1 - tIdx.at(-1) : n;
-    diffDelay[d] = dfIdx.length ? n - 1 - dfIdx.at(-1) : n;
+  const n=completed.length;
+  const d=Number(primaryDigit);
+  const list=[];
+  for(let c=0;c&lt;=4;c++){
+    const j1=`${d}${c}`,j2=`${d}${c+5}`;
+    let delay=0;
+    for(let i=n-1;i&gt;=0;i--){if(completed[i]===j1||completed[i]===j2)break;delay++;}
+    let hits=0;
+    completed.forEach(j=&gt;{if(j===j1||j===j2)hits++;});
+    list.push({label:`${j1}–${j2}`,j1,j2,delay,hits});
   }
-  const bestTotal = totalDelay.map((d, k) =&gt; ({ k, d })).sort((a, b) =&gt; b.d - a.d)[0]?.k ?? 0;
-  const bestDiff  = diffDelay.map((d, k) =&gt; ({ k, d })).sort((a, b) =&gt; b.d - a.d)[0]?.k ?? 0;
-
-  // 2. Parity bias (OO / OE / EO / EE)
-  const openIsOdd = openDigitVal !== null &amp;&amp; (openDigitVal % 2 === 1);
-  const parityKeys = openIsOdd ? [&#x27;OO&#x27;, &#x27;OE&#x27;] : [&#x27;EO&#x27;, &#x27;EE&#x27;];
-  const pStats = parityKeys.map(pk =&gt; {
-    const idxs = completed.map((x, i) =&gt; {
-      const p = (x.o % 2 ? &#x27;O&#x27; : &#x27;E&#x27;) + (x.c % 2 ? &#x27;O&#x27; : &#x27;E&#x27;);
-      return p === pk ? i : -1;
-    }).filter(i =&gt; i &gt;= 0);
-    const d = idxs.length ? n - 1 - idxs.at(-1) : n;
-    return { pk, d, hits: idxs.length };
-  }).sort((a, b) =&gt; b.d - a.d);
-  const preferredParity = pStats[0]?.pk || (openIsOdd ? &#x27;OE&#x27; : &#x27;EO&#x27;);
-
-  // 3. Score candidate close digits (0-9) when Open is known
-  const candidates = [];
-  if (openDigitVal !== null) {
-    const cutAnchor = (openDigitVal + 5) % 10;
-    for (let c = 0; c &lt;= 9; c++) {
-      const jodi = `${openDigitVal}${c}`;
-      const jIdx = completed.map((x, i) =&gt; (x.jodi === jodi ? i : -1)).filter(i =&gt; i &gt;= 0);
-      const jDelay = jIdx.length ? n - 1 - jIdx.at(-1) : n;
-      const p = (openDigitVal % 2 ? &#x27;O&#x27; : &#x27;E&#x27;) + (c % 2 ? &#x27;O&#x27; : &#x27;E&#x27;);
-      const tDig = (openDigitVal + c) % 10;
-      const dfDig = (c - openDigitVal + 10) % 10;
-      let score = jDelay * 1.2;
-      if (c === openDigitVal || c === cutAnchor) score += 25;
-      if (closeTop.includes(String(c))) score += 20;
-      if (p === preferredParity) score += 12;
-      if (tDig === bestTotal) score += 10;
-      if (dfDig === bestDiff) score += 10;
-      candidates.push({ c: String(c), jodi, jDelay, score, parity: p });
-    }
-  }
-  candidates.sort((a, b) =&gt; b.score - a.score || b.jDelay - a.jDelay);
-  const topCloseJodis = candidates.slice(0, 3);
-  const cutPairs = openCutPairs &amp;&amp; openCutPairs.length ? openCutPairs : topCutJodisForMarket(rows, openDigitVal !== null ? [String(openDigitVal)] : closeTop);
-
-  return {
-    openDigitVal,
-    cutAnchor: openDigitVal !== null ? (openDigitVal + 5) % 10 : null,
-    preferredParity,
-    bestTotal,
-    bestDiff,
-    topCloseJodis,
-    cutPairs
-  };
+  return list.sort((a,b)=&gt;b.delay-a.delay||a.hits-b.hits||a.label.localeCompare(b.label))[0];
 }
 
-// Top delayed 8-panna family matching top ank for OPEN or CLOSE side
-function topPanelFamilyForMarket(rows, targetDigits, side=&#x27;open&#x27;){
+// High-hit historical Family Panna groups (lower priority than Ank/Cut Jodi)
+// Filters to top historical hit groups first, then picks the most delayed one.
+function mostDelayedFamilyPanna(rows, side=&#x27;open&#x27;, targetDigits=[]){
   const pannas=rows.map(r=&gt;validPanna(side===&#x27;close&#x27;?r.closePana:r.openPana)).filter(Boolean);
   const n=pannas.length;
-  const scored=FAMILY_PANNA.map(f=&gt;{
-    let d=0;for(let i=n-1;i&gt;=0;i--){if(f.members.includes(pannas[i]))break;d++;}
-    const matchingPannas=f.members.filter(p=&gt;targetDigits.includes(String((+p[0]+ +p[1]+ +p[2])%10)));
-    return {...f,delay:d,matchingPannas:matchingPannas.length?matchingPannas:f.members.slice(0,4)};
+  const scored=GROUPS.map(g=&gt;{
+    let delay=0;
+    for(let i=n-1;i&gt;=0;i--){if(g.members.includes(pannas[i]))break;delay++;}
+    let hits=0;
+    pannas.forEach(p=&gt;{if(g.members.includes(p))hits++;});
+    const hitRate=n&gt;0?(hits/n):0;
+    const hasTarget=targetDigits.length?g.members.some(p=&gt;targetDigits.includes(String(pannaAnk(p)))):true;
+    return {...g,delay,hits,hitRate,hasTarget};
   });
-  return scored.sort((a,b)=&gt;b.delay-a.delay)[0];
+
+  // Rank groups by historical hit count (highest pass frequency first)
+  const byHits=scored.slice().sort((a,b)=&gt;b.hits-a.hits||b.delay-a.delay||a.name.localeCompare(b.name));
+  const topHitCutoff=Math.max(1,Math.ceil(byHits.length*0.35)); // Top ~12 most frequent family groups
+  const highPassSet=new Set(byHits.slice(0,topHitCutoff).map(g=&gt;g.name));
+
+  let pool=scored.filter(g=&gt;highPassSet.has(g.name)&amp;&amp;g.hasTarget);
+  if(!pool.length)pool=scored.filter(g=&gt;highPassSet.has(g.name));
+  if(!pool.length)pool=scored.filter(g=&gt;g.hasTarget);
+  if(!pool.length)pool=scored;
+
+  const pick=pool.sort((a,b)=&gt;b.delay-a.delay||b.hits-a.hits||a.name.localeCompare(b.name))[0];
+  pick.totalGroups=GROUPS.length;
+  pick.topHitPoolCount=highPassSet.size;
+  return pick;
 }
 
-function build(){
-  const markets=cachedMarkets.slice().sort((a,b)=&gt;timeMin(a.openTime)-timeMin(b.openTime)||String(a.name).localeCompare(String(b.name)));
-  const marketOrder=new Map(markets.map((m,i)=&gt;[m.name,i]));
-  const byMarket={};markets.forEach(m=&gt;byMarket[m.name]=[]);
-  cachedRecords.forEach(r=&gt;{
-    if(byMarket[r.marketName]){
-      const k=dateKey(r.date);
-      if(k&amp;&amp;isWorking(markets.find(m=&gt;m.name===r.marketName),k))byMarket[r.marketName].push({...r,_date:k});
-    }
-  });
-  Object.keys(byMarket).forEach(k=&gt;byMarket[k]=ordered(byMarket[k]));
+// Conditional Close Possibilities after Open is entered in Logger
+function getConditionalClose(rows, openAnkVal){
+  const completed=rows.map(r=&gt;{
+    const o=digit(r.openAnk),c=digit(r.closeAnk);
+    return (o===null||c===null)?null:{o,c,jodi:`${o}${c}`};
+  }).filter(Boolean);
+  const n=completed.length;
 
-  const events=[];
-  markets.forEach(m=&gt;{
-    const rows=byMarket[m.name],histOpen=[],histClose=[];
-    rows.forEach(r=&gt;{
-      const o=digit(r.openAnk),c=digit(r.closeAnk),openTime=timeMin(m.openTime),closeTime=timeMin(m.closeTime||m.openTime);
-      const ot=topThree(histOpen),ct=topThree(histClose);
-      if(o!==null)events.push({date:r._date,sequenceDate:r._date,time:openTime,market:m.name,marketOrder:marketOrder.get(m.name)||0,side:&#x27;open&#x27;,top:ot,actual:String(o),hit:ot.includes(String(o)),record:r});
-      if(c!==null){
-        const closeDate=(closeTime&lt;openTime&amp;&amp;openTime!==1439&amp;&amp;closeTime!==1439)?shiftDateKey(r._date,1):r._date;
-        events.push({date:r._date,sequenceDate:closeDate,time:closeTime,market:m.name,marketOrder:marketOrder.get(m.name)||0,side:&#x27;close&#x27;,top:ct,actual:String(c),hit:ct.includes(String(c)),record:r});
-      }
-      if(o!==null)histOpen.push(o);if(c!==null)histClose.push(c);
-    });
-  });
+  // Historical Close digit delays
+  const closeHist=rows.map(r=&gt;digit(r.closeAnk)).filter(v=&gt;v!==null);
+  const closeStatsMap=Object.fromEntries(makeDigitStats(closeHist).map(x=&gt;[x.digit,x]));
 
-  events.sort((a,b)=&gt;dateMs(a.sequenceDate)-dateMs(b.sequenceDate)||a.time-b.time||a.marketOrder-b.marketOrder||(a.side===b.side?0:(a.side===&#x27;open&#x27;?-1:1)));
-  let openStreak=0,closeStreak=0,combinedStreak=0;const eventMap=new Map();
-  events.forEach(e=&gt;{
-    if(e.side===&#x27;open&#x27;)openStreak=e.hit?0:openStreak+1;else closeStreak=e.hit?0:closeStreak+1;
-    combinedStreak=e.hit?0:combinedStreak+1;
-    e.openStreak=openStreak;e.closeStreak=closeStreak;e.combinedStreak=combinedStreak;
-    e.combinedReady=combinedStreak&gt;=5;
-    eventMap.set(e.market+&#x27;|&#x27;+e.date+&#x27;|&#x27;+e.side,e);
-  });
-  return {markets,byMarket,events,eventMap,openStreak,closeStreak,combinedStreak};
-}
-
-function getPlanNumbers(){
-  const baseBudget=Math.max(100,Number($(&#x27;budgetInput&#x27;).value)||1000);
-  const mode=$(&#x27;stepMode&#x27;).value;
-  const maxCap=Number($(&#x27;maxCap&#x27;).value)||3;
-  const lockPct=Number($(&#x27;lockRule&#x27;).value)||50;
-  const streak=computed?Math.max(computed.openStreak,computed.closeStreak,computed.combinedStreak):0;
-
-  let step=1;
-  if(mode===&#x27;CAPPED&#x27;){
-    if(streak&gt;=7)step=Math.min(maxCap,3);
-    else if(streak&gt;=5)step=Math.min(maxCap,2);
-    else step=1;
+  // Overdue Total &amp; Difference
+  const totalDel=Array(10).fill(n),diffDel=Array(10).fill(n);
+  for(let d=0;d&lt;=9;d++){
+    const ti=completed.map((x,i)=&gt;((x.o+x.c)%10===d?i:-1)).filter(i=&gt;i&gt;=0);
+    const di=completed.map((x,i)=&gt;((x.c-x.o+10)%10===d?i:-1)).filter(i=&gt;i&gt;=0);
+    totalDel[d]=ti.length?n-1-ti.at(-1):n;
+    diffDel[d]=di.length?n-1-di.at(-1):n;
   }
-  const mult=step===1?1:step===2?1.5:step===3?2:2.5;
-  // Normalize total session exposure inside baseBudget so user never over-exposes
-  const activeUnit=Math.round((baseBudget / (mode===&#x27;CAPPED&#x27;?2.5:1)) * mult);
-  const dTotal=Math.round(activeUnit*0.60);
-  const jTotal=Math.round(activeUnit*0.25);
-  const pTotal=Math.max(10,activeUnit-dTotal-jTotal);
+  const topTotal=totalDel.map((d,k)=&gt;({k,d})).sort((a,b)=&gt;b.d-a.d)[0]?.k??0;
+  const topDiff=diffDel.map((d,k)=&gt;({k,d})).sort((a,b)=&gt;b.d-a.d)[0]?.k??0;
 
-  return {
-    baseBudget,mode,maxCap,lockPct,step,mult,activeUnit,
-    dTotal,dEach:Math.max(10,Math.floor(dTotal/3)),
-    jTotal,jEach:Math.max(5,Math.floor(jTotal/4)),
-    pTotal,pEach:Math.max(5,Math.floor(pTotal/4))
-  };
-}
+  // Overdue Parity given Open parity
+  const openOdd=openAnkVal%2===1;
+  const pPair=openOdd?[&#x27;OO&#x27;,&#x27;OE&#x27;]:[&#x27;EO&#x27;,&#x27;EE&#x27;];
+  const bestParity=pPair.map(pk=&gt;{
+    const idxs=completed.map((x,i)=&gt;(((x.o%2?&#x27;O&#x27;:&#x27;E&#x27;)+(x.c%2?&#x27;O&#x27;:&#x27;E&#x27;))===pk?i:-1)).filter(i=&gt;i&gt;=0);
+    return {pk,d:idxs.length?n-1-idxs.at(-1):n};
+  }).sort((a,b)=&gt;b.d-a.d)[0]?.pk||(openOdd?&#x27;OE&#x27;:&#x27;EO&#x27;);
 
-function updatePlannerUI(){
-  if(!computed)return;
-  const p=getPlanNumbers();
-  $(&#x27;stepBadge&#x27;).textContent=p.mode===&#x27;FLAT&#x27;?&#x27;FLAT 1x&#x27;:&#x27;STEP &#x27;+p.step+&#x27; (&#x27;+p.mult+&#x27;x)&#x27;;
-  $(&#x27;digitAmt&#x27;).textContent=&#x27;₹&#x27;+p.dTotal;
-  $(&#x27;digitPer&#x27;).textContent=&#x27;₹&#x27;+p.dEach+&#x27; / Ank (3 Ank)&#x27;;
-  $(&#x27;jodiAmt&#x27;).textContent=&#x27;₹&#x27;+p.jTotal;
-  $(&#x27;jodiPer&#x27;).textContent=&#x27;₹&#x27;+p.jEach+&#x27; / Jodi (4 Jodi)&#x27;;
-  $(&#x27;panelAmt&#x27;).textContent=&#x27;₹&#x27;+p.pTotal;
-  $(&#x27;panelPer&#x27;).textContent=&#x27;₹&#x27;+p.pEach+&#x27; / Panna (4 Panna)&#x27;;
-  $(&#x27;plannerNote&#x27;).textContent=`કુલ ₹${p.baseBudget} બેંકરોલમાંથી હાલના round માટે ₹${p.activeUnit} (60% Digit + 25% Cut Jodi + 15% Panel). નિયમ: Open Hit → Close Flat Base; Open Miss → Capped Step (max ${p.maxCap}); Hit થાય તો ${p.lockPct}% Profit Lock.`;
+  const cutAnk=(openAnkVal+5)%10;
+  const scored=[];
+  for(let c=0;c&lt;=9;c++){
+    const jodi=`${openAnkVal}${c}`;
+    const ji=completed.map((x,i)=&gt;(x.jodi===jodi?i:-1)).filter(i=&gt;i&gt;=0);
+    const jDelay=ji.length?n-1-ji.at(-1):n;
+    const cDelay=closeStatsMap[String(c)]?.currentDelay??0;
+    const par=(openOdd?&#x27;O&#x27;:&#x27;E&#x27;)+(c%2?&#x27;O&#x27;:&#x27;E&#x27;);
+    const tot=(openAnkVal+c)%10;
+    const dif=(c-openAnkVal+10)%10;
 
-  // Top Signal Banner (What &amp; When)
-  const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
-  const td=todayKey();
-  const nextM=computed.markets.find(m=&gt;{
-    const rec=(computed.byMarket[m.name]||[]).find(r=&gt;r._date===td);
-    const openDone=rec&amp;&amp;digit(rec.openAnk)!==null;
-    const closeDone=rec&amp;&amp;digit(rec.closeAnk)!==null;
-    if(!openDone &amp;&amp; timeMin(m.openTime)&gt;=nowMin-15)return true;
-    if(openDone &amp;&amp; !closeDone &amp;&amp; timeMin(m.closeTime)&gt;=nowMin-15)return true;
-    return false;
-  }) || computed.markets[0];
+    let score=cDelay*1.5 + jDelay*0.6;
+    const reasons=[];
+    if(c===openAnkVal||c===cutAnk){score+=24;reasons.push(&#x27;Cut ±5&#x27;);}
+    if(par===bestParity){score+=14;reasons.push(bestParity);}
+    if(tot===topTotal){score+=12;reasons.push(&#x27;T&#x27;+tot);}
+    if(dif===topDiff){score+=12;reasons.push(&#x27;D&#x27;+dif);}
+    if(!reasons.length)reasons.push(&#x27;Close D&#x27;+cDelay);
 
-  const maxStreak=Math.max(computed.openStreak,computed.closeStreak,computed.combinedStreak);
-  const banner=$(&#x27;signalBanner&#x27;);
-  if(maxStreak&gt;=5){
-    banner.className=&#x27;signal-box signal-ready&#x27;;
-    $(&#x27;signalHead&#x27;).textContent=&#x27;✅ PLAY READY • HIGH DELAY WINDOW (&#x27;+maxStreak+&#x27; MISS)&#x27;;
-  }else if(maxStreak&gt;=3){
-    banner.className=&#x27;signal-box signal-watch&#x27;;
-    $(&#x27;signalHead&#x27;).textContent=&#x27;⚡ WATCH / BASE ENTRY (&#x27;+maxStreak+&#x27;/5 MISS)&#x27;;
-  }else{
-    banner.className=&#x27;signal-box signal-wait&#x27;;
-    $(&#x27;signalHead&#x27;).textContent=&#x27;⏳ WAIT / LOW STREAK (&#x27;+maxStreak+&#x27;/5 MISS — Flat Base Only)&#x27;;
+    scored.push({digit:String(c),jodi,cDelay,jDelay,score,reason:reasons.join(&#x27; • &#x27;)});
   }
-
-  if(nextM){
-    const rec=(computed.byMarket[nextM.name]||[]).find(r=&gt;r._date===td);
-    const openDone=rec&amp;&amp;digit(rec.openAnk)!==null;
-    const slot=!openDone?`OPEN (${format12(nextM.openTime)})`:`CLOSE (${format12(nextM.closeTime)})`;
-    $(&#x27;signalTime&#x27;).textContent=`NEXT: ${nextM.name} • ${slot}`;
-    const mRows=computed.byMarket[nextM.name]||[];
-    const oTop=topThree(mRows.map(r=&gt;digit(r.openAnk)).filter(v=&gt;v!==null));
-    const cTop=topThree(mRows.map(r=&gt;digit(r.closeAnk)).filter(v=&gt;v!==null));
-    const oPan=topPanelFamilyForMarket(mRows,oTop,&#x27;open&#x27;).matchingPannas.slice(0,3).join(&#x27;, &#x27;);
-    const cPan=topPanelFamilyForMarket(mRows,cTop,&#x27;close&#x27;).matchingPannas.slice(0,3).join(&#x27;, &#x27;);
-    $(&#x27;signalBody&#x27;).textContent=`ક્યારે રમવું: ${nextM.name} ના ${slot} પહેલાં • OPEN Ank: [${oTop.join(&#x27;, &#x27;)}] (Panna: ${oPan}) | CLOSE Ank: [${cTop.join(&#x27;, &#x27;)}] (Panna: ${cPan}) • Amount: ₹${p.dEach}/Ank, ₹${p.jEach}/Jodi, ₹${p.pEach}/Panna.`;
-  }
-}
-
-function setSummary(selectedDate=&#x27;&#x27;){
-  const c=computed;if(!c)return;
-  let open=c.openStreak,close=c.closeStreak,combined=c.combinedStreak;
-  if(selectedDate){
-    const upto=c.events.filter(e=&gt;e.date&lt;=selectedDate);
-    const oe=upto.filter(e=&gt;e.side===&#x27;open&#x27;).at(-1),ce=upto.filter(e=&gt;e.side===&#x27;close&#x27;).at(-1),last=upto.at(-1);
-    open=oe?oe.openStreak:0;close=ce?ce.closeStreak:0;combined=last?last.combinedStreak:0;
-  }
-  [[&#x27;open&#x27;,open],[&#x27;close&#x27;,close],[&#x27;combined&#x27;,combined]].forEach(([side,n])=&gt;{
-    $(side+&#x27;Count&#x27;).textContent=n+&#x27; / 5&#x27;;
-    const ready=n&gt;=5;
-    $(side+&#x27;Ready&#x27;).textContent=ready?&#x27;✓ READY&#x27;:&#x27;WAITING&#x27;;
-    $(side+&#x27;Ready&#x27;).className=&#x27;text-[9px] font-black &#x27;+(ready?&#x27;ready&#x27;:&#x27;waiting&#x27;);
-  });
-}
-
-function makeSide(label,top,event,nextStreak){
-  const side=document.createElement(&#x27;div&#x27;);side.className=&#x27;side&#x27;;
-  const tone=!event?&#x27;na&#x27;:event.hit?&#x27;hit&#x27;:&#x27;miss&#x27;;
-  const l=document.createElement(&#x27;div&#x27;);l.className=&#x27;row-label &#x27;+tone;
-  l.innerHTML=`&lt;span&gt;${label} TOP 3&lt;/span&gt;&lt;span&gt;${nextStreak&gt;=5?&#x27;READY&#x27;:&#x27;MISS &#x27;+nextStreak+&#x27;/5&#x27;}&lt;/span&gt;`;
-  const box=document.createElement(&#x27;div&#x27;);box.className=&#x27;digits&#x27;;
-  top.forEach(n=&gt;{const b=document.createElement(&#x27;span&#x27;);b.className=&#x27;digit &#x27;+tone;b.textContent=n;box.appendChild(b)});
-  side.append(l,box);return side;
-}
-
-function cardFor(m,rows){
-  const card=document.createElement(&#x27;article&#x27;);card.className=&#x27;market&#x27;;
-  const td=todayKey(),now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
-  const todayRec=rows.find(r=&gt;r._date===td);
-  const openDone=todayRec&amp;&amp;digit(todayRec.openAnk)!==null;
-  const closeDone=todayRec&amp;&amp;digit(todayRec.closeAnk)!==null;
-
-  let whenText=&#x27;UPCOMING&#x27;,pillCls=&#x27;when-pill&#x27;;
-  if(openDone&amp;&amp;closeDone){whenText=&#x27;✓ COMPLETED TODAY&#x27;;pillCls=&#x27;when-pill done&#x27;;}
-  else if(openDone&amp;&amp;!closeDone){whenText=&#x27;🎯 PLAY CLOSE BEFORE &#x27;+format12(m.closeTime);pillCls=&#x27;when-pill live&#x27;;}
-  else if(nowMin&lt;=timeMin(m.openTime)){whenText=&#x27;🎯 PLAY OPEN BEFORE &#x27;+format12(m.openTime);pillCls=&#x27;when-pill live&#x27;;}
-  else{whenText=&#x27;OPEN PASSED • PLAY CLOSE &#x27;+format12(m.closeTime);pillCls=&#x27;when-pill&#x27;;}
-
-  const head=document.createElement(&#x27;div&#x27;);
-  head.className=&#x27;market-head&#x27;+(pillCls.includes(&#x27;live&#x27;)?&#x27; next-up&#x27;:&#x27;&#x27;);
-  head.innerHTML=`&lt;div&gt;&lt;div class=&quot;market-title&quot;&gt;${m.name}&lt;/div&gt;&lt;div class=&quot;market-hours&quot;&gt;OPEN ${format12(m.openTime)} • CLOSE ${format12(m.closeTime)} • ${rows.length} Games&lt;/div&gt;&lt;/div&gt;&lt;span class=&quot;${pillCls}&quot;&gt;${whenText}&lt;/span&gt;`;
-  card.appendChild(head);
-
-  const histOpen=rows.map(r=&gt;digit(r.openAnk)).filter(v=&gt;v!==null);
-  const histClose=rows.map(r=&gt;digit(r.closeAnk)).filter(v=&gt;v!==null);
-  const openTop=topThree(histOpen),closeTop=topThree(histClose);
-  const oe=computed.events.filter(e=&gt;e.market===m.name&amp;&amp;e.side===&#x27;open&#x27;).at(-1)||null;
-  const ce=computed.events.filter(e=&gt;e.market===m.name&amp;&amp;e.side===&#x27;close&#x27;).at(-1)||null;
-
-  const sideRow=document.createElement(&#x27;div&#x27;);sideRow.className=&#x27;side-by-side&#x27;;
-  sideRow.append(makeSide(&#x27;OPEN&#x27;,openTop,oe,computed.openStreak),makeSide(&#x27;CLOSE&#x27;,closeTop,ce,computed.closeStreak));
-  card.appendChild(sideRow);
-
-  // Actionable Recommendation Strip (Both OPEN &amp; CLOSE Ank + Panna + Cut Jodi)
-  const p=getPlanNumbers();
-  const openCutPairs=topCutJodisForMarket(rows,openTop);
-  const closeCutPairs=topCutJodisForMarket(rows,openDone?[String(digit(todayRec.openAnk))]:closeTop);
-  const openPanelFam=topPanelFamilyForMarket(rows,openTop,&#x27;open&#x27;);
-  const closePanelFam=topPanelFamilyForMarket(rows,closeTop,&#x27;close&#x27;);
-
-  const rec=document.createElement(&#x27;div&#x27;);rec.className=&#x27;rec-strip&#x27;;
-  rec.innerHTML=`
-    &lt;div class=&quot;rec-item&quot; style=&quot;${!openDone?&#x27;border-color:#6366f1;background:#eef2ff55&#x27;:&#x27;&#x27;}&quot;&gt;
-      &lt;div class=&quot;rec-k&quot;&gt;🟢 OPEN ANK &amp;amp; PANNA ${openDone?&#x27;(DONE: &#x27;+(todayRec.openPana||digit(todayRec.openAnk))+&#x27;)&#x27;:&#x27;(NEXT)&#x27;}&lt;/div&gt;
-      &lt;div class=&quot;rec-v&quot;&gt;Ank: &lt;b&gt;${openTop.join(&#x27; • &#x27;)}&lt;/b&gt; (₹${p.dEach}/ank)&lt;/div&gt;
-      &lt;div class=&quot;rec-v&quot; style=&quot;color:#4338ca&quot;&gt;Panna (#${openPanelFam.name}): &lt;b&gt;${openPanelFam.matchingPannas.slice(0,4).join(&#x27; • &#x27;)}&lt;/b&gt; (₹${p.pEach})&lt;/div&gt;
-    &lt;/div&gt;
-    &lt;div class=&quot;rec-item&quot; style=&quot;${openDone&amp;&amp;!closeDone?&#x27;border-color:#e11d48;background:#fff1f255&#x27;:&#x27;&#x27;}&quot;&gt;
-      &lt;div class=&quot;rec-k&quot;&gt;🔴 CLOSE ANK &amp;amp; PANNA ${closeDone?&#x27;(DONE: &#x27;+(todayRec.closePana||digit(todayRec.closeAnk))+&#x27;)&#x27;:&#x27;&#x27;}&lt;/div&gt;
-      &lt;div class=&quot;rec-v&quot;&gt;Ank: &lt;b&gt;${closeTop.join(&#x27; • &#x27;)}&lt;/b&gt; (₹${p.dEach}/ank)&lt;/div&gt;
-      &lt;div class=&quot;rec-v&quot; style=&quot;color:#be123c&quot;&gt;Panna (#${closePanelFam.name}): &lt;b&gt;${closePanelFam.matchingPannas.slice(0,4).join(&#x27; • &#x27;)}&lt;/b&gt; (₹${p.pEach})&lt;/div&gt;
-      ${openDone ? (()=&gt;{
-        const oDig=digit(todayRec.openAnk);
-        const cr=buildCloseRecommendations(rows,oDig,closeTop,closeCutPairs);
-        const jStr=cr.topCloseJodis.map(x=&gt;`${x.jodi}(D${x.jDelay})`).join(&#x27; • &#x27;);
-        return `&lt;div class=&quot;rec-v&quot; style=&quot;color:#0f172a;margin-top:3px;font-size:9px&quot;&gt;Best Close Jodi: &lt;b&gt;${jStr}&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;rec-v&quot; style=&quot;color:#64748b;font-size:8px&quot;&gt;Cut ${oDig}/${cr.cutAnchor} • Parity ${cr.preferredParity} • T${cr.bestTotal}/D${cr.bestDiff}&lt;/div&gt;`;
-      })() : `&lt;div class=&quot;rec-v&quot; style=&quot;color:#64748b;font-size:8px;margin-top:2px&quot;&gt;Open આવ્યા પછી Cut ±5, Parity &amp;amp; Total/Diff Close Jodi બનશે&lt;/div&gt;`}
-    &lt;/div&gt;
-    &lt;div class=&quot;rec-item&quot;&gt;
-      &lt;div class=&quot;rec-k&quot;&gt;🔗 CUT JODI (₹${p.jEach}/Jodi)&lt;/div&gt;
-      &lt;div class=&quot;rec-v&quot;&gt;Open-based: &lt;b&gt;${openCutPairs.map(g=&gt;`${g.label}(D${g.delay})`).join(&#x27;, &#x27;)}&lt;/b&gt;&lt;/div&gt;
-      &lt;div class=&quot;rec-v&quot; style=&quot;color:#9a3412&quot;&gt;Close-based: &lt;b&gt;${closeCutPairs.map(g=&gt;`${g.label}(D${g.delay})`).join(&#x27;, &#x27;)}&lt;/b&gt;&lt;/div&gt;
-    &lt;/div&gt;
-  `;
-  card.appendChild(rec);
-  return card;
+  scored.sort((a,b)=&gt;b.score-a.score||b.cDelay-a.cDelay);
+  const top3Close=scored.slice(0,3);
+  const closeDigits=top3Close.map(x=&gt;x.digit);
+  const closeFamily=mostDelayedFamilyPanna(rows,&#x27;close&#x27;,closeDigits);
+  return {top3Close,closeFamily,cutAnk,bestParity,topTotal,topDiff};
 }
 
 function render(){
-  updatePlannerUI();
-  const root=$(&#x27;markets&#x27;);root.innerHTML=&#x27;&#x27;;
-  const filter=$(&#x27;marketFilter&#x27;).value,view=$(&#x27;viewFilter&#x27;).value,selectedDate=$(&#x27;dateFilter&#x27;).value;
-  const ms=computed.markets.filter(m=&gt;filter===&#x27;ALL&#x27;||m.name===filter);
-  if(!ms.length){root.innerHTML=&#x27;&lt;div class=&quot;empty&quot;&gt;કોઈ માર્કેટ મળ્યું નથી.&lt;/div&gt;&#x27;;return}
+  const scope=$(&#x27;scopeSelect&#x27;).value;
+  const mSel=$(&#x27;marketSelect&#x27;);
+  mSel.style.display=scope===&#x27;SEPARATE&#x27;?&#x27;block&#x27;:&#x27;none&#x27;;
 
-  if(view===&#x27;history&#x27;){
-    let events=computed.events.filter(e=&gt;(filter===&#x27;ALL&#x27;||e.market===filter)&amp;&amp;(!selectedDate||e.date===selectedDate));
-    events=events.slice(-30).reverse();
-    if(!events.length){root.innerHTML=&#x27;&lt;div class=&quot;empty&quot;&gt;આ તારીખે કોઈ પરિણામ ઉપલબ્ધ નથી.&lt;/div&gt;&#x27;;return}
-    events.forEach(e=&gt;{
-      const row=document.createElement(&#x27;article&#x27;);row.className=&#x27;market&#x27;;
-      row.innerHTML=`&lt;div class=&quot;market-head&quot;&gt;&lt;div class=&quot;market-title&quot;&gt;${e.market} • ${e.side.toUpperCase()}&lt;/div&gt;&lt;span class=&quot;when-pill&quot;&gt;${e.date}&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;history&quot;&gt;&lt;span&gt;TOP 3: &lt;b&gt;${e.top.join(&#x27; / &#x27;)}&lt;/b&gt; • RESULT: &lt;b&gt;${e.actual}&lt;/b&gt;&lt;/span&gt;&lt;b style=&quot;color:${e.hit?&#x27;#15803d&#x27;:&#x27;#b91c1c&#x27;}&quot;&gt;${e.hit?&#x27;HIT (RESET)&#x27;:&#x27;MISS (&#x27;+(e.side===&#x27;open&#x27;?e.openStreak:e.closeStreak)+&#x27;)&#x27;}&lt;/b&gt;&lt;/div&gt;`;
-      root.appendChild(row);
-    });
+  const activeMap=new Map(cachedMarkets.map(m=&gt;[m.name,m]));
+  let rows=cachedRecords.filter(r=&gt;{
+    const m=activeMap.get(r.marketName);
+    if(!m)return false;
+    const k=dateKey(r.date);
+    return k&amp;&amp;isWorking(m,k);
+  }).map(r=&gt;({...r,_date:dateKey(r.date),openTime:r.openTime||activeMap.get(r.marketName)?.openTime||&#x27;00:00&#x27;}));
+
+  let chosenMarket=null;
+  if(scope===&#x27;SEPARATE&#x27;){
+    chosenMarket=mSel.value||cachedMarkets[0]?.name||&#x27;&#x27;;
+    rows=rows.filter(r=&gt;r.marketName===chosenMarket);
+  }
+  rows=ordered(rows);
+
+  const area=$(&#x27;contentArea&#x27;);
+  if(!rows.length){
+    area.innerHTML=&#x27;&lt;div class=&quot;card empty&quot;&gt;આ પસંદગી માટે કોઈ રેકોર્ડ મળ્યો નથી.&lt;/div&gt;&#x27;;
     return;
   }
-  ms.forEach(m=&gt;root.appendChild(cardFor(m,computed.byMarket[m.name]||[])));
+
+  // Determine active side for Open/Close Top 3:
+  // In Separate mode, if today&#x27;s Open is already entered and Close is pending, show Close Top 3; otherwise Open Top 3.
+  // In All Merged mode, use OTC (all Open + Close digits combined) or Open stream to pick Top 3 Playable Digits.
+  const td=todayKey();
+  let todayRec=null;
+  if(scope===&#x27;SEPARATE&#x27;){
+    todayRec=rows.filter(r=&gt;r._date===td).at(-1)||null;
+  }else{
+    // Latest today record that has Open entered but Close pending
+    const todayOpenOnly=rows.filter(r=&gt;r._date===td &amp;&amp; digit(r.openAnk)!==null &amp;&amp; digit(r.closeAnk)===null);
+    todayRec=todayOpenOnly.at(-1)||null;
+  }
+
+  const openEntered=todayRec &amp;&amp; digit(todayRec.openAnk)!==null;
+  const closeEntered=todayRec &amp;&amp; digit(todayRec.closeAnk)!==null;
+
+  let digitStream=[];
+  let sideLabel=&#x27;OPEN STREAM&#x27;;
+  if(scope===&#x27;SEPARATE&#x27;){
+    if(openEntered &amp;&amp; !closeEntered){
+      digitStream=rows.map(r=&gt;digit(r.closeAnk)).filter(v=&gt;v!==null);
+      sideLabel=&#x27;CLOSE STREAM&#x27;;
+    }else{
+      digitStream=rows.map(r=&gt;digit(r.openAnk)).filter(v=&gt;v!==null);
+      sideLabel=&#x27;OPEN STREAM&#x27;;
+    }
+  }else{
+    rows.forEach(r=&gt;{
+      const o=digit(r.openAnk),c=digit(r.closeAnk);
+      if(o!==null)digitStream.push(o);
+      if(c!==null)digitStream.push(c);
+    });
+    sideLabel=&#x27;ALL MERGED (OTC)&#x27;;
+  }
+
+  const rankedDigits=makeDigitStats(digitStream);
+  const top3=rankedDigits.slice(0,3);
+  const mostDelayedDigit=top3[0];
+  const cutJodi=mostDelayedCutJodiForDigit(rows, mostDelayedDigit.digit);
+  const pannaSide=(scope===&#x27;SEPARATE&#x27; &amp;&amp; openEntered &amp;&amp; !closeEntered)?&#x27;close&#x27;:&#x27;open&#x27;;
+  const familyPanna=mostDelayedFamilyPanna(rows, pannaSide, [mostDelayedDigit.digit]);
+
+  // Build HTML
+  let html=&#x27;&#x27;;
+
+  // 1. TOP 3 PLAYABLE DIGITS
+  html+=`
+  &lt;section class=&quot;card&quot;&gt;
+    &lt;div class=&quot;sec-head&quot;&gt;
+      &lt;div class=&quot;sec-title&quot;&gt;1️⃣ PLAYABLE TOP 3 DIGITS&lt;/div&gt;
+      &lt;span class=&quot;pill&quot;&gt;${sideLabel}&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;digit-row&quot;&gt;
+      ${top3.map((x,idx)=&gt;`
+        &lt;div class=&quot;d-box ${idx===0?&#x27;top1&#x27;:&#x27;&#x27;}&quot;&gt;
+          &lt;div class=&quot;d-num&quot;&gt;${x.digit}&lt;/div&gt;
+          &lt;div class=&quot;d-tag&quot;&gt;${idx===0?&#x27;🔥 MAX DELAYED&#x27;:&#x27;#&#x27;+(idx+1)} • D ${x.currentDelay}&lt;/div&gt;
+          &lt;div class=&quot;d-tag&quot;&gt;MAX ${x.maxDelay} • H ${x.count}&lt;/div&gt;
+        &lt;/div&gt;
+      `).join(&#x27;&#x27;)}
+    &lt;/div&gt;
+  &lt;/section&gt;`;
+
+  // 2. MOST DELAYED CUT JODI &amp; MOST DELAYED FAMILY PANNA (SEPARATE GROUP)
+  html+=`
+  &lt;div class=&quot;grid-2&quot;&gt;
+    &lt;section class=&quot;cut-card&quot;&gt;
+      &lt;div class=&quot;sec-head&quot; style=&quot;margin-bottom:4px&quot;&gt;
+        &lt;div class=&quot;sec-title&quot; style=&quot;color:#9a3412&quot;&gt;2️⃣ CUT JODI (DIGIT ${mostDelayedDigit.digit})&lt;/div&gt;
+        &lt;span class=&quot;pill warn&quot;&gt;D ${cutJodi.delay}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;cut-main&quot;&gt;${cutJodi.label}&lt;/div&gt;
+      &lt;div class=&quot;cut-meta&quot;&gt;સૌથી વધુ Delayed Cut Jodi • Hits: ${cutJodi.hits}&lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section class=&quot;panel-card&quot;&gt;
+      &lt;div class=&quot;panel-head&quot;&gt;
+        &lt;div class=&quot;sec-title&quot; style=&quot;color:#475569&quot;&gt;3️⃣ PANNA (LOW PRIORITY)&lt;/div&gt;
+        &lt;span class=&quot;pill&quot;&gt;GROUP #${familyPanna.name} • D ${familyPanna.delay}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;sub&quot; style=&quot;color:#64748b;margin-top:4px&quot;&gt;High-Pass Pool (Top ${familyPanna.topHitPoolCount||12}/35) • Hits: &lt;b&gt;${familyPanna.hits}&lt;/b&gt; • ${familyPanna.members.length} Panna&lt;/div&gt;
+      &lt;div class=&quot;panna-chips&quot;&gt;
+        ${familyPanna.members.map(p=&gt;{
+          const isMatch=String(pannaAnk(p))===mostDelayedDigit.digit;
+          return `&lt;span class=&quot;panna-chip ${isMatch?&#x27;match&#x27;:&#x27;&#x27;}&quot;&gt;${p}&lt;/span&gt;`;
+        }).join(&#x27;&#x27;)}
+      &lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;`;
+
+  // 3. CONDITIONAL CLOSE POSSIBILITIES WHEN OPEN IS RECORDED IN LOGGER
+  if(openEntered){
+    const oVal=digit(todayRec.openAnk);
+    const cond=getConditionalClose(rows, oVal);
+    const mTitle=todayRec.marketName||chosenMarket||&#x27;TODAY&#x27;;
+    html+=`
+    &lt;section class=&quot;close-banner&quot;&gt;
+      &lt;div class=&quot;sec-head&quot;&gt;
+        &lt;div class=&quot;sec-title&quot; style=&quot;color:#065f46&quot;&gt;🎯 OPEN (${oVal}) પછી CLOSE POSSIBILITIES&lt;/div&gt;
+        &lt;span class=&quot;pill live&quot;&gt;${mTitle} • ${closeEntered?&#x27;CLOSE DONE: &#x27;+digit(todayRec.closeAnk):&#x27;OPEN ENTERED&#x27;}&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;sub&quot; style=&quot;color:#047857&quot;&gt;Open Ank &lt;b&gt;${oVal}&lt;/b&gt; મુજબ Cut (${oVal}/${cond.cutAnk}), Parity (${cond.bestParity}) અને Total/Diff (T${cond.topTotal}/D${cond.topDiff}) આધારિત Best Close Digits:&lt;/div&gt;
+
+      &lt;div class=&quot;close-digits&quot;&gt;
+        ${cond.top3Close.map((c,i)=&gt;`
+          &lt;div class=&quot;c-box&quot;&gt;
+            &lt;div class=&quot;c-ank&quot;&gt;${c.digit}&lt;/div&gt;
+            &lt;div class=&quot;c-jodi&quot;&gt;JODI ${c.jodi}&lt;/div&gt;
+            &lt;div class=&quot;c-why&quot;&gt;${c.reason}&lt;/div&gt;
+          &lt;/div&gt;
+        `).join(&#x27;&#x27;)}
+      &lt;/div&gt;
+
+      &lt;div class=&quot;c-panels&quot;&gt;
+        &lt;div class=&quot;panel-head&quot;&gt;
+          &lt;div class=&quot;sec-title&quot; style=&quot;color:#065f46;font-size:11px&quot;&gt;CLOSE PANNA (HIGH-PASS #${cond.closeFamily.name} • HITS ${cond.closeFamily.hits})&lt;/div&gt;
+          &lt;span class=&quot;pill live&quot;&gt;DELAY D ${cond.closeFamily.delay}&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;panna-chips&quot;&gt;
+          ${cond.closeFamily.members.map(p=&gt;{
+            const isCloseMatch=cond.top3Close.some(x=&gt;x.digit===String(pannaAnk(p)));
+            return `&lt;span class=&quot;panna-chip ${isCloseMatch?&#x27;match&#x27;:&#x27;&#x27;}&quot; style=&quot;${isCloseMatch?&#x27;background:#059669;border-color:#059669&#x27;:&#x27;&#x27;}&quot;&gt;${p}&lt;/span&gt;`;
+          }).join(&#x27;&#x27;)}
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;`;
+  }else{
+    html+=`
+    &lt;div class=&quot;close-wait&quot;&gt;
+      ⏳ આજનો Open Record Logger માં અપડેટ થયા પછી અહીં &lt;b&gt;Close Digits&lt;/b&gt; અને તેના &lt;b&gt;Family Panna Group&lt;/b&gt; આપમેળે દેખાશે.
+    &lt;/div&gt;`;
+  }
+
+  area.innerHTML=html;
+  $(&#x27;status&#x27;).textContent=`${scope===&#x27;ALL_MERGED&#x27;?&#x27;ALL MERGED&#x27;:chosenMarket} • ${rows.length} રેકોર્ડ`;
 }
 
 async function load(){
   $(&#x27;status&#x27;).textContent=&#x27;લોડ થઈ રહ્યું છે…&#x27;;
   const [ms,rs]=await Promise.all([getDocs(collection(db,&#x27;markets&#x27;)),getDocs(collection(db,&#x27;matka_records&#x27;))]);
-  cachedMarkets=[];ms.forEach(d=&gt;{const m={id:d.id,...d.data()};if(m.name&amp;&amp;m.enabled!==false)cachedMarkets.push(m)});
-  cachedRecords=[];rs.forEach(d=&gt;{const r=d.data();if(r&amp;&amp;r.date&amp;&amp;r.marketName)cachedRecords.push({...r,id:d.id})});
-  const old=$(&#x27;marketFilter&#x27;).value;
-  $(&#x27;marketFilter&#x27;).innerHTML=[&#x27;&lt;option value=&quot;ALL&quot;&gt;બધા માર્કેટ&lt;/option&gt;&#x27;,...cachedMarkets.map(m=&gt;`&lt;option value=&quot;${String(m.name).replace(/&amp;/g,&#x27;&amp;amp;&#x27;).replace(/&quot;/g,&#x27;&amp;quot;&#x27;)}&quot;&gt;${String(m.name).replace(/&lt;/g,&#x27;&amp;lt;&#x27;)}&lt;/option&gt;`)].join(&#x27;&#x27;);
-  if(cachedMarkets.some(m=&gt;m.name===old))$(&#x27;marketFilter&#x27;).value=old;
-  computed=build();setSummary();render();
-  $(&#x27;status&#x27;).textContent=`${cachedMarkets.length} માર્કેટ • ${cachedRecords.length} રેકોર્ડ • Live Decision Ready`;
+  cachedMarkets=[];
+  ms.forEach(d=&gt;{const m={id:d.id,...d.data()};if(m.name&amp;&amp;m.enabled!==false)cachedMarkets.push(m);});
+  cachedMarkets.sort((a,b)=&gt;timeMin(a.openTime)-timeMin(b.openTime)||String(a.name).localeCompare(String(b.name)));
+
+  cachedRecords=[];
+  rs.forEach(d=&gt;{const r=d.data();if(r&amp;&amp;r.date&amp;&amp;r.marketName)cachedRecords.push({...r,id:d.id});});
+
+  const prev=$(&#x27;marketSelect&#x27;).value;
+  $(&#x27;marketSelect&#x27;).innerHTML=cachedMarkets.map(m=&gt;`&lt;option value=&quot;${String(m.name).replace(/&amp;/g,&#x27;&amp;amp;&#x27;).replace(/&quot;/g,&#x27;&amp;quot;&#x27;)}&quot;&gt;${String(m.name).replace(/&lt;/g,&#x27;&amp;lt;&#x27;)}&lt;/option&gt;`).join(&#x27;&#x27;);
+  if(cachedMarkets.some(m=&gt;m.name===prev))$(&#x27;marketSelect&#x27;).value=prev;
+
+  render();
 }
 
-[&#x27;budgetInput&#x27;,&#x27;stepMode&#x27;,&#x27;maxCap&#x27;,&#x27;lockRule&#x27;].forEach(id=&gt;$(id).addEventListener(&#x27;change&#x27;,render));
-$(&#x27;budgetInput&#x27;).addEventListener(&#x27;input&#x27;,render);
-$(&#x27;refresh&#x27;).onclick=()=&gt;load().catch(e=&gt;{$(&#x27;status&#x27;).textContent=&#x27;ERROR: &#x27;+(e.message||e)});
-$(&#x27;marketFilter&#x27;).onchange=render;$(&#x27;viewFilter&#x27;).onchange=render;
-$(&#x27;dateFilter&#x27;).onchange=()=&gt;{setSummary($(&#x27;dateFilter&#x27;).value);render()};
-$(&#x27;clearDate&#x27;).onclick=()=&gt;{$(&#x27;dateFilter&#x27;).value=&#x27;&#x27;;setSummary();render()};
-load().catch(e=&gt;{$(&#x27;status&#x27;).textContent=&#x27;ERROR: &#x27;+(e.message||e);$(&#x27;markets&#x27;).innerHTML=&#x27;&lt;div class=&quot;empty&quot;&gt;ડેટા લોડ થઈ શક્યો નથી.&lt;/div&gt;&#x27;});
+$(&#x27;scopeSelect&#x27;).addEventListener(&#x27;change&#x27;,render);
+$(&#x27;marketSelect&#x27;).addEventListener(&#x27;change&#x27;,render);
+$(&#x27;refreshBtn&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;load().catch(e=&gt;{$(&#x27;status&#x27;).textContent=&#x27;ERROR: &#x27;+(e.message||e)}));
+
+// Auto refresh when Logger or Auto Result updates records
+window.addEventListener(&#x27;message&#x27;,e=&gt;{
+  const d=e.data||{};
+  if(d.type===&#x27;AUTO_RESULT_SAVED&#x27;)load().catch(()=&gt;{});
+});
+
+load().catch(e=&gt;{
+  $(&#x27;status&#x27;).textContent=&#x27;ERROR: &#x27;+(e.message||e);
+  $(&#x27;contentArea&#x27;).innerHTML=&#x27;&lt;div class=&quot;card empty&quot;&gt;ડેટા લોડ થઈ શક્યો નથી.&lt;/div&gt;&#x27;;
+});
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;" id="page-8" style="display:none" title="Play"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;
