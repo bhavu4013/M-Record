@@ -2069,6 +2069,9 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#0f172a;font-family:system-u
 .pf-stats{display:flex;gap:8px;flex-wrap:wrap;font-size:10px;font-weight:900;color:#475569;margin-bottom:8px}
 .pf-chips{display:flex;flex-wrap:wrap;gap:4px}
 .pf-chip{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:950;border:1px solid}
+.pf-row{padding:8px 0;border-top:1px solid #f1f5f9}
+.pf-row:first-of-type{border-top:0;padding-top:2px}
+.pf-row-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;font-size:10px;font-weight:900}
 .pf-pass{background:#dcfce7;border-color:#86efac;color:#15803d}
 .pf-fail{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
 .d-num{font-size:24px;font-weight:950;color:#0f172a;line-height:1.1}
@@ -2176,24 +2179,51 @@ function makeDigitStats(history){
 }
 
 
-// Walk-forward Last 30 games Pass/Fail record for Top 3 playable digits
-function computeLast30PassFail(rows, scope){
-  const events=[];
+// Helper to summarize a pass/fail list into last 30 chips + counts + max fail gap
+function summarizePF(events){
+  const last30=events.slice(-30);
+  const passCount=last30.filter(x=&gt;x.pass).length;
+  const failCount=last30.length-passCount;
+  let curFail=0, maxFailGap=0;
+  last30.forEach(x=&gt;{
+    if(x.pass){curFail=0;}
+    else{curFail++; if(curFail&gt;maxFailGap)maxFailGap=curFail;}
+  });
+  return {list:last30, pass:passCount, fail:failCount, maxFailGap, curFail};
+}
+
+// Walk-forward Last 30 games Pass/Fail for DIGIT, JODI (Cut Jodi), and PANNA (High-Pass Family)
+function computeAllPassingRecords(rows, scope){
+  const digitEv=[], jodiEv=[], pannaEv=[];
   const histOpen=[], histClose=[], histOtc=[];
+  const histCompletedJodi=[];
+  const histOpenPanna=[], histClosePanna=[];
+
+  // Precompute high-pass family set from rows so walk-forward matches Panna logic
+  const allPannas=rows.map(r=&gt;validPanna(r.openPana)||validPanna(r.closePana)).filter(Boolean);
+  const hitCounts=GROUPS.map(g=&gt;({
+    name:g.name,
+    hits:allPannas.reduce((s,p)=&gt;s+(g.members.includes(p)?1:0),0)
+  })).sort((a,b)=&gt;b.hits-a.hits);
+  const highPassSet=new Set(hitCounts.slice(0,Math.max(1,Math.ceil(GROUPS.length*0.35))).map(x=&gt;x.name));
+
   rows.forEach(r=&gt;{
     const o=digit(r.openAnk), c=digit(r.closeAnk);
+    const op=validPanna(r.openPana), cp=validPanna(r.closePana);
+
+    // 1. DIGIT pass/fail
     if(scope===&#x27;SEPARATE&#x27;){
       if(o!==null){
         if(histOpen.length&gt;=3){
           const top3=makeDigitStats(histOpen).slice(0,3).map(x=&gt;x.digit);
-          events.push({pass:top3.includes(String(o)), side:&#x27;O&#x27;, date:r._date, actual:String(o)});
+          digitEv.push({pass:top3.includes(String(o)), date:r._date, label:`O:${o}`});
         }
         histOpen.push(o);
       }
       if(c!==null){
         if(histClose.length&gt;=3){
           const top3=makeDigitStats(histClose).slice(0,3).map(x=&gt;x.digit);
-          events.push({pass:top3.includes(String(c)), side:&#x27;C&#x27;, date:r._date, actual:String(c)});
+          digitEv.push({pass:top3.includes(String(c)), date:r._date, label:`C:${c}`});
         }
         histClose.push(c);
       }
@@ -2201,30 +2231,71 @@ function computeLast30PassFail(rows, scope){
       if(o!==null){
         if(histOtc.length&gt;=3){
           const top3=makeDigitStats(histOtc).slice(0,3).map(x=&gt;x.digit);
-          events.push({pass:top3.includes(String(o)), side:&#x27;O&#x27;, date:r._date, actual:String(o)});
+          digitEv.push({pass:top3.includes(String(o)), date:r._date, label:`O:${o}`});
         }
         histOtc.push(o);
       }
       if(c!==null){
         if(histOtc.length&gt;=3){
           const top3=makeDigitStats(histOtc).slice(0,3).map(x=&gt;x.digit);
-          events.push({pass:top3.includes(String(c)), side:&#x27;C&#x27;, date:r._date, actual:String(c)});
+          digitEv.push({pass:top3.includes(String(c)), date:r._date, label:`C:${c}`});
         }
         histOtc.push(c);
       }
     }
+
+    // 2. JODI pass/fail (Top 1 delayed digit&#x27;s most delayed Cut Jodi pair)
+    if(o!==null &amp;&amp; c!==null){
+      const jodi=`${o}${c}`;
+      if(histCompletedJodi.length&gt;=5){
+        const streamForTop=(scope===&#x27;SEPARATE&#x27;)?histOpen:histOtc;
+        const topDig=streamForTop.length?makeDigitStats(streamForTop)[0].digit:String(o);
+        const d=Number(topDig);
+        const nJ=histCompletedJodi.length;
+        const pairs=[];
+        for(let k=0;k&lt;=4;k++){
+          const j1=`${d}${k}`, j2=`${d}${k+5}`;
+          let del=0;
+          for(let i=nJ-1;i&gt;=0;i--){if(histCompletedJodi[i]===j1||histCompletedJodi[i]===j2)break;del++;}
+          pairs.push({j1,j2,del});
+        }
+        const best=pairs.sort((a,b)=&gt;b.del-a.del)[0];
+        jodiEv.push({pass:(jodi===best.j1||jodi===best.j2), date:r._date, label:`J:${jodi}`});
+      }
+      histCompletedJodi.push(jodi);
+    }
+
+    // 3. PANNA pass/fail (High-pass Family Panna group with highest delay)
+    const checkPanna=(p, histArr, sideTag)=&gt;{
+      if(!p)return;
+      if(histArr.length&gt;=5){
+        const nP=histArr.length;
+        const pool=GROUPS.filter(g=&gt;highPassSet.has(g.name));
+        const best=pool.map(g=&gt;{
+          let del=0;
+          for(let i=nP-1;i&gt;=0;i--){if(g.members.includes(histArr[i]))break;del++;}
+          return {g,del};
+        }).sort((a,b)=&gt;b.del-a.del)[0];
+        pannaEv.push({pass:best.g.members.includes(p), date:r._date, label:`${sideTag}:${p}`});
+      }
+      histArr.push(p);
+    };
+    if(scope===&#x27;SEPARATE&#x27;){
+      checkPanna(op, histOpenPanna, &#x27;OP&#x27;);
+      checkPanna(cp, histClosePanna, &#x27;CP&#x27;);
+    }else{
+      checkPanna(op, histOpenPanna, &#x27;OP&#x27;);
+      checkPanna(cp, histClosePanna, &#x27;CP&#x27;);
+    }
   });
-  const last30=events.slice(-30);
-  const passCount=last30.filter(x=&gt;x.pass).length;
-  const failCount=last30.length-passCount;
-  // Max fail gap inside last 30
-  let curFail=0, maxFailGap=0;
-  last30.forEach(x=&gt;{
-    if(x.pass){curFail=0;}
-    else{curFail++; if(curFail&gt;maxFailGap)maxFailGap=curFail;}
-  });
-  return {last30, passCount, failCount, maxFailGap, curFail};
+
+  return {
+    digit: summarizePF(digitEv),
+    jodi: summarizePF(jodiEv),
+    panna: summarizePF(pannaEv)
+  };
 }
+
 
 // Most delayed Combined Cut Jodi for the #1 highest-delayed digit
 function mostDelayedCutJodiForDigit(rows, primaryDigit){
@@ -2406,7 +2477,7 @@ function render(){
   const cutJodi=mostDelayedCutJodiForDigit(rows, activeDigitObj.digit);
   const pannaSide=(scope===&#x27;SEPARATE&#x27; &amp;&amp; openEntered &amp;&amp; !closeEntered)?&#x27;close&#x27;:&#x27;open&#x27;;
   const familyPanna=mostDelayedFamilyPanna(rows, pannaSide, [activeDigitObj.digit]);
-  const pf30=computeLast30PassFail(rows, scope);
+  const pfAll=computeAllPassingRecords(rows, scope);
 
   // Build HTML
   let html=&#x27;&#x27;;
@@ -2501,24 +2572,31 @@ function render(){
     &lt;/div&gt;`;
   }
 
-  // 4. LAST 30 GAMES PASS / FAIL SHORT RECORD
-  if(pf30.last30.length){
+  // 4. LAST 30 GAMES PASS / FAIL SHORT RECORD (DIGIT • JODI • PANNA)
+  const renderPfRow=(title, pf)=&gt;{
+    if(!pf.list.length)return &#x27;&#x27;;
+    return `
+    &lt;div class=&quot;pf-row&quot;&gt;
+      &lt;div class=&quot;pf-row-head&quot;&gt;
+        &lt;span&gt;${title}&lt;/span&gt;
+        &lt;span style=&quot;color:#475569&quot;&gt;P:${pf.pass} • F:${pf.fail} • Gap:${pf.maxFailGap} (Cur:${pf.curFail})&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;pf-chips&quot;&gt;
+        ${pf.list.map(x=&gt;`&lt;span class=&quot;pf-chip ${x.pass?&#x27;pf-pass&#x27;:&#x27;pf-fail&#x27;}&quot; title=&quot;${x.date} • ${x.label}&quot;&gt;${x.pass?&#x27;P&#x27;:&#x27;F&#x27;}&lt;/span&gt;`).join(&#x27;&#x27;)}
+      &lt;/div&gt;
+    &lt;/div&gt;`;
+  };
+  const pfHtml=renderPfRow(&#x27;1️⃣ DIGIT PASS / FAIL&#x27;, pfAll.digit)
+    +renderPfRow(&#x27;2️⃣ CUT JODI PASS / FAIL&#x27;, pfAll.jodi)
+    +renderPfRow(&#x27;3️⃣ PANNA PASS / FAIL&#x27;, pfAll.panna);
+  if(pfHtml){
     html+=`
     &lt;section class=&quot;pf-card&quot;&gt;
-      &lt;div class=&quot;sec-head&quot; style=&quot;margin-bottom:6px&quot;&gt;
-        &lt;div class=&quot;sec-title&quot;&gt;📊 LAST ${pf30.last30.length} GAMES PASS / FAIL&lt;/div&gt;
-        &lt;span class=&quot;pill ${pf30.curFail&gt;=4?&#x27;warn&#x27;:&#x27;live&#x27;}&quot;&gt;MAX FAIL GAP: ${pf30.maxFailGap}&lt;/span&gt;
+      &lt;div class=&quot;sec-head&quot; style=&quot;margin-bottom:4px&quot;&gt;
+        &lt;div class=&quot;sec-title&quot;&gt;📊 LAST 30 PASS / FAIL (DIGIT • JODI • PANNA)&lt;/div&gt;
+        &lt;span class=&quot;pill&quot;&gt;SHORT RECORD&lt;/span&gt;
       &lt;/div&gt;
-      &lt;div class=&quot;pf-stats&quot;&gt;
-        &lt;span style=&quot;color:#15803d&quot;&gt;✓ PASS (P): ${pf30.passCount}&lt;/span&gt;
-        &lt;span&gt;•&lt;/span&gt;
-        &lt;span style=&quot;color:#b91c1c&quot;&gt;✕ FAIL (F): ${pf30.failCount}&lt;/span&gt;
-        &lt;span&gt;•&lt;/span&gt;
-        &lt;span&gt;હાલ સતત FAIL: ${pf30.curFail}&lt;/span&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;pf-chips&quot; title=&quot;ડાબે જૂનું → જમણે લેટેસ્ટ (P = Pass, F = Fail)&quot;&gt;
-        ${pf30.last30.map(x=&gt;`&lt;span class=&quot;pf-chip ${x.pass?&#x27;pf-pass&#x27;:&#x27;pf-fail&#x27;}&quot; title=&quot;${x.date} (${x.side}) • Actual: ${x.actual}&quot;&gt;${x.pass?&#x27;P&#x27;:&#x27;F&#x27;}&lt;/span&gt;`).join(&#x27;&#x27;)}
-      &lt;/div&gt;
+      ${pfHtml}
     &lt;/section&gt;`;
   }
 
