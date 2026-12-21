@@ -100,8 +100,12 @@ body{padding-bottom:84px}
           <div class="sec-title" style="font-size:15px;color:var(--primary)">🏠 OVERVIEW & DATA AUDIT</div>
           <div class="sub" id="dashDateSub"></div>
         </div>
-        <button class="btn soft" id="btnSeedMarkets" type="button">+ DEFAULT MARKETS</button>
+        <div style="display:flex;gap:6px">
+          <button class="btn green" id="btnSyncLegacy" type="button">🔄 SYNC OLD DB</button>
+          <button class="btn soft" id="btnSeedMarkets" type="button">+ DEFAULT MARKETS</button>
+        </div>
       </div>
+      <div id="syncBanner" class="sub" style="margin-top:8px;color:var(--primary)"></div>
       <div class="grid-4" style="margin-top:12px" id="dashKpis"></div>
     </section>
 
@@ -391,20 +395,144 @@ body{padding-bottom:84px}
       const raw = localStorage.getItem(DB_KEY);
       if (raw) {
         const x = JSON.parse(raw);
-        if (x && Array.isArray(x.markets) && Array.isArray(x.records)) { db = x; return; }
+        if (x && Array.isArray(x.markets) && Array.isArray(x.records)) { db = x; }
       }
-      const legacy = localStorage.getItem('M_RECORD_FRESH_V1');
-      if (legacy) {
-        const lx = JSON.parse(legacy);
-        if (lx && Array.isArray(lx.markets) && Array.isArray(lx.records)) {
-          db = { markets: lx.markets, records: lx.records };
-          saveDb();
+      // Check legacy localStorage keys (__MatkaAnalysisLocalDB_v2, M_RECORD_FRESH_V1)
+      ['__MatkaAnalysisLocalDB_v2', 'M_RECORD_FRESH_V1'].forEach(k => {
+        const leg = localStorage.getItem(k);
+        if (!leg) return;
+        const lx = JSON.parse(leg);
+        if (lx && Array.isArray(lx.markets)) {
+          lx.markets.forEach(m => {
+            if (m && m.name && !db.markets.some(x => x.name.toLowerCase() === String(m.name).trim().toLowerCase())) {
+              db.markets.push({
+                id: m.id || ('m_' + Math.random().toString(36).slice(2,9)),
+                name: String(m.name).trim().toUpperCase(),
+                openTime: m.openTime || '00:00',
+                closeTime: m.closeTime || '23:59',
+                workingDays: Array.isArray(m.workingDays) ? m.workingDays : [0,1,2,3,4,5,6],
+                enabled: m.enabled !== false
+              });
+            }
+          });
         }
-      }
+        const recs = lx?.matka_records || lx?.records || [];
+        if (Array.isArray(recs)) {
+          recs.forEach(r => {
+            const d = normalizeDate(r.date);
+            const mName = String(r.marketName || '').trim().toUpperCase();
+            if (!d || !mName) return;
+            const key = d + '__' + mName;
+            if (!db.records.some(x => (x.date + '__' + x.marketName) === key)) {
+              const op = validPanna(r.openPana), cp = validPanna(r.closePana);
+              const oa = op ? pannaAnk(op) : digit(r.openAnk);
+              const ca = cp ? pannaAnk(cp) : digit(r.closeAnk);
+              db.records.push({
+                id: r.id || ('r_' + Math.random().toString(36).slice(2,9)),
+                date: d, marketName: mName, openPana: op, openAnk: oa, closePana: cp, closeAnk: ca,
+                jodi: (oa!==null && ca!==null) ? `${oa}${ca}` : '',
+                total: (oa!==null && ca!==null) ? ((oa+ca)%10) : null,
+                difference: (oa!==null && ca!==null) ? ((ca-oa+10)%10) : null,
+                openTime: r.openTime || '00:00', closeTime: r.closeTime || ''
+              });
+            }
+          });
+        }
+      });
+      saveDb();
     } catch (e) { console.error(e); }
   }
   function saveDb() {
     try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { console.error(e); }
+  }
+
+  // Pull existing data from IndexedDB ("MatkaAnalysisLocalDB") used by previous versions
+  async function syncFromOldIndexedDB(manual = false) {
+    if (!window.indexedDB) {
+      if (manual) $('syncBanner').textContent = '⚠ આ બ્રાઉઝરમાં IndexedDB ઉપલબ્ધ નથી.';
+      return 0;
+    }
+    try {
+      const idb = await new Promise((resolve, reject) => {
+        const req = indexedDB.open('MatkaAnalysisLocalDB');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
+      });
+      const storeNames = Array.from(idb.objectStoreNames);
+      if (!storeNames.includes('markets') && !storeNames.includes('matka_records')) {
+        idb.close();
+        if (manual) $('syncBanner').textContent = 'ℹ જૂના IndexedDB માં કોઈ ડેટા મળ્યો નથી.';
+        return 0;
+      }
+      const readStore = name => new Promise(resolve => {
+        if (!storeNames.includes(name)) return resolve([]);
+        const tx = idb.transaction(name, 'readonly');
+        const req = tx.objectStore(name).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+      const [oldMarkets, oldRecords] = await Promise.all([readStore('markets'), readStore('matka_records')]);
+      idb.close();
+
+      let addedM = 0, addedR = 0;
+      oldMarkets.forEach(m => {
+        if (!m || !m.name) return;
+        const up = String(m.name).trim().toUpperCase();
+        if (!db.markets.some(x => x.name.toUpperCase() === up)) {
+          db.markets.push({
+            id: m.id || ('m_' + Math.random().toString(36).slice(2,9)),
+            name: up,
+            openTime: m.openTime || '00:00',
+            closeTime: m.closeTime || '23:59',
+            workingDays: Array.isArray(m.workingDays) ? m.workingDays : [0,1,2,3,4,5,6],
+            enabled: m.enabled !== false
+          });
+          addedM++;
+        }
+      });
+
+      const existingKeys = new Set(db.records.map(r => r.date + '__' + r.marketName.toUpperCase()));
+      oldRecords.forEach(r => {
+        if (!r || !r.date || !r.marketName) return;
+        const d = normalizeDate(r.date);
+        const mUp = String(r.marketName).trim().toUpperCase();
+        if (!d || !mUp) return;
+        // Ensure market exists in registry
+        if (!db.markets.some(x => x.name.toUpperCase() === mUp)) {
+          db.markets.push({ id: 'm_' + Math.random().toString(36).slice(2,9), name: mUp, openTime: r.openTime || '00:00', closeTime: r.closeTime || '23:59', workingDays: [0,1,2,3,4,5,6], enabled: true });
+          addedM++;
+        }
+        const key = d + '__' + mUp;
+        if (!existingKeys.has(key)) {
+          const op = validPanna(r.openPana), cp = validPanna(r.closePana);
+          const oa = op ? pannaAnk(op) : digit(r.openAnk);
+          const ca = cp ? pannaAnk(cp) : digit(r.closeAnk);
+          db.records.push({
+            id: r.id || ('r_' + Math.random().toString(36).slice(2,9)),
+            date: d, marketName: mUp, openPana: op, openAnk: oa, closePana: cp, closeAnk: ca,
+            jodi: (oa!==null && ca!==null) ? `${oa}${ca}` : '',
+            total: (oa!==null && ca!==null) ? ((oa+ca)%10) : null,
+            difference: (oa!==null && ca!==null) ? ((ca-oa+10)%10) : null,
+            openTime: r.openTime || '00:00', closeTime: r.closeTime || ''
+          });
+          existingKeys.add(key);
+          addedR++;
+        }
+      });
+
+      if (addedM || addedR) {
+        saveDb();
+        renderAll();
+        $('syncBanner').textContent = `✓ Old DB Synced: +${addedM} markets, +${addedR} records imported!`;
+      } else if (manual) {
+        $('syncBanner').textContent = `✓ All ${db.records.length} records already up to date.`;
+      }
+      return addedR;
+    } catch (err) {
+      console.error('IndexedDB sync error:', err);
+      if (manual) $('syncBanner').textContent = '⚠ Sync Error: ' + (err.message || err);
+      return 0;
+    }
   }
 
   function seedMarkets() {
@@ -715,11 +843,31 @@ body{padding-bottom:84px}
   $('matMarket').onchange = renderMatrix; $('matWindow').onchange = renderMatrix;
   $('ledFilterMarket').onchange = renderLedger; $('ledFilterStatus').onchange = renderLedger;
   $('btnSeedMarkets').onclick = () => { const n = seedMarkets(); renderAll(); alert(n?`✓ ${n} markets added.`:'Already seeded.'); };
+  $('btnSyncLegacy').onclick = () => syncFromOldIndexedDB(true);
 
   const exportJson = () => { const b=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),...db},null,2)],{type:'application/json'}); const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Matka-Backup-'+todayKey()+'.json';a.click(); };
   $('btnExportJson').onclick = exportJson; $('btnQuickBackup').onclick = exportJson;
   $('btnImportJson').onclick = () => $('jsonFileInput').click();
-  $('jsonFileInput').onchange = async e => { const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.markets)||!Array.isArray(d.records))throw new Error('Invalid JSON');db={markets:d.markets,records:d.records};saveDb();renderAll();alert('✓ Restored!');}catch(err){alert('ERROR: '+err.message);}e.target.value=''; };
+  $('jsonFileInput').onchange = async e => {
+    const f=e.target.files?.[0];if(!f)return;
+    try{
+      const d=JSON.parse(await f.text());
+      const mkts = d.markets || [];
+      const recs = d.matka_records || d.records || [];
+      if(!Array.isArray(mkts)||!Array.isArray(recs))throw new Error('Invalid JSON');
+      db={markets:[],records:[]};
+      mkts.forEach(m=>{if(m&&m.name)db.markets.push({id:m.id||'m_'+Math.random().toString(36).slice(2,9),name:String(m.name).trim().toUpperCase(),openTime:m.openTime||'00:00',closeTime:m.closeTime||'23:59',workingDays:Array.isArray(m.workingDays)?m.workingDays:[0,1,2,3,4,5,6],enabled:m.enabled!==false});});
+      recs.forEach(r=>{
+        const dt=normalizeDate(r.date), mn=String(r.marketName||'').trim().toUpperCase();
+        if(!dt||!mn)return;
+        const op=validPanna(r.openPana), cp=validPanna(r.closePana);
+        const oa=op?pannaAnk(op):digit(r.openAnk), ca=cp?pannaAnk(cp):digit(r.closeAnk);
+        db.records.push({id:r.id||'r_'+Math.random().toString(36).slice(2,9),date:dt,marketName:mn,openPana:op,openAnk:oa,closePana:cp,closeAnk:ca,jodi:(oa!==null&&ca!==null)?`${oa}${ca}`:'',total:(oa!==null&&ca!==null)?((oa+ca)%10):null,difference:(oa!==null&&ca!==null)?((ca-oa+10)%10):null,openTime:r.openTime||'00:00',closeTime:r.closeTime||''});
+      });
+      saveDb();renderAll();alert(`✓ Restored ${db.markets.length} markets & ${db.records.length} records!`);
+    }catch(err){alert('ERROR: '+err.message);}
+    e.target.value='';
+  };
   $('btnExportCsv').onclick = () => { const rows=['Date,Market,OpenPanna,OpenAnk,ClosePanna,CloseAnk,Jodi,Total,Difference'];orderedRecords('ALL_MERGED','ALL').forEach(r=>rows.push([r.date,r.marketName,r.openPana,r.openAnk??'',r.closePana,r.closeAnk??'',r.jodi,r.total??'',r.difference??''].join(',')));const b=new Blob([rows.join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='matka-'+todayKey()+'.csv';a.click(); };
   $('btnCsvTpl').onclick = () => { const b=new Blob(['Date,Market,OpenPanna,ClosePanna\n2026-12-21,KALYAN,128,340\n'],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='template.csv';a.click(); };
   $('btnCsvFilePick').onclick = () => $('csvFileInput').click();
@@ -733,6 +881,7 @@ body{padding-bottom:84px}
     if (!db.markets.length) seedMarkets();
     $('ledDate').value = todayKey();
     renderAll();
+    syncFromOldIndexedDB(false);
   } catch (err) {
     console.error(err);
     $('dashHealthDetails').innerHTML = '<span style="color:#dc2626;font-weight:900">Error: ' + String(err.message||err) + '</span>';
