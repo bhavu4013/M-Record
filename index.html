@@ -82,6 +82,18 @@ th{background:#f8fafc;font-size:10px;font-weight:950;color:#334155}
 </style>
 </head>
 <body>
+<script>
+window.addEventListener('error', function(e){
+  var b = document.getElementById('runtimeErrBar');
+  if(!b){
+    b = document.createElement('div');
+    b.id = 'runtimeErrBar';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#dc2626;color:#fff;padding:8px 12px;font:800 11px system-ui;text-align:center;';
+    document.body.appendChild(b);
+  }
+  b.textContent = 'JS Error: ' + (e.message || 'Unknown');
+});
+</script>
 
 <header class="topbar">
   <div class="brand">
@@ -523,21 +535,37 @@ th{background:#f8fafc;font-size:10px;font-weight:950;color:#334155}
   async function syncFromOldIndexedDB(manual = false) {
     if (!window.indexedDB) { if (manual) $('syncBanner').textContent = '⚠ IndexedDB unavailable.'; return 0; }
     try {
-      const idb = await new Promise((resolve, reject) => {
-        const req = indexedDB.open('MatkaAnalysisLocalDB');
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
-      });
-      const storeNames = Array.from(idb.objectStoreNames);
-      const readStore = name => new Promise(resolve => {
-        if (!storeNames.includes(name)) return resolve([]);
-        const tx = idb.transaction(name, 'readonly');
-        const req = tx.objectStore(name).getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => resolve([]);
-      });
-      const [oldMarkets, oldRecords] = await Promise.all([readStore('markets'), readStore('matka_records')]);
-      idb.close();
+      const dbNames = ['MatkaAnalysisLocalDB'];
+      if (typeof indexedDB.databases === 'function') {
+        try {
+          const dbs = await indexedDB.databases();
+          dbs.forEach(d => { if (d && d.name && !dbNames.includes(d.name)) dbNames.push(d.name); });
+        } catch (_) {}
+      }
+      let oldMarkets = [], oldRecords = [];
+      for (const dbName of dbNames) {
+        try {
+          const idb = await new Promise((resolve, reject) => {
+            const req = indexedDB.open(dbName);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error || new Error('open failed'));
+          });
+          const storeNames = Array.from(idb.objectStoreNames);
+          const readStore = name => new Promise(resolve => {
+            if (!storeNames.includes(name)) return resolve([]);
+            const tx = idb.transaction(name, 'readonly');
+            const req = tx.objectStore(name).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+          });
+          const [ms, rs] = await Promise.all([readStore('markets'), readStore('matka_records')]);
+          oldMarkets = oldMarkets.concat(ms);
+          oldRecords = oldRecords.concat(rs);
+          idb.close();
+        } catch (_) {}
+      }
+      const storeNames = ['markets', 'matka_records'];
+
 
       let addedM = 0, addedR = 0;
       oldMarkets.forEach(m => {
@@ -1027,8 +1055,7 @@ Top OTC Gap: ${topDigs||'N/A'}`;
     }catch(err){alert('ERROR: '+err.message);}
     e.target.value='';
   };
-  $('btnExportCsv').onclick = () => { const rows=['Date,Market,OpenPanna,OpenAnk,ClosePanna,CloseAnk,Jodi,Total,Difference'];orderedRecords('ALL_MERGED','ALL').forEach(r=>rows.push([r.date,r.marketName,r.openPana,r.openAnk??'',r.closePana,r.closeAnk??'',r.jodi,r.total??'',r.difference??''].join(',')));const b=new Blob([rows.join('
-')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='matka-'+todayKey()+'.csv';a.click(); };
+  $('btnExportCsv').onclick = () => { const rows=['Date,Market,OpenPanna,OpenAnk,ClosePanna,CloseAnk,Jodi,Total,Difference'];orderedRecords('ALL_MERGED','ALL').forEach(r=>rows.push([r.date,r.marketName,r.openPana,r.openAnk??'',r.closePana,r.closeAnk??'',r.jodi,r.total??'',r.difference??''].join(',')));const b=new Blob([rows.join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='matka-'+todayKey()+'.csv';a.click(); };
   $('btnCsvTpl').onclick = () => { const b=new Blob(['Date,Market,OpenPanna,ClosePanna
 2026-12-21,KALYAN,128,340
 '],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='template.csv';a.click(); };
