@@ -729,15 +729,44 @@ window.addEventListener('error', function(e){
     $('fetchStatus').textContent = testOnly ? 'Testing source...' : 'Fetching live results...';
     try {
       const rawMarkets = await fetchSourceData();
-      const parsed = rawMarkets.map(x => ({
-        name: firstVal(x, ['market', 'marketName', 'name']),
-        open: firstVal(x, ['openPanna', 'openPana', 'open_panna', 'open_pana', 'openResult', 'open']),
-        jodi: firstVal(x, ['jodi', 'result']),
-        close: firstVal(x, ['closePanna', 'closePana', 'close_panna', 'close_pana', 'closeResult', 'close'])
-      }));
+      const normalizePair = x => {
+        let open = firstVal(x, ['openPanna', 'openPana', 'open_panna', 'open_pana', 'openResult', 'open']);
+        let jodi = firstVal(x, ['jodi', 'result']);
+        let close = firstVal(x, ['closePanna', 'closePana', 'close_panna', 'close_pana', 'closeResult', 'close']);
+
+        // Handle packed strings like "389-0*-", "125-8*-", "449-70-262", or "***-**-"
+        const packed = (!validPanna(open) && close && close.includes('-')) ? close : (!validPanna(open) && jodi && jodi.includes('-') ? jodi : '');
+        if (packed) {
+          const parts = packed.split('-').map(s => s.trim());
+          if (parts.length >= 1 && /^\d{3}$/.test(parts[0])) open = parts[0];
+          else if (parts[0] && parts[0].includes('*')) open = '';
+          if (parts.length >= 2 && parts[1]) jodi = parts[1];
+          if (parts.length >= 3 && /^\d{3}$/.test(parts[2])) close = parts[2];
+          else close = '';
+        } else {
+          const mOpen = String(open).match(/^(\d{3})-/);
+          if (!validPanna(open) && mOpen) open = mOpen[1];
+          if (String(close).includes('*') || String(close).includes('-')) close = '';
+        }
+
+        const op = validPanna(open);
+        const cp = validPanna(close);
+        if (op && !jodi) jodi = String(pannaAnk(op)) + '*';
+        return { open: op, jodi: jodi, close: cp };
+      };
+
+      const parsed = rawMarkets.map(x => {
+        const pair = normalizePair(x);
+        return {
+          name: firstVal(x, ['market', 'marketName', 'name']),
+          open: pair.open,
+          jodi: pair.jodi,
+          close: pair.close
+        };
+      });
       if (testOnly) {
         $('fetchStatus').textContent = `✓ Source reachable • ${parsed.length} market entries detected.`;
-        renderFetchTable(parsed.map(p => ({ market: p.name, date: todayKey(), open: p.open, jodi: p.jodi, close: p.close, status: 'DETECTED', ok: true })));
+        renderFetchTable(parsed.map(p => ({ market: p.name, date: todayKey(), open: p.open, jodi: p.jodi, close: p.close, status: (p.open || p.close) ? 'DETECTED' : 'PENDING', ok: Boolean(p.open || p.close) })));
         return;
       }
       const mMap = new Map(db.markets.map(m => [normName(m.name), m]));
@@ -750,7 +779,7 @@ window.addEventListener('error', function(e){
         const dt = targetDateForMarket(m, Boolean(cp));
         upsertRecord({ date: dt, marketName: m.name, openPana: op, closePana: cp });
         saved++;
-        out.push({ market: m.name, date: dt, open: op, jodi: p.jodi, close: cp, status: (op && cp) ? 'SAVED' : 'PARTIAL', ok: true });
+        out.push({ market: m.name, date: dt, open: op, jodi: p.jodi, close: cp, status: (op && cp) ? 'SAVED' : 'OPEN ONLY', ok: true });
       });
       renderFetchTable(out);
       renderAll();
