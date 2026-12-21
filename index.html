@@ -404,6 +404,89 @@ html,body{margin:0;padding:0;width:100%;height:100%;font-family:system-ui,-apple
   window.LocalDBReady=preload().catch(()=>{switchToLocal();invalidateCache();return preload();});
 })();
 </script>
+<script>
+window.AnalysisCore = (function(){
+  const GROUPS = [{"name":"222","members":["777","222","227","277"]},{"name":"444","members":["444","999","499","449"]},{"name":"666","members":["111","666","166","116"]},{"name":"888","members":["888","333","338","388"]},{"name":"000","members":["555","000","500","550"]},{"name":"123","members":["128","123","678","178","236","367","137","268"]},{"name":"345","members":["345","890","390","340","480","458","589","359"]},{"name":"567","members":["157","567","120","260","670","170","256","125"]},{"name":"789","members":["789","234","248","478","239","289","347","379"]},{"name":"456","members":["456","145","140","190","690","460","159","569"]},{"name":"470","members":["470","240","290","790","245","259","579","457"]},{"name":"246","members":["246","269","129","124","147","179","679","467"]},{"name":"369","members":["346","369","148","134","139","189","689","468"]},{"name":"130","members":["130","180","680","360","356","568","158","135"]},{"name":"230","members":["230","280","780","370","258","235","357","578"]},{"name":"100","members":["100","600","155","556","560","150"]},{"name":"200","members":["200","700","255","557","570","250"]},{"name":"300","members":["300","800","355","558","580","350"]},{"name":"400","members":["400","900","455","559","590","450"]},{"name":"366","members":["366","668","113","118","168","136"]},{"name":"330","members":["335","330","588","880","380","358"]},{"name":"110","members":["110","115","660","566","156","160"]},{"name":"440","members":["445","440","599","990","490","459"]},{"name":"220","members":["220","225","770","577","257","270"]},{"name":"334","members":["339","334","889","488","348","389"]},{"name":"399","members":["399","899","344","448","489","349"]},{"name":"377","members":["778","377","228","223","237","278"]},{"name":"477","members":["779","477","229","224","247","279"]},{"name":"144","members":["446","144","699","199","149","469"]},{"name":"177","members":["177","677","122","226","267","127"]},{"name":"114","members":["119","114","669","466","146","169"]},{"name":"133","members":["336","133","688","188","138","368"]},{"name":"233","members":["337","233","788","288","238","378"]},{"name":"266","members":["266","667","112","117","167","126"]},{"name":"244","members":["447","244","799","299","249","479"]}];;
+  function digit(v){
+    if(v===undefined||v===null||v==='') return null;
+    const n=parseInt(v,10);
+    return Number.isFinite(n)?((n%10)+10)%10:null;
+  }
+  function validPanna(v){
+    if(v===undefined||v===null) return null;
+    const s=String(v).trim();
+    return /^\d{3}$/.test(s)?s:null;
+  }
+  function pannaAnk(p){
+    return validPanna(p)?((+p[0]+ +p[1]+ +p[2])%10):null;
+  }
+  function timeMin(v){
+    const m=String(v||'').trim().match(/(\d{1,2})\s*[:.]\s*(\d{2})\s*(AM|PM)?/i);
+    if(!m) return 1439;
+    let h=Number(m[1]),min=Number(m[2]);
+    const ap=(m[3]||'').toUpperCase();
+    if(ap==='PM'&&h<12)h+=12;
+    if(ap==='AM'&&h===12)h=0;
+    return h*60+min;
+  }
+  function dateKey(v){
+    if(v&&typeof v.toDate==='function')v=v.toDate();
+    if(v&&typeof v.seconds==='number')v=new Date(v.seconds*1000);
+    if(v instanceof Date&&!isNaN(v))return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
+    const s=String(v||'').trim();
+    let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+    m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+    if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+    const d=new Date(s);
+    return isNaN(d)?'':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function dateMs(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).getTime();}
+  function isWorking(m,k){
+    if(!k||!m) return false;
+    const day=new Date(dateMs(k)).getDay();
+    return !Array.isArray(m.workingDays)||m.workingDays.length===0?true:m.workingDays.map(Number).includes(day);
+  }
+  function ordered(rows){
+    return rows.slice().sort((a,b)=>dateMs(dateKey(a.date))-dateMs(dateKey(b.date))||timeMin(a.openTime)-timeMin(b.openTime)||String(a.marketName||'').localeCompare(String(b.marketName||'')));
+  }
+  function makeDigitStats(history){
+    const n=history.length;
+    const a=Object.fromEntries(Array.from({length:10},(_,i)=>[String(i),{digit:String(i),occ:[],count:0,currentDelay:n,maxDelay:0,avgGap:n/10,ratio:0}]));
+    history.forEach((d,i)=>{a[String(d)].occ.push(i);a[String(d)].count++;});
+    Object.values(a).forEach(x=>{
+      const o=x.occ;
+      x.currentDelay=o.length?n-1-o[o.length-1]:n;
+      const gaps=o.length?[o[0]]:[n];
+      for(let i=1;i<o.length;i++)gaps.push(o[i]-o[i-1]-1);
+      if(o.length)gaps.push(n-1-o[o.length-1]);
+      x.maxDelay=Math.max(0,...gaps);
+      const innerGaps=[];
+      for(let i=1;i<o.length;i++)innerGaps.push(o[i]-o[i-1]-1);
+      x.avgGap=innerGaps.length?(innerGaps.reduce((p,c)=>p+c,0)/innerGaps.length):Math.max(1,n/10);
+      x.ratio=x.avgGap>0?(x.currentDelay/x.avgGap):0;
+    });
+    return Object.values(a).sort((x,y)=>y.currentDelay-x.currentDelay||y.maxDelay-x.maxDelay||y.count-x.count||x.digit.localeCompare(y.digit));
+  }
+  function healthCheck(markets, records){
+    const activeSet=new Set(markets.map(m=>m.name));
+    const seen=new Set();
+    let dupes=0, missingClose=0, midnightMarkets=0;
+    markets.forEach(m=>{
+      const ct=String(m.closeTime||'').trim();
+      if(/^0[0-2]:[0-5]\d$/.test(ct)||String(m.name||'').toUpperCase().includes('MAIN BAZAR')) midnightMarkets++;
+    });
+    records.forEach(r=>{
+      if(!activeSet.has(r.marketName)) return;
+      const k=dateKey(r.date)+'__'+r.marketName;
+      if(seen.has(k)) dupes++; else seen.add(k);
+      if(digit(r.openAnk)!==null && digit(r.closeAnk)===null) missingClose++;
+    });
+    return {dupes, missingClose, midnightMarkets, totalActiveRecords:seen.size};
+  }
+  return {GROUPS,digit,validPanna,pannaAnk,timeMin,dateKey,dateMs,isWorking,ordered,makeDigitStats,healthCheck};
+})();
+</script>
 <style id="fastLoadingStyle">
 #fastLoading{position:fixed;inset:0;background:#f8fafc;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-family:Arial,sans-serif;transition:opacity .22s ease}
 #fastLoading.hide{opacity:0;pointer-events:none}
@@ -2033,17 +2116,23 @@ load();
 &lt;head&gt;
 &lt;meta charset=&quot;UTF-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1.0&quot;&gt;
-&lt;title&gt;Play • Clean Signal&lt;/title&gt;
+&lt;title&gt;Play • Decision Workbench&lt;/title&gt;
 &lt;style&gt;
 *{box-sizing:border-box}
 body{margin:0;padding:12px;background:#f1f5f9;color:#0f172a;font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif}
-.wrap{max-width:760px;margin:auto;display:flex;flex-direction:column;gap:12px;padding-bottom:28px}
+.wrap{max-width:780px;margin:auto;display:flex;flex-direction:column;gap:12px;padding-bottom:32px}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;box-shadow:0 2px 6px rgba(15,23,42,.04)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .title{font-size:18px;font-weight:950;color:#4338ca;letter-spacing:-.2px}
 .sub{font-size:10px;color:#64748b;font-weight:700;margin-top:2px}
 .btn{border:0;border-radius:10px;background:#4338ca;color:#fff;padding:9px 13px;font-size:11px;font-weight:900;cursor:pointer}
 .btn:active{transform:scale(.98)}
+
+/* Data Health Strip */
+.health-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.h-chip{font-size:9px;font-weight:850;padding:4px 8px;border-radius:999px;background:#f8fafc;border:1px solid #e2e8f0;color:#334155}
+.h-chip.warn{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+.h-chip.ok{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
 
 .controls{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
 @media(min-width:520px){.controls{grid-template-columns:1fr 1fr}}
@@ -2055,46 +2144,26 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#0f172a;font-family:system-u
 .pill.live{background:#dcfce7;color:#15803d}
 .pill.warn{background:#ffedd5;color:#9a3412}
 
-/* Top 3 Playable Digits */
 .digit-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .d-box{border:1.5px solid #e2e8f0;border-radius:13px;padding:10px 8px;text-align:center;background:#f8fafc;cursor:pointer;transition:all .15s ease;user-select:none}
 .d-box:active{transform:scale(.97)}
 .d-box.top1{border-color:#f97316;background:#fff7ed}
 .d-box.selected{border-color:#4338ca;background:#eef2ff;box-shadow:0 0 0 2px #6366f1}
-.d-box.selected .d-num{color:#312e81}
-.d-box.selected .d-tag{color:#4338ca}
-
-/* Last 30 Games Compact Pass/Fail Strip */
-.pf-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 14px;box-shadow:0 2px 6px rgba(15,23,42,.04)}
-.pf-stats{display:flex;gap:8px;flex-wrap:wrap;font-size:10px;font-weight:900;color:#475569;margin-bottom:8px}
-.pf-chips{display:flex;flex-wrap:wrap;gap:4px}
-.pf-chip{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:950;border:1px solid}
-.pf-row{padding:8px 0;border-top:1px solid #f1f5f9}
-.pf-row:first-of-type{border-top:0;padding-top:2px}
-.pf-row-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;font-size:10px;font-weight:900}
-.pf-pass{background:#dcfce7;border-color:#86efac;color:#15803d}
-.pf-fail{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
 .d-num{font-size:24px;font-weight:950;color:#0f172a;line-height:1.1}
-.d-box.top1 .d-num{color:#c2410c}
+.d-box.selected .d-num{color:#312e81}
 .d-tag{font-size:8px;font-weight:900;color:#64748b;margin-top:4px}
-.d-box.top1 .d-tag{color:#ea580c}
 
-/* Highlight Boxes for Most Delayed Cut Jodi &amp; Family Panna */
 .grid-2{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:560px){.grid-2{grid-template-columns:1fr 1fr}}
-
 .cut-card{border:1.5px solid #fed7aa;background:#fff7ed;border-radius:14px;padding:12px}
 .cut-main{font-size:22px;font-weight:950;color:#9a3412;margin:4px 0}
 .cut-meta{font-size:10px;font-weight:800;color:#7c2d12}
-
-.panel-card{border:1px solid #cbd5e1;background:#f8fafc;border-radius:14px;padding:12px;opacity:.96}
+.panel-card{border:1px solid #cbd5e1;background:#f8fafc;border-radius:14px;padding:12px}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.panel-name{font-size:15px;font-weight:950;color:#312e81}
 .panna-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .panna-chip{background:#fff;border:1px solid #a5b4fc;color:#1e1b4b;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:950}
 .panna-chip.match{background:#4338ca;border-color:#4338ca;color:#fff}
 
-/* Open -&gt; Conditional Close Section */
 .close-banner{border:1.5px solid #10b981;background:#ecfdf5;border-radius:14px;padding:12px}
 .close-wait{border:1.5px dashed #cbd5e1;background:#f8fafc;border-radius:14px;padding:14px;text-align:center;font-size:11px;font-weight:800;color:#64748b}
 .close-digits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -2103,7 +2172,22 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#0f172a;font-family:system-u
 .c-jodi{font-size:10px;font-weight:900;color:#047857;margin-top:2px}
 .c-why{font-size:8px;font-weight:800;color:#64748b;margin-top:3px}
 .c-panels{margin-top:10px;padding-top:10px;border-top:1px solid #a7f3d0}
+
+.pf-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 14px;box-shadow:0 2px 6px rgba(15,23,42,.04)}
+.pf-row{padding:8px 0;border-top:1px solid #f1f5f9}
+.pf-row:first-of-type{border-top:0;padding-top:2px}
+.pf-row-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;font-size:10px;font-weight:900}
+.pf-chips{display:flex;flex-wrap:wrap;gap:4px}
+.pf-chip{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:950;border:1px solid;cursor:pointer}
+.pf-pass{background:#dcfce7;border-color:#86efac;color:#15803d}
+.pf-fail{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
 .empty{padding:22px;text-align:center;font-size:11px;font-weight:700;color:#64748b}
+
+/* Drill-down modal */
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;align-items:center;justify-content:center;padding:14px}
+.modal.show{display:flex}
+.dialog{background:#fff;border-radius:18px;width:100%;max-width:440px;max-height:82vh;overflow:auto;padding:16px}
+.ev-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:11px;font-weight:750}
 &lt;/style&gt;
 &lt;script&gt;
 (function(){
@@ -2112,6 +2196,7 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#0f172a;font-family:system-u
     if(!api)throw new Error(&#x27;Parent LocalDB is not initialized&#x27;);
     window.__LocalDBProxy=api;
     window.LocalDB=api;
+    window.AnalysisCore=parent.AnalysisCore;
   }
   try{install()}catch(e){
     if(parent&amp;&amp;parent.LocalDBReady)parent.LocalDBReady.then(install).catch(()=&gt;{});
@@ -2122,15 +2207,15 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#0f172a;font-family:system-u
 &lt;/head&gt;
 &lt;body&gt;
 &lt;main class=&quot;wrap&quot;&gt;
-  &lt;!-- TOP SELECTOR ONLY --&gt;
   &lt;section class=&quot;card&quot;&gt;
     &lt;div class=&quot;head&quot;&gt;
       &lt;div&gt;
-        &lt;div class=&quot;title&quot;&gt;🎯 PLAY&lt;/div&gt;
+        &lt;div class=&quot;title&quot;&gt;🎯 PLAY WORKBENCH&lt;/div&gt;
         &lt;div class=&quot;sub&quot; id=&quot;status&quot;&gt;લોડ થઈ રહ્યું છે…&lt;/div&gt;
       &lt;/div&gt;
       &lt;button class=&quot;btn&quot; id=&quot;refreshBtn&quot; type=&quot;button&quot;&gt;REFRESH&lt;/button&gt;
     &lt;/div&gt;
+    &lt;div class=&quot;health-bar&quot; id=&quot;healthBar&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;controls&quot;&gt;
       &lt;select id=&quot;scopeSelect&quot; class=&quot;select&quot;&gt;
         &lt;option value=&quot;ALL_MERGED&quot;&gt;ALL MERGED (બધા માર્કેટ ભેગા)&lt;/option&gt;
@@ -2139,228 +2224,142 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#0f172a;font-family:system-u
       &lt;select id=&quot;marketSelect&quot; class=&quot;select&quot; style=&quot;display:none&quot;&gt;&lt;/select&gt;
     &lt;/div&gt;
   &lt;/section&gt;
-
-  &lt;!-- DYNAMIC PLAY CONTENT --&gt;
   &lt;div id=&quot;contentArea&quot; class=&quot;wrap&quot; style=&quot;padding-bottom:0&quot;&gt;&lt;/div&gt;
 &lt;/main&gt;
+
+&lt;div class=&quot;modal&quot; id=&quot;pfModal&quot;&gt;
+  &lt;div class=&quot;dialog&quot;&gt;
+    &lt;div class=&quot;head&quot;&gt;
+      &lt;div&gt;&lt;div id=&quot;pfModalTitle&quot; class=&quot;title&quot; style=&quot;font-size:15px&quot;&gt;PASS / FAIL LOG&lt;/div&gt;&lt;div id=&quot;pfModalSub&quot; class=&quot;sub&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;button class=&quot;btn&quot; id=&quot;closePfModal&quot; type=&quot;button&quot;&gt;✕&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;pfModalBody&quot; style=&quot;margin-top:10px&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
 
 &lt;script&gt;
 const db=window.__LocalDBProxy;
 const {collection,getDocs}=db;
 const $=id=&gt;document.getElementById(id);
+const core=()=&gt;window.AnalysisCore||(parent&amp;&amp;parent.AnalysisCore);
 
-const GROUPS=[{&quot;name&quot;:&quot;222&quot;,&quot;members&quot;:[&quot;777&quot;,&quot;222&quot;,&quot;227&quot;,&quot;277&quot;]},{&quot;name&quot;:&quot;444&quot;,&quot;members&quot;:[&quot;444&quot;,&quot;999&quot;,&quot;499&quot;,&quot;449&quot;]},{&quot;name&quot;:&quot;666&quot;,&quot;members&quot;:[&quot;111&quot;,&quot;666&quot;,&quot;166&quot;,&quot;116&quot;]},{&quot;name&quot;:&quot;888&quot;,&quot;members&quot;:[&quot;888&quot;,&quot;333&quot;,&quot;338&quot;,&quot;388&quot;]},{&quot;name&quot;:&quot;000&quot;,&quot;members&quot;:[&quot;555&quot;,&quot;000&quot;,&quot;500&quot;,&quot;550&quot;]},{&quot;name&quot;:&quot;123&quot;,&quot;members&quot;:[&quot;128&quot;,&quot;123&quot;,&quot;678&quot;,&quot;178&quot;,&quot;236&quot;,&quot;367&quot;,&quot;137&quot;,&quot;268&quot;]},{&quot;name&quot;:&quot;345&quot;,&quot;members&quot;:[&quot;345&quot;,&quot;890&quot;,&quot;390&quot;,&quot;340&quot;,&quot;480&quot;,&quot;458&quot;,&quot;589&quot;,&quot;359&quot;]},{&quot;name&quot;:&quot;567&quot;,&quot;members&quot;:[&quot;157&quot;,&quot;567&quot;,&quot;120&quot;,&quot;260&quot;,&quot;670&quot;,&quot;170&quot;,&quot;256&quot;,&quot;125&quot;]},{&quot;name&quot;:&quot;789&quot;,&quot;members&quot;:[&quot;789&quot;,&quot;234&quot;,&quot;248&quot;,&quot;478&quot;,&quot;239&quot;,&quot;289&quot;,&quot;347&quot;,&quot;379&quot;]},{&quot;name&quot;:&quot;456&quot;,&quot;members&quot;:[&quot;456&quot;,&quot;145&quot;,&quot;140&quot;,&quot;190&quot;,&quot;690&quot;,&quot;460&quot;,&quot;159&quot;,&quot;569&quot;]},{&quot;name&quot;:&quot;470&quot;,&quot;members&quot;:[&quot;470&quot;,&quot;240&quot;,&quot;290&quot;,&quot;790&quot;,&quot;245&quot;,&quot;259&quot;,&quot;579&quot;,&quot;457&quot;]},{&quot;name&quot;:&quot;246&quot;,&quot;members&quot;:[&quot;246&quot;,&quot;269&quot;,&quot;129&quot;,&quot;124&quot;,&quot;147&quot;,&quot;179&quot;,&quot;679&quot;,&quot;467&quot;]},{&quot;name&quot;:&quot;369&quot;,&quot;members&quot;:[&quot;346&quot;,&quot;369&quot;,&quot;148&quot;,&quot;134&quot;,&quot;139&quot;,&quot;189&quot;,&quot;689&quot;,&quot;468&quot;]},{&quot;name&quot;:&quot;130&quot;,&quot;members&quot;:[&quot;130&quot;,&quot;180&quot;,&quot;680&quot;,&quot;360&quot;,&quot;356&quot;,&quot;568&quot;,&quot;158&quot;,&quot;135&quot;]},{&quot;name&quot;:&quot;230&quot;,&quot;members&quot;:[&quot;230&quot;,&quot;280&quot;,&quot;780&quot;,&quot;370&quot;,&quot;258&quot;,&quot;235&quot;,&quot;357&quot;,&quot;578&quot;]},{&quot;name&quot;:&quot;100&quot;,&quot;members&quot;:[&quot;100&quot;,&quot;600&quot;,&quot;155&quot;,&quot;556&quot;,&quot;560&quot;,&quot;150&quot;]},{&quot;name&quot;:&quot;200&quot;,&quot;members&quot;:[&quot;200&quot;,&quot;700&quot;,&quot;255&quot;,&quot;557&quot;,&quot;570&quot;,&quot;250&quot;]},{&quot;name&quot;:&quot;300&quot;,&quot;members&quot;:[&quot;300&quot;,&quot;800&quot;,&quot;355&quot;,&quot;558&quot;,&quot;580&quot;,&quot;350&quot;]},{&quot;name&quot;:&quot;400&quot;,&quot;members&quot;:[&quot;400&quot;,&quot;900&quot;,&quot;455&quot;,&quot;559&quot;,&quot;590&quot;,&quot;450&quot;]},{&quot;name&quot;:&quot;366&quot;,&quot;members&quot;:[&quot;366&quot;,&quot;668&quot;,&quot;113&quot;,&quot;118&quot;,&quot;168&quot;,&quot;136&quot;]},{&quot;name&quot;:&quot;330&quot;,&quot;members&quot;:[&quot;335&quot;,&quot;330&quot;,&quot;588&quot;,&quot;880&quot;,&quot;380&quot;,&quot;358&quot;]},{&quot;name&quot;:&quot;110&quot;,&quot;members&quot;:[&quot;110&quot;,&quot;115&quot;,&quot;660&quot;,&quot;566&quot;,&quot;156&quot;,&quot;160&quot;]},{&quot;name&quot;:&quot;440&quot;,&quot;members&quot;:[&quot;445&quot;,&quot;440&quot;,&quot;599&quot;,&quot;990&quot;,&quot;490&quot;,&quot;459&quot;]},{&quot;name&quot;:&quot;220&quot;,&quot;members&quot;:[&quot;220&quot;,&quot;225&quot;,&quot;770&quot;,&quot;577&quot;,&quot;257&quot;,&quot;270&quot;]},{&quot;name&quot;:&quot;334&quot;,&quot;members&quot;:[&quot;339&quot;,&quot;334&quot;,&quot;889&quot;,&quot;488&quot;,&quot;348&quot;,&quot;389&quot;]},{&quot;name&quot;:&quot;399&quot;,&quot;members&quot;:[&quot;399&quot;,&quot;899&quot;,&quot;344&quot;,&quot;448&quot;,&quot;489&quot;,&quot;349&quot;]},{&quot;name&quot;:&quot;377&quot;,&quot;members&quot;:[&quot;778&quot;,&quot;377&quot;,&quot;228&quot;,&quot;223&quot;,&quot;237&quot;,&quot;278&quot;]},{&quot;name&quot;:&quot;477&quot;,&quot;members&quot;:[&quot;779&quot;,&quot;477&quot;,&quot;229&quot;,&quot;224&quot;,&quot;247&quot;,&quot;279&quot;]},{&quot;name&quot;:&quot;144&quot;,&quot;members&quot;:[&quot;446&quot;,&quot;144&quot;,&quot;699&quot;,&quot;199&quot;,&quot;149&quot;,&quot;469&quot;]},{&quot;name&quot;:&quot;177&quot;,&quot;members&quot;:[&quot;177&quot;,&quot;677&quot;,&quot;122&quot;,&quot;226&quot;,&quot;267&quot;,&quot;127&quot;]},{&quot;name&quot;:&quot;114&quot;,&quot;members&quot;:[&quot;119&quot;,&quot;114&quot;,&quot;669&quot;,&quot;466&quot;,&quot;146&quot;,&quot;169&quot;]},{&quot;name&quot;:&quot;133&quot;,&quot;members&quot;:[&quot;336&quot;,&quot;133&quot;,&quot;688&quot;,&quot;188&quot;,&quot;138&quot;,&quot;368&quot;]},{&quot;name&quot;:&quot;233&quot;,&quot;members&quot;:[&quot;337&quot;,&quot;233&quot;,&quot;788&quot;,&quot;288&quot;,&quot;238&quot;,&quot;378&quot;]},{&quot;name&quot;:&quot;266&quot;,&quot;members&quot;:[&quot;266&quot;,&quot;667&quot;,&quot;112&quot;,&quot;117&quot;,&quot;167&quot;,&quot;126&quot;]},{&quot;name&quot;:&quot;244&quot;,&quot;members&quot;:[&quot;447&quot;,&quot;244&quot;,&quot;799&quot;,&quot;299&quot;,&quot;249&quot;,&quot;479&quot;]}];
+let cachedMarkets=[],cachedRecords=[],selectedPlayDigit=null,lastPfCache=null;
 
-let cachedMarkets=[],cachedRecords=[],selectedPlayDigit=null;
-
-const digit=v=&gt;{if(v===undefined||v===null||v===&#x27;&#x27;)return null;const n=parseInt(v,10);return Number.isFinite(n)?((n%10)+10)%10:null};
-const validPanna=v=&gt;{if(v===undefined||v===null)return null;const s=String(v).trim();return /^\d{3}$/.test(s)?s:null};
-const pannaAnk=p=&gt;validPanna(p)?((+p[0]+ +p[1]+ +p[2])%10):null;
-function timeMin(v){const m=String(v||&#x27;&#x27;).trim().match(/(\d{1,2})\s*[:.]\s*(\d{2})\s*(AM|PM)?/i);if(!m)return 1439;let h=Number(m[1]),min=Number(m[2]);const ap=(m[3]||&#x27;&#x27;).toUpperCase();if(ap===&#x27;PM&#x27;&amp;&amp;h&lt;12)h+=12;if(ap===&#x27;AM&#x27;&amp;&amp;h===12)h=0;return h*60+min}
 function todayKey(){const d=new Date();return d.getFullYear()+&#x27;-&#x27;+String(d.getMonth()+1).padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+String(d.getDate()).padStart(2,&#x27;0&#x27;)}
-function dateKey(v){if(v&amp;&amp;typeof v.toDate===&#x27;function&#x27;)v=v.toDate();if(v&amp;&amp;typeof v.seconds===&#x27;number&#x27;)v=new Date(v.seconds*1000);if(v instanceof Date&amp;&amp;!isNaN(v))return v.getFullYear()+&#x27;-&#x27;+String(v.getMonth()+1).padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+String(v.getDate()).padStart(2,&#x27;0&#x27;);const s=String(v||&#x27;&#x27;).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+&#x27;-&#x27;+m[2].padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+m[3].padStart(2,&#x27;0&#x27;);m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(m)return m[3]+&#x27;-&#x27;+m[2].padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+m[1].padStart(2,&#x27;0&#x27;);const d=new Date(s);return isNaN(d)?&#x27;&#x27;:d.getFullYear()+&#x27;-&#x27;+String(d.getMonth()+1).padStart(2,&#x27;0&#x27;)+&#x27;-&#x27;+String(d.getDate()).padStart(2,&#x27;0&#x27;)}
-function dateMs(k){const [y,m,d]=k.split(&#x27;-&#x27;).map(Number);return new Date(y,m-1,d).getTime()}
-function isWorking(m,k){if(!k||!m)return false;const day=new Date(dateMs(k)).getDay();return !Array.isArray(m.workingDays)||m.workingDays.length===0?true:m.workingDays.map(Number).includes(day)}
-function ordered(rows){return rows.slice().sort((a,b)=&gt;dateMs(dateKey(a.date))-dateMs(dateKey(b.date))||timeMin(a.openTime)-timeMin(b.openTime)||String(a.marketName||&#x27;&#x27;).localeCompare(String(b.marketName||&#x27;&#x27;)))}
 
-function makeDigitStats(history){
-  const n=history.length;
-  const a=Object.fromEntries(Array.from({length:10},(_,i)=&gt;[String(i),{digit:String(i),occ:[],count:0,currentDelay:n,maxDelay:0}]));
-  history.forEach((d,i)=&gt;{a[String(d)].occ.push(i);a[String(d)].count++});
-  Object.values(a).forEach(x=&gt;{
-    const o=x.occ;
-    x.currentDelay=o.length?n-1-o[o.length-1]:n;
-    const gaps=o.length?[o[0]]:[n];
-    for(let i=1;i&lt;o.length;i++)gaps.push(o[i]-o[i-1]-1);
-    if(o.length)gaps.push(n-1-o[o.length-1]);
-    x.maxDelay=Math.max(0,...gaps);
-  });
-  return Object.values(a).sort((x,y)=&gt;y.currentDelay-x.currentDelay||y.maxDelay-x.maxDelay||y.count-x.count||x.digit.localeCompare(y.digit));
-}
-
-
-// Helper to summarize a pass/fail list into last 30 chips + counts + max fail gap
-function summarizePF(events){
-  const last30=events.slice(-30);
-  const passCount=last30.filter(x=&gt;x.pass).length;
-  const failCount=last30.length-passCount;
-  let curFail=0, maxFailGap=0;
-  last30.forEach(x=&gt;{
-    if(x.pass){curFail=0;}
-    else{curFail++; if(curFail&gt;maxFailGap)maxFailGap=curFail;}
-  });
-  return {list:last30, pass:passCount, fail:failCount, maxFailGap, curFail};
-}
-
-// Walk-forward Last 30 games Pass/Fail for DIGIT, JODI (Cut Jodi), and PANNA (High-Pass Family)
-function computeAllPassingRecords(rows, scope){
-  const digitEv=[], jodiEv=[], pannaEv=[];
-  const histOpen=[], histClose=[], histOtc=[];
-  const histCompletedJodi=[];
-  const histOpenPanna=[], histClosePanna=[];
-
-  // Precompute high-pass family set from rows so walk-forward matches Panna logic
-  const allPannas=rows.map(r=&gt;validPanna(r.openPana)||validPanna(r.closePana)).filter(Boolean);
-  const hitCounts=GROUPS.map(g=&gt;({
-    name:g.name,
-    hits:allPannas.reduce((s,p)=&gt;s+(g.members.includes(p)?1:0),0)
-  })).sort((a,b)=&gt;b.hits-a.hits);
-  const highPassSet=new Set(hitCounts.slice(0,Math.max(1,Math.ceil(GROUPS.length*0.35))).map(x=&gt;x.name));
-
-  rows.forEach(r=&gt;{
-    const o=digit(r.openAnk), c=digit(r.closeAnk);
-    const op=validPanna(r.openPana), cp=validPanna(r.closePana);
-
-    // 1. DIGIT pass/fail
-    if(scope===&#x27;SEPARATE&#x27;){
-      if(o!==null){
-        if(histOpen.length&gt;=3){
-          const top3=makeDigitStats(histOpen).slice(0,3).map(x=&gt;x.digit);
-          digitEv.push({pass:top3.includes(String(o)), date:r._date, label:`O:${o}`});
-        }
-        histOpen.push(o);
-      }
-      if(c!==null){
-        if(histClose.length&gt;=3){
-          const top3=makeDigitStats(histClose).slice(0,3).map(x=&gt;x.digit);
-          digitEv.push({pass:top3.includes(String(c)), date:r._date, label:`C:${c}`});
-        }
-        histClose.push(c);
-      }
-    }else{
-      if(o!==null){
-        if(histOtc.length&gt;=3){
-          const top3=makeDigitStats(histOtc).slice(0,3).map(x=&gt;x.digit);
-          digitEv.push({pass:top3.includes(String(o)), date:r._date, label:`O:${o}`});
-        }
-        histOtc.push(o);
-      }
-      if(c!==null){
-        if(histOtc.length&gt;=3){
-          const top3=makeDigitStats(histOtc).slice(0,3).map(x=&gt;x.digit);
-          digitEv.push({pass:top3.includes(String(c)), date:r._date, label:`C:${c}`});
-        }
-        histOtc.push(c);
-      }
-    }
-
-    // 2. JODI pass/fail (Top 1 delayed digit&#x27;s most delayed Cut Jodi pair)
-    if(o!==null &amp;&amp; c!==null){
-      const jodi=`${o}${c}`;
-      if(histCompletedJodi.length&gt;=5){
-        const streamForTop=(scope===&#x27;SEPARATE&#x27;)?histOpen:histOtc;
-        const topDig=streamForTop.length?makeDigitStats(streamForTop)[0].digit:String(o);
-        const d=Number(topDig);
-        const nJ=histCompletedJodi.length;
-        const pairs=[];
-        for(let k=0;k&lt;=4;k++){
-          const j1=`${d}${k}`, j2=`${d}${k+5}`;
-          let del=0;
-          for(let i=nJ-1;i&gt;=0;i--){if(histCompletedJodi[i]===j1||histCompletedJodi[i]===j2)break;del++;}
-          pairs.push({j1,j2,del});
-        }
-        const best=pairs.sort((a,b)=&gt;b.del-a.del)[0];
-        jodiEv.push({pass:(jodi===best.j1||jodi===best.j2), date:r._date, label:`J:${jodi}`});
-      }
-      histCompletedJodi.push(jodi);
-    }
-
-    // 3. PANNA pass/fail (High-pass Family Panna group with highest delay)
-    const checkPanna=(p, histArr, sideTag)=&gt;{
-      if(!p)return;
-      if(histArr.length&gt;=5){
-        const nP=histArr.length;
-        const pool=GROUPS.filter(g=&gt;highPassSet.has(g.name));
-        const best=pool.map(g=&gt;{
-          let del=0;
-          for(let i=nP-1;i&gt;=0;i--){if(g.members.includes(histArr[i]))break;del++;}
-          return {g,del};
-        }).sort((a,b)=&gt;b.del-a.del)[0];
-        pannaEv.push({pass:best.g.members.includes(p), date:r._date, label:`${sideTag}:${p}`});
-      }
-      histArr.push(p);
-    };
-    if(scope===&#x27;SEPARATE&#x27;){
-      checkPanna(op, histOpenPanna, &#x27;OP&#x27;);
-      checkPanna(cp, histClosePanna, &#x27;CP&#x27;);
-    }else{
-      checkPanna(op, histOpenPanna, &#x27;OP&#x27;);
-      checkPanna(cp, histClosePanna, &#x27;CP&#x27;);
-    }
-  });
-
-  return {
-    digit: summarizePF(digitEv),
-    jodi: summarizePF(jodiEv),
-    panna: summarizePF(pannaEv)
-  };
-}
-
-
-// Most delayed Combined Cut Jodi for the #1 highest-delayed digit
 function mostDelayedCutJodiForDigit(rows, primaryDigit){
+  const C=core();
   const completed=rows.map(r=&gt;{
-    const o=digit(r.openAnk),c=digit(r.closeAnk);
+    const o=C.digit(r.openAnk),c=C.digit(r.closeAnk);
     return (o===null||c===null)?null:`${o}${c}`;
   }).filter(Boolean);
-  const n=completed.length;
-  const d=Number(primaryDigit);
-  const list=[];
+  const n=completed.length, d=Number(primaryDigit), list=[];
   for(let c=0;c&lt;=4;c++){
     const j1=`${d}${c}`,j2=`${d}${c+5}`;
     let delay=0;
     for(let i=n-1;i&gt;=0;i--){if(completed[i]===j1||completed[i]===j2)break;delay++;}
-    let hits=0;
-    completed.forEach(j=&gt;{if(j===j1||j===j2)hits++;});
+    const hits=completed.filter(j=&gt;j===j1||j===j2).length;
     list.push({label:`${j1}–${j2}`,j1,j2,delay,hits});
   }
   return list.sort((a,b)=&gt;b.delay-a.delay||a.hits-b.hits||a.label.localeCompare(b.label))[0];
 }
 
-// High-hit historical Family Panna groups (lower priority than Ank/Cut Jodi)
-// Filters to top historical hit groups first, then picks the most delayed one.
 function mostDelayedFamilyPanna(rows, side=&#x27;open&#x27;, targetDigits=[]){
-  const pannas=rows.map(r=&gt;validPanna(side===&#x27;close&#x27;?r.closePana:r.openPana)).filter(Boolean);
+  const C=core();
+  const pannas=rows.map(r=&gt;C.validPanna(side===&#x27;close&#x27;?r.closePana:r.openPana)).filter(Boolean);
   const n=pannas.length;
-  const scored=GROUPS.map(g=&gt;{
+  const scored=C.GROUPS.map(g=&gt;{
     let delay=0;
     for(let i=n-1;i&gt;=0;i--){if(g.members.includes(pannas[i]))break;delay++;}
-    let hits=0;
-    pannas.forEach(p=&gt;{if(g.members.includes(p))hits++;});
-    const hitRate=n&gt;0?(hits/n):0;
-    const hasTarget=targetDigits.length?g.members.some(p=&gt;targetDigits.includes(String(pannaAnk(p)))):true;
-    return {...g,delay,hits,hitRate,hasTarget};
+    const hits=pannas.filter(p=&gt;g.members.includes(p)).length;
+    const hasTarget=targetDigits.length?g.members.some(p=&gt;targetDigits.includes(String(C.pannaAnk(p)))):true;
+    return {...g,delay,hits,hasTarget};
   });
-
-  // Rank groups by historical hit count (highest pass frequency first)
   const byHits=scored.slice().sort((a,b)=&gt;b.hits-a.hits||b.delay-a.delay||a.name.localeCompare(b.name));
-  const topHitCutoff=Math.max(1,Math.ceil(byHits.length*0.35)); // Top ~12 most frequent family groups
-  const highPassSet=new Set(byHits.slice(0,topHitCutoff).map(g=&gt;g.name));
-
+  const poolSize=Math.max(1,Math.ceil(C.GROUPS.length*0.35));
+  const highPassSet=new Set(byHits.slice(0,poolSize).map(g=&gt;g.name));
   let pool=scored.filter(g=&gt;highPassSet.has(g.name)&amp;&amp;g.hasTarget);
   if(!pool.length)pool=scored.filter(g=&gt;highPassSet.has(g.name));
   if(!pool.length)pool=scored.filter(g=&gt;g.hasTarget);
   if(!pool.length)pool=scored;
-
   const pick=pool.sort((a,b)=&gt;b.delay-a.delay||b.hits-a.hits||a.name.localeCompare(b.name))[0];
-  pick.totalGroups=GROUPS.length;
   pick.topHitPoolCount=highPassSet.size;
   return pick;
 }
 
-// Conditional Close Possibilities after Open is entered in Logger
+function summarizePF(events){
+  const last30=events.slice(-30);
+  const pass=last30.filter(x=&gt;x.pass).length;
+  const fail=last30.length-pass;
+  let curFail=0,maxFailGap=0;
+  last30.forEach(x=&gt;{if(x.pass)curFail=0;else{curFail++;if(curFail&gt;maxFailGap)maxFailGap=curFail;}});
+  return {list:last30,pass,fail,maxFailGap,curFail};
+}
+
+function computeAllPassingRecords(rows, scope){
+  const C=core();
+  const digitEv=[],jodiEv=[],pannaEv=[];
+  const histOpen=[],histClose=[],histOtc=[],histCompletedJodi=[],histOpenPanna=[],histClosePanna=[];
+  const allPannas=rows.map(r=&gt;C.validPanna(r.openPana)||C.validPanna(r.closePana)).filter(Boolean);
+  const hitCounts=C.GROUPS.map(g=&gt;({name:g.name,hits:allPannas.reduce((s,p)=&gt;s+(g.members.includes(p)?1:0),0)})).sort((a,b)=&gt;b.hits-a.hits);
+  const highPassSet=new Set(hitCounts.slice(0,Math.max(1,Math.ceil(C.GROUPS.length*0.35))).map(x=&gt;x.name));
+
+  rows.forEach(r=&gt;{
+    const o=C.digit(r.openAnk),c=C.digit(r.closeAnk),op=C.validPanna(r.openPana),cp=C.validPanna(r.closePana);
+    const dStream=(scope===&#x27;SEPARATE&#x27;)?histOpen:histOtc;
+    if(o!==null){
+      if(dStream.length&gt;=3){
+        const top3=C.makeDigitStats(dStream).slice(0,3).map(x=&gt;x.digit);
+        digitEv.push({pass:top3.includes(String(o)),date:r._date,label:`${r.marketName} O:${o}`});
+      }
+      if(scope===&#x27;SEPARATE&#x27;)histOpen.push(o);
+      histOtc.push(o);
+    }
+    if(c!==null){
+      const cStream=(scope===&#x27;SEPARATE&#x27;)?histClose:histOtc;
+      if(cStream.length&gt;=3){
+        const top3=C.makeDigitStats(cStream).slice(0,3).map(x=&gt;x.digit);
+        digitEv.push({pass:top3.includes(String(c)),date:r._date,label:`${r.marketName} C:${c}`});
+      }
+      if(scope===&#x27;SEPARATE&#x27;)histClose.push(c);
+      histOtc.push(c);
+    }
+    if(o!==null&amp;&amp;c!==null){
+      const jodi=`${o}${c}`;
+      if(histCompletedJodi.length&gt;=5){
+        const topDig=dStream.length?C.makeDigitStats(dStream)[0].digit:String(o);
+        const d=Number(topDig),nJ=histCompletedJodi.length,pairs=[];
+        for(let k=0;k&lt;=4;k++){
+          const j1=`${d}${k}`,j2=`${d}${k+5}`;
+          let del=0;for(let i=nJ-1;i&gt;=0;i--){if(histCompletedJodi[i]===j1||histCompletedJodi[i]===j2)break;del++;}
+          pairs.push({j1,j2,del});
+        }
+        const best=pairs.sort((a,b)=&gt;b.del-a.del)[0];
+        jodiEv.push({pass:(jodi===best.j1||jodi===best.j2),date:r._date,label:`${r.marketName} J:${jodi}`});
+      }
+      histCompletedJodi.push(jodi);
+    }
+    const checkP=(p,arr,tag)=&gt;{
+      if(!p)return;
+      if(arr.length&gt;=5){
+        const nP=arr.length,pool=C.GROUPS.filter(g=&gt;highPassSet.has(g.name));
+        const best=pool.map(g=&gt;{let del=0;for(let i=nP-1;i&gt;=0;i--){if(g.members.includes(arr[i]))break;del++;}return{g,del};}).sort((a,b)=&gt;b.del-a.del)[0];
+        pannaEv.push({pass:best.g.members.includes(p),date:r._date,label:`${r.marketName} ${tag}:${p}`});
+      }
+      arr.push(p);
+    };
+    checkP(op,histOpenPanna,&#x27;OP&#x27;);
+    checkP(cp,histClosePanna,&#x27;CP&#x27;);
+  });
+
+  return {digit:summarizePF(digitEv),jodi:summarizePF(jodiEv),panna:summarizePF(pannaEv)};
+}
+
 function getConditionalClose(rows, openAnkVal){
-  const completed=rows.map(r=&gt;{
-    const o=digit(r.openAnk),c=digit(r.closeAnk);
-    return (o===null||c===null)?null:{o,c,jodi:`${o}${c}`};
-  }).filter(Boolean);
+  const C=core();
+  const completed=rows.map(r=&gt;{const o=C.digit(r.openAnk),c=C.digit(r.closeAnk);return(o===null||c===null)?null:{o,c,jodi:`${o}${c}`};}).filter(Boolean);
   const n=completed.length;
-
-  // Historical Close digit delays
-  const closeHist=rows.map(r=&gt;digit(r.closeAnk)).filter(v=&gt;v!==null);
-  const closeStatsMap=Object.fromEntries(makeDigitStats(closeHist).map(x=&gt;[x.digit,x]));
-
-  // Overdue Total &amp; Difference
+  const closeStatsMap=Object.fromEntries(C.makeDigitStats(rows.map(r=&gt;C.digit(r.closeAnk)).filter(v=&gt;v!==null)).map(x=&gt;[x.digit,x]));
   const totalDel=Array(10).fill(n),diffDel=Array(10).fill(n);
   for(let d=0;d&lt;=9;d++){
     const ti=completed.map((x,i)=&gt;((x.o+x.c)%10===d?i:-1)).filter(i=&gt;i&gt;=0);
@@ -2370,15 +2369,12 @@ function getConditionalClose(rows, openAnkVal){
   }
   const topTotal=totalDel.map((d,k)=&gt;({k,d})).sort((a,b)=&gt;b.d-a.d)[0]?.k??0;
   const topDiff=diffDel.map((d,k)=&gt;({k,d})).sort((a,b)=&gt;b.d-a.d)[0]?.k??0;
-
-  // Overdue Parity given Open parity
   const openOdd=openAnkVal%2===1;
   const pPair=openOdd?[&#x27;OO&#x27;,&#x27;OE&#x27;]:[&#x27;EO&#x27;,&#x27;EE&#x27;];
   const bestParity=pPair.map(pk=&gt;{
     const idxs=completed.map((x,i)=&gt;(((x.o%2?&#x27;O&#x27;:&#x27;E&#x27;)+(x.c%2?&#x27;O&#x27;:&#x27;E&#x27;))===pk?i:-1)).filter(i=&gt;i&gt;=0);
-    return {pk,d:idxs.length?n-1-idxs.at(-1):n};
+    return{pk,d:idxs.length?n-1-idxs.at(-1):n};
   }).sort((a,b)=&gt;b.d-a.d)[0]?.pk||(openOdd?&#x27;OE&#x27;:&#x27;EO&#x27;);
-
   const cutAnk=(openAnkVal+5)%10;
   const scored=[];
   for(let c=0;c&lt;=9;c++){
@@ -2387,27 +2383,33 @@ function getConditionalClose(rows, openAnkVal){
     const jDelay=ji.length?n-1-ji.at(-1):n;
     const cDelay=closeStatsMap[String(c)]?.currentDelay??0;
     const par=(openOdd?&#x27;O&#x27;:&#x27;E&#x27;)+(c%2?&#x27;O&#x27;:&#x27;E&#x27;);
-    const tot=(openAnkVal+c)%10;
-    const dif=(c-openAnkVal+10)%10;
-
-    let score=cDelay*1.5 + jDelay*0.6;
+    const tot=(openAnkVal+c)%10, dif=(c-openAnkVal+10)%10;
+    let score=cDelay*1.5+jDelay*0.6;
     const reasons=[];
     if(c===openAnkVal||c===cutAnk){score+=24;reasons.push(&#x27;Cut ±5&#x27;);}
     if(par===bestParity){score+=14;reasons.push(bestParity);}
     if(tot===topTotal){score+=12;reasons.push(&#x27;T&#x27;+tot);}
     if(dif===topDiff){score+=12;reasons.push(&#x27;D&#x27;+dif);}
     if(!reasons.length)reasons.push(&#x27;Close D&#x27;+cDelay);
-
     scored.push({digit:String(c),jodi,cDelay,jDelay,score,reason:reasons.join(&#x27; • &#x27;)});
   }
   scored.sort((a,b)=&gt;b.score-a.score||b.cDelay-a.cDelay);
   const top3Close=scored.slice(0,3);
-  const closeDigits=top3Close.map(x=&gt;x.digit);
-  const closeFamily=mostDelayedFamilyPanna(rows,&#x27;close&#x27;,closeDigits);
-  return {top3Close,closeFamily,cutAnk,bestParity,topTotal,topDiff};
+  const closeFamily=mostDelayedFamilyPanna(rows,&#x27;close&#x27;,top3Close.map(x=&gt;x.digit));
+  return{top3Close,closeFamily,cutAnk,bestParity,topTotal,topDiff};
+}
+
+function renderHealth(h){
+  $(&#x27;healthBar&#x27;).innerHTML=`
+    &lt;span class=&quot;h-chip ${h.dupes?&#x27;warn&#x27;:&#x27;ok&#x27;}&quot;&gt;${h.dupes?&#x27;⚠ Dupes: &#x27;+h.dupes:&#x27;✓ 0 Dupes&#x27;}&lt;/span&gt;
+    &lt;span class=&quot;h-chip ${h.missingClose?&#x27;warn&#x27;:&#x27;ok&#x27;}&quot;&gt;Open-Only: ${h.missingClose}&lt;/span&gt;
+    &lt;span class=&quot;h-chip&quot;&gt;Midnight Markets: ${h.midnightMarkets}&lt;/span&gt;
+    &lt;span class=&quot;h-chip&quot;&gt;Active Records: ${h.totalActiveRecords}&lt;/span&gt;
+  `;
 }
 
 function render(){
+  const C=core();
   const scope=$(&#x27;scopeSelect&#x27;).value;
   const mSel=$(&#x27;marketSelect&#x27;);
   mSel.style.display=scope===&#x27;SEPARATE&#x27;?&#x27;block&#x27;:&#x27;none&#x27;;
@@ -2416,94 +2418,62 @@ function render(){
   let rows=cachedRecords.filter(r=&gt;{
     const m=activeMap.get(r.marketName);
     if(!m)return false;
-    const k=dateKey(r.date);
-    return k&amp;&amp;isWorking(m,k);
-  }).map(r=&gt;({...r,_date:dateKey(r.date),openTime:r.openTime||activeMap.get(r.marketName)?.openTime||&#x27;00:00&#x27;}));
+    const k=C.dateKey(r.date);
+    return k&amp;&amp;C.isWorking(m,k);
+  }).map(r=&gt;({...r,_date:C.dateKey(r.date),openTime:r.openTime||activeMap.get(r.marketName)?.openTime||&#x27;00:00&#x27;}));
 
   let chosenMarket=null;
   if(scope===&#x27;SEPARATE&#x27;){
     chosenMarket=mSel.value||cachedMarkets[0]?.name||&#x27;&#x27;;
     rows=rows.filter(r=&gt;r.marketName===chosenMarket);
   }
-  rows=ordered(rows);
+  rows=C.ordered(rows);
 
   const area=$(&#x27;contentArea&#x27;);
-  if(!rows.length){
-    area.innerHTML=&#x27;&lt;div class=&quot;card empty&quot;&gt;આ પસંદગી માટે કોઈ રેકોર્ડ મળ્યો નથી.&lt;/div&gt;&#x27;;
-    return;
-  }
+  if(!rows.length){area.innerHTML=&#x27;&lt;div class=&quot;card empty&quot;&gt;આ પસંદગી માટે કોઈ રેકોર્ડ મળ્યો નથી.&lt;/div&gt;&#x27;;return;}
 
-  // Determine active side for Open/Close Top 3:
-  // In Separate mode, if today&#x27;s Open is already entered and Close is pending, show Close Top 3; otherwise Open Top 3.
-  // In All Merged mode, use OTC (all Open + Close digits combined) or Open stream to pick Top 3 Playable Digits.
   const td=todayKey();
-  let todayRec=null;
+  const todayRec=(scope===&#x27;SEPARATE&#x27;?rows.filter(r=&gt;r._date===td):rows.filter(r=&gt;r._date===td&amp;&amp;C.digit(r.openAnk)!==null&amp;&amp;C.digit(r.closeAnk)===null)).at(-1)||null;
+  const openEntered=todayRec&amp;&amp;C.digit(todayRec.openAnk)!==null;
+  const closeEntered=todayRec&amp;&amp;C.digit(todayRec.closeAnk)!==null;
+
+  let digitStream=[],sideLabel=&#x27;ALL MERGED (OTC)&#x27;;
   if(scope===&#x27;SEPARATE&#x27;){
-    todayRec=rows.filter(r=&gt;r._date===td).at(-1)||null;
+    if(openEntered&amp;&amp;!closeEntered){digitStream=rows.map(r=&gt;C.digit(r.closeAnk)).filter(v=&gt;v!==null);sideLabel=&#x27;CLOSE STREAM&#x27;;}
+    else{digitStream=rows.map(r=&gt;C.digit(r.openAnk)).filter(v=&gt;v!==null);sideLabel=&#x27;OPEN STREAM&#x27;;}
   }else{
-    // Latest today record that has Open entered but Close pending
-    const todayOpenOnly=rows.filter(r=&gt;r._date===td &amp;&amp; digit(r.openAnk)!==null &amp;&amp; digit(r.closeAnk)===null);
-    todayRec=todayOpenOnly.at(-1)||null;
+    rows.forEach(r=&gt;{const o=C.digit(r.openAnk),c=C.digit(r.closeAnk);if(o!==null)digitStream.push(o);if(c!==null)digitStream.push(c);});
   }
 
-  const openEntered=todayRec &amp;&amp; digit(todayRec.openAnk)!==null;
-  const closeEntered=todayRec &amp;&amp; digit(todayRec.closeAnk)!==null;
-
-  let digitStream=[];
-  let sideLabel=&#x27;OPEN STREAM&#x27;;
-  if(scope===&#x27;SEPARATE&#x27;){
-    if(openEntered &amp;&amp; !closeEntered){
-      digitStream=rows.map(r=&gt;digit(r.closeAnk)).filter(v=&gt;v!==null);
-      sideLabel=&#x27;CLOSE STREAM&#x27;;
-    }else{
-      digitStream=rows.map(r=&gt;digit(r.openAnk)).filter(v=&gt;v!==null);
-      sideLabel=&#x27;OPEN STREAM&#x27;;
-    }
-  }else{
-    rows.forEach(r=&gt;{
-      const o=digit(r.openAnk),c=digit(r.closeAnk);
-      if(o!==null)digitStream.push(o);
-      if(c!==null)digitStream.push(c);
-    });
-    sideLabel=&#x27;ALL MERGED (OTC)&#x27;;
-  }
-
-  const rankedDigits=makeDigitStats(digitStream);
+  const rankedDigits=C.makeDigitStats(digitStream);
   const top3=rankedDigits.slice(0,3);
-  if(!selectedPlayDigit || !top3.some(x=&gt;x.digit===selectedPlayDigit)){
-    selectedPlayDigit=top3[0].digit;
-  }
+  if(!selectedPlayDigit||!top3.some(x=&gt;x.digit===selectedPlayDigit))selectedPlayDigit=top3[0].digit;
   const activeDigitObj=top3.find(x=&gt;x.digit===selectedPlayDigit)||top3[0];
-  const cutJodi=mostDelayedCutJodiForDigit(rows, activeDigitObj.digit);
-  const pannaSide=(scope===&#x27;SEPARATE&#x27; &amp;&amp; openEntered &amp;&amp; !closeEntered)?&#x27;close&#x27;:&#x27;open&#x27;;
-  const familyPanna=mostDelayedFamilyPanna(rows, pannaSide, [activeDigitObj.digit]);
-  const pfAll=computeAllPassingRecords(rows, scope);
+  const cutJodi=mostDelayedCutJodiForDigit(rows,activeDigitObj.digit);
+  const pannaSide=(scope===&#x27;SEPARATE&#x27;&amp;&amp;openEntered&amp;&amp;!closeEntered)?&#x27;close&#x27;:&#x27;open&#x27;;
+  const familyPanna=mostDelayedFamilyPanna(rows,pannaSide,[activeDigitObj.digit]);
+  const pfAll=computeAllPassingRecords(rows,scope);
+  lastPfCache=pfAll;
 
-  // Build HTML
-  let html=&#x27;&#x27;;
+  const sampleWarn=digitStream.length&lt;30?&#x27;&lt;span class=&quot;pill warn&quot;&gt;LOW SAMPLE (N=&#x27;+digitStream.length+&#x27;)&lt;/span&gt;&#x27;:`&lt;span class=&quot;pill&quot;&gt;${sideLabel} • N=${digitStream.length}&lt;/span&gt;`;
 
-  // 1. TOP 3 PLAYABLE DIGITS (CLICKABLE TO SWITCH CUT JODI &amp; PANNA)
-  html+=`
+  let html=`
   &lt;section class=&quot;card&quot;&gt;
     &lt;div class=&quot;sec-head&quot;&gt;
       &lt;div class=&quot;sec-title&quot;&gt;1️⃣ PLAYABLE TOP 3 DIGITS &lt;span style=&quot;font-size:9px;color:#64748b;font-weight:800&quot;&gt;(ક્લિક કરી પસંદ કરો)&lt;/span&gt;&lt;/div&gt;
-      &lt;span class=&quot;pill&quot;&gt;${sideLabel}&lt;/span&gt;
+      ${sampleWarn}
     &lt;/div&gt;
     &lt;div class=&quot;digit-row&quot;&gt;
-      ${top3.map((x,idx)=&gt;{
-        const isSel=x.digit===activeDigitObj.digit;
-        return `
-        &lt;div class=&quot;d-box ${idx===0?&#x27;top1&#x27;:&#x27;&#x27;} ${isSel?&#x27;selected&#x27;:&#x27;&#x27;}&quot; data-pick-digit=&quot;${x.digit}&quot; role=&quot;button&quot; tabindex=&quot;0&quot;&gt;
+      ${top3.map((x,idx)=&gt;`
+        &lt;div class=&quot;d-box ${idx===0?&#x27;top1&#x27;:&#x27;&#x27;} ${x.digit===activeDigitObj.digit?&#x27;selected&#x27;:&#x27;&#x27;}&quot; data-pick-digit=&quot;${x.digit}&quot;&gt;
           &lt;div class=&quot;d-num&quot;&gt;${x.digit}&lt;/div&gt;
-          &lt;div class=&quot;d-tag&quot;&gt;${isSel?&#x27;✓ SELECTED&#x27;:(idx===0?&#x27;🔥 MAX DELAY&#x27;:&#x27;#&#x27;+(idx+1))} • D ${x.currentDelay}&lt;/div&gt;
-          &lt;div class=&quot;d-tag&quot;&gt;MAX ${x.maxDelay} • H ${x.count}&lt;/div&gt;
-        &lt;/div&gt;`;
-      }).join(&#x27;&#x27;)}
+          &lt;div class=&quot;d-tag&quot;&gt;${x.digit===activeDigitObj.digit?&#x27;✓ SELECTED&#x27;:(idx===0?&#x27;🔥 MAX DELAY&#x27;:&#x27;#&#x27;+(idx+1))} • D ${x.currentDelay}&lt;/div&gt;
+          &lt;div class=&quot;d-tag&quot;&gt;RATIO ${x.ratio.toFixed(1)}x • H ${x.count}&lt;/div&gt;
+        &lt;/div&gt;
+      `).join(&#x27;&#x27;)}
     &lt;/div&gt;
-  &lt;/section&gt;`;
+  &lt;/section&gt;
 
-  // 2. MOST DELAYED CUT JODI &amp; MOST DELAYED FAMILY PANNA FOR SELECTED DIGIT
-  html+=`
   &lt;div class=&quot;grid-2&quot;&gt;
     &lt;section class=&quot;cut-card&quot;&gt;
       &lt;div class=&quot;sec-head&quot; style=&quot;margin-bottom:4px&quot;&gt;
@@ -2511,7 +2481,7 @@ function render(){
         &lt;span class=&quot;pill warn&quot;&gt;D ${cutJodi.delay}&lt;/span&gt;
       &lt;/div&gt;
       &lt;div class=&quot;cut-main&quot;&gt;${cutJodi.label}&lt;/div&gt;
-      &lt;div class=&quot;cut-meta&quot;&gt;Digit ${activeDigitObj.digit} ની સૌથી વધુ Delayed Cut Jodi • Hits: ${cutJodi.hits}&lt;/div&gt;
+      &lt;div class=&quot;cut-meta&quot;&gt;Hits: ${cutJodi.hits}&lt;/div&gt;
     &lt;/section&gt;
 
     &lt;section class=&quot;panel-card&quot;&gt;
@@ -2519,39 +2489,24 @@ function render(){
         &lt;div class=&quot;sec-title&quot; style=&quot;color:#475569&quot;&gt;3️⃣ PANNA (DIGIT ${activeDigitObj.digit})&lt;/div&gt;
         &lt;span class=&quot;pill&quot;&gt;GROUP #${familyPanna.name} • D ${familyPanna.delay}&lt;/span&gt;
       &lt;/div&gt;
-      &lt;div class=&quot;sub&quot; style=&quot;color:#64748b;margin-top:4px&quot;&gt;High-Pass Pool (Top ${familyPanna.topHitPoolCount||12}/35) • Hits: &lt;b&gt;${familyPanna.hits}&lt;/b&gt; • ${familyPanna.members.length} Panna&lt;/div&gt;
+      &lt;div class=&quot;sub&quot; style=&quot;margin-top:4px&quot;&gt;High-Pass Pool (Top ${familyPanna.topHitPoolCount}/35) • Hits: &lt;b&gt;${familyPanna.hits}&lt;/b&gt;&lt;/div&gt;
       &lt;div class=&quot;panna-chips&quot;&gt;
-        ${familyPanna.members.map(p=&gt;{
-          const isMatch=String(pannaAnk(p))===activeDigitObj.digit;
-          return `&lt;span class=&quot;panna-chip ${isMatch?&#x27;match&#x27;:&#x27;&#x27;}&quot;&gt;${p}&lt;/span&gt;`;
-        }).join(&#x27;&#x27;)}
+        ${familyPanna.members.map(p=&gt;`&lt;span class=&quot;panna-chip ${String(C.pannaAnk(p))===activeDigitObj.digit?&#x27;match&#x27;:&#x27;&#x27;}&quot;&gt;${p}&lt;/span&gt;`).join(&#x27;&#x27;)}
       &lt;/div&gt;
     &lt;/section&gt;
   &lt;/div&gt;`;
 
-  // 3. CONDITIONAL CLOSE POSSIBILITIES WHEN OPEN IS RECORDED IN LOGGER
   if(openEntered){
-    const oVal=digit(todayRec.openAnk);
-    const cond=getConditionalClose(rows, oVal);
-    const mTitle=todayRec.marketName||chosenMarket||&#x27;TODAY&#x27;;
+    const oVal=C.digit(todayRec.openAnk), cond=getConditionalClose(rows,oVal);
     html+=`
     &lt;section class=&quot;close-banner&quot;&gt;
       &lt;div class=&quot;sec-head&quot;&gt;
         &lt;div class=&quot;sec-title&quot; style=&quot;color:#065f46&quot;&gt;🎯 OPEN (${oVal}) પછી CLOSE POSSIBILITIES&lt;/div&gt;
-        &lt;span class=&quot;pill live&quot;&gt;${mTitle} • ${closeEntered?&#x27;CLOSE DONE: &#x27;+digit(todayRec.closeAnk):&#x27;OPEN ENTERED&#x27;}&lt;/span&gt;
+        &lt;span class=&quot;pill live&quot;&gt;${todayRec.marketName} • ${closeEntered?&#x27;CLOSE DONE: &#x27;+C.digit(todayRec.closeAnk):&#x27;OPEN ENTERED&#x27;}&lt;/span&gt;
       &lt;/div&gt;
-      &lt;div class=&quot;sub&quot; style=&quot;color:#047857&quot;&gt;Open Ank &lt;b&gt;${oVal}&lt;/b&gt; મુજબ Cut (${oVal}/${cond.cutAnk}), Parity (${cond.bestParity}) અને Total/Diff (T${cond.topTotal}/D${cond.topDiff}) આધારિત Best Close Digits:&lt;/div&gt;
-
       &lt;div class=&quot;close-digits&quot;&gt;
-        ${cond.top3Close.map((c,i)=&gt;`
-          &lt;div class=&quot;c-box&quot;&gt;
-            &lt;div class=&quot;c-ank&quot;&gt;${c.digit}&lt;/div&gt;
-            &lt;div class=&quot;c-jodi&quot;&gt;JODI ${c.jodi}&lt;/div&gt;
-            &lt;div class=&quot;c-why&quot;&gt;${c.reason}&lt;/div&gt;
-          &lt;/div&gt;
-        `).join(&#x27;&#x27;)}
+        ${cond.top3Close.map(c=&gt;`&lt;div class=&quot;c-box&quot;&gt;&lt;div class=&quot;c-ank&quot;&gt;${c.digit}&lt;/div&gt;&lt;div class=&quot;c-jodi&quot;&gt;JODI ${c.jodi}&lt;/div&gt;&lt;div class=&quot;c-why&quot;&gt;${c.reason}&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}
       &lt;/div&gt;
-
       &lt;div class=&quot;c-panels&quot;&gt;
         &lt;div class=&quot;panel-head&quot;&gt;
           &lt;div class=&quot;sec-title&quot; style=&quot;color:#065f46;font-size:11px&quot;&gt;CLOSE PANNA (HIGH-PASS #${cond.closeFamily.name} • HITS ${cond.closeFamily.hits})&lt;/div&gt;
@@ -2559,88 +2514,62 @@ function render(){
         &lt;/div&gt;
         &lt;div class=&quot;panna-chips&quot;&gt;
           ${cond.closeFamily.members.map(p=&gt;{
-            const isCloseMatch=cond.top3Close.some(x=&gt;x.digit===String(pannaAnk(p)));
-            return `&lt;span class=&quot;panna-chip ${isCloseMatch?&#x27;match&#x27;:&#x27;&#x27;}&quot; style=&quot;${isCloseMatch?&#x27;background:#059669;border-color:#059669&#x27;:&#x27;&#x27;}&quot;&gt;${p}&lt;/span&gt;`;
+            const hit=cond.top3Close.some(x=&gt;x.digit===String(C.pannaAnk(p)));
+            return `&lt;span class=&quot;panna-chip ${hit?&#x27;match&#x27;:&#x27;&#x27;}&quot; style=&quot;${hit?&#x27;background:#059669;border-color:#059669&#x27;:&#x27;&#x27;}&quot;&gt;${p}&lt;/span&gt;`;
           }).join(&#x27;&#x27;)}
         &lt;/div&gt;
       &lt;/div&gt;
     &lt;/section&gt;`;
   }else{
-    html+=`
-    &lt;div class=&quot;close-wait&quot;&gt;
-      ⏳ આજનો Open Record Logger માં અપડેટ થયા પછી અહીં &lt;b&gt;Close Digits&lt;/b&gt; અને તેના &lt;b&gt;Family Panna Group&lt;/b&gt; આપમેળે દેખાશે.
-    &lt;/div&gt;`;
+    html+=`&lt;div class=&quot;close-wait&quot;&gt;⏳ આજનો Open Record Logger માં અપડેટ થયા પછી અહીં &lt;b&gt;Close Digits&lt;/b&gt; અને &lt;b&gt;Family Panna Group&lt;/b&gt; દેખાશે.&lt;/div&gt;`;
   }
 
-  // 4. LAST 30 GAMES PASS / FAIL SHORT RECORD (DIGIT • JODI • PANNA)
-  const renderPfRow=(title, pf)=&gt;{
-    if(!pf.list.length)return &#x27;&#x27;;
-    return `
+  const pfRow=(key,title,pf)=&gt;!pf.list.length?&#x27;&#x27;:`
     &lt;div class=&quot;pf-row&quot;&gt;
-      &lt;div class=&quot;pf-row-head&quot;&gt;
-        &lt;span&gt;${title}&lt;/span&gt;
-        &lt;span style=&quot;color:#475569&quot;&gt;P:${pf.pass} • F:${pf.fail} • Gap:${pf.maxFailGap} (Cur:${pf.curFail})&lt;/span&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;pf-chips&quot;&gt;
+      &lt;div class=&quot;pf-row-head&quot;&gt;&lt;span&gt;${title}&lt;/span&gt;&lt;span style=&quot;color:#475569&quot;&gt;P:${pf.pass} • F:${pf.fail} • Gap:${pf.maxFailGap} (Cur:${pf.curFail})&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;pf-chips&quot; data-pf-key=&quot;${key}&quot;&gt;
         ${pf.list.map(x=&gt;`&lt;span class=&quot;pf-chip ${x.pass?&#x27;pf-pass&#x27;:&#x27;pf-fail&#x27;}&quot; title=&quot;${x.date} • ${x.label}&quot;&gt;${x.pass?&#x27;P&#x27;:&#x27;F&#x27;}&lt;/span&gt;`).join(&#x27;&#x27;)}
       &lt;/div&gt;
     &lt;/div&gt;`;
-  };
-  const pfHtml=renderPfRow(&#x27;1️⃣ DIGIT PASS / FAIL&#x27;, pfAll.digit)
-    +renderPfRow(&#x27;2️⃣ CUT JODI PASS / FAIL&#x27;, pfAll.jodi)
-    +renderPfRow(&#x27;3️⃣ PANNA PASS / FAIL&#x27;, pfAll.panna);
+  const pfHtml=pfRow(&#x27;digit&#x27;,&#x27;1️⃣ DIGIT PASS / FAIL&#x27;,pfAll.digit)+pfRow(&#x27;jodi&#x27;,&#x27;2️⃣ CUT JODI PASS / FAIL&#x27;,pfAll.jodi)+pfRow(&#x27;panna&#x27;,&#x27;3️⃣ PANNA PASS / FAIL&#x27;,pfAll.panna);
   if(pfHtml){
-    html+=`
-    &lt;section class=&quot;pf-card&quot;&gt;
-      &lt;div class=&quot;sec-head&quot; style=&quot;margin-bottom:4px&quot;&gt;
-        &lt;div class=&quot;sec-title&quot;&gt;📊 LAST 30 PASS / FAIL (DIGIT • JODI • PANNA)&lt;/div&gt;
-        &lt;span class=&quot;pill&quot;&gt;SHORT RECORD&lt;/span&gt;
-      &lt;/div&gt;
-      ${pfHtml}
-    &lt;/section&gt;`;
+    html+=`&lt;section class=&quot;pf-card&quot;&gt;&lt;div class=&quot;sec-head&quot; style=&quot;margin-bottom:4px&quot;&gt;&lt;div class=&quot;sec-title&quot;&gt;📊 LAST 30 PASS / FAIL (CLICK TO INSPECT)&lt;/div&gt;&lt;span class=&quot;pill&quot;&gt;WALK-FORWARD&lt;/span&gt;&lt;/div&gt;${pfHtml}&lt;/section&gt;`;
   }
 
   area.innerHTML=html;
-  area.querySelectorAll(&#x27;[data-pick-digit]&#x27;).forEach(el=&gt;{
-    el.addEventListener(&#x27;click&#x27;,()=&gt;{
-      selectedPlayDigit=el.getAttribute(&#x27;data-pick-digit&#x27;);
-      render();
-    });
-  });
+  area.querySelectorAll(&#x27;[data-pick-digit]&#x27;).forEach(el=&gt;el.addEventListener(&#x27;click&#x27;,()=&gt;{selectedPlayDigit=el.dataset.pickDigit;render();}));
+  area.querySelectorAll(&#x27;[data-pf-key]&#x27;).forEach(box=&gt;box.addEventListener(&#x27;click&#x27;,()=&gt;{
+    const k=box.dataset.pfKey, pf=lastPfCache&amp;&amp;lastPfCache[k];
+    if(!pf)return;
+    $(&#x27;pfModalTitle&#x27;).textContent=k.toUpperCase()+&#x27; • LAST &#x27;+pf.list.length;
+    $(&#x27;pfModalSub&#x27;).textContent=`Pass ${pf.pass} • Fail ${pf.fail} • Max Gap ${pf.maxFailGap}`;
+    $(&#x27;pfModalBody&#x27;).innerHTML=pf.list.slice().reverse().map(x=&gt;`&lt;div class=&quot;ev-row&quot;&gt;&lt;span&gt;${x.date} • ${x.label}&lt;/span&gt;&lt;b style=&quot;color:${x.pass?&#x27;#15803d&#x27;:&#x27;#b91c1c&#x27;}&quot;&gt;${x.pass?&#x27;PASS&#x27;:&#x27;FAIL&#x27;}&lt;/b&gt;&lt;/div&gt;`).join(&#x27;&#x27;);
+    $(&#x27;pfModal&#x27;).classList.add(&#x27;show&#x27;);
+  }));
   $(&#x27;status&#x27;).textContent=`${scope===&#x27;ALL_MERGED&#x27;?&#x27;ALL MERGED&#x27;:chosenMarket} • ${rows.length} રેકોર્ડ`;
 }
 
 async function load(){
   $(&#x27;status&#x27;).textContent=&#x27;લોડ થઈ રહ્યું છે…&#x27;;
   const [ms,rs]=await Promise.all([getDocs(collection(db,&#x27;markets&#x27;)),getDocs(collection(db,&#x27;matka_records&#x27;))]);
-  cachedMarkets=[];
-  ms.forEach(d=&gt;{const m={id:d.id,...d.data()};if(m.name&amp;&amp;m.enabled!==false)cachedMarkets.push(m);});
-  cachedMarkets.sort((a,b)=&gt;timeMin(a.openTime)-timeMin(b.openTime)||String(a.name).localeCompare(String(b.name)));
-
-  cachedRecords=[];
-  rs.forEach(d=&gt;{const r=d.data();if(r&amp;&amp;r.date&amp;&amp;r.marketName)cachedRecords.push({...r,id:d.id});});
+  cachedMarkets=[];ms.forEach(d=&gt;{const m={id:d.id,...d.data()};if(m.name&amp;&amp;m.enabled!==false)cachedMarkets.push(m);});
+  cachedMarkets.sort((a,b)=&gt;core().timeMin(a.openTime)-core().timeMin(b.openTime)||String(a.name).localeCompare(String(b.name)));
+  cachedRecords=[];rs.forEach(d=&gt;{const r=d.data();if(r&amp;&amp;r.date&amp;&amp;r.marketName)cachedRecords.push({...r,id:d.id});});
+  renderHealth(core().healthCheck(cachedMarkets,cachedRecords));
 
   const prev=$(&#x27;marketSelect&#x27;).value;
   $(&#x27;marketSelect&#x27;).innerHTML=cachedMarkets.map(m=&gt;`&lt;option value=&quot;${String(m.name).replace(/&amp;/g,&#x27;&amp;amp;&#x27;).replace(/&quot;/g,&#x27;&amp;quot;&#x27;)}&quot;&gt;${String(m.name).replace(/&lt;/g,&#x27;&amp;lt;&#x27;)}&lt;/option&gt;`).join(&#x27;&#x27;);
   if(cachedMarkets.some(m=&gt;m.name===prev))$(&#x27;marketSelect&#x27;).value=prev;
-
   render();
 }
 
 $(&#x27;scopeSelect&#x27;).addEventListener(&#x27;change&#x27;,()=&gt;{selectedPlayDigit=null;render();});
 $(&#x27;marketSelect&#x27;).addEventListener(&#x27;change&#x27;,()=&gt;{selectedPlayDigit=null;render();});
 $(&#x27;refreshBtn&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;load().catch(e=&gt;{$(&#x27;status&#x27;).textContent=&#x27;ERROR: &#x27;+(e.message||e)}));
-
-// Auto refresh when Logger or Auto Result updates records
-window.addEventListener(&#x27;message&#x27;,e=&gt;{
-  const d=e.data||{};
-  if(d.type===&#x27;AUTO_RESULT_SAVED&#x27;)load().catch(()=&gt;{});
-});
-
-load().catch(e=&gt;{
-  $(&#x27;status&#x27;).textContent=&#x27;ERROR: &#x27;+(e.message||e);
-  $(&#x27;contentArea&#x27;).innerHTML=&#x27;&lt;div class=&quot;card empty&quot;&gt;ડેટા લોડ થઈ શક્યો નથી.&lt;/div&gt;&#x27;;
-});
+$(&#x27;closePfModal&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;$(&#x27;pfModal&#x27;).classList.remove(&#x27;show&#x27;));
+$(&#x27;pfModal&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{if(e.target===$(&#x27;pfModal&#x27;))$(&#x27;pfModal&#x27;).classList.remove(&#x27;show&#x27;)});
+window.addEventListener(&#x27;message&#x27;,e=&gt;{if(e.data&amp;&amp;e.data.type===&#x27;AUTO_RESULT_SAVED&#x27;)load().catch(()=&gt;{});});
+load().catch(e=&gt;{$(&#x27;status&#x27;).textContent=&#x27;ERROR: &#x27;+(e.message||e);$(&#x27;contentArea&#x27;).innerHTML=&#x27;&lt;div class=&quot;card empty&quot;&gt;ડેટા લોડ થઈ શક્યો નથી.&lt;/div&gt;&#x27;;});
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;" id="page-8" style="display:none" title="Play"></iframe><iframe class="page-frame" data-srcdoc="&lt;!DOCTYPE html&gt;
