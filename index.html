@@ -601,7 +601,7 @@ window.addEventListener('error', function(e){
           existingKeys.add(key); addedR++;
         }
       });
-      if (addedM || addedR) { saveDb(); renderAll(); $('syncBanner').textContent = `✓ Old DB Synced: +${addedM} markets, +${addedR} records`; }
+      if (addedM || addedR) { saveDb(); $('ledFilterMarket').value='ALL'; $('ledFilterStatus').value='ALL'; renderAll(); $('syncBanner').textContent = `✓ Old DB Synced: +${addedM} markets, +${addedR} records`; }
       else if (manual) { $('syncBanner').textContent = `✓ ${db.records.length} records already synced.`; }
       return addedR;
     } catch (err) {
@@ -631,13 +631,19 @@ window.addEventListener('error', function(e){
     return added;
   }
 
-  function upsertRecord({ date, marketName, openPana, closePana }) {
+  function upsertRecord({ date, marketName, openPana, closePana, openAnkOverride = null, closeAnkOverride = null, source = 'manual' }) {
     const d = normalizeDate(date);
     const mName = normName(marketName);
-    const m = db.markets.find(x => normName(x.name) === mName);
+    let m = db.markets.find(x => normName(x.name) === mName);
+    if (!m && d && mName) {
+      m = { id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2,5), name: mName, openTime: '00:00', closeTime: '23:59', workingDays: [0,1,2,3,4,5,6], enabled: true };
+      db.markets.push(m);
+    }
     if (!d || !m) throw new Error('Valid Date અને Market જરૂરી છે.');
     const op = validPanna(openPana), cp = validPanna(closePana);
-    if (!op && !cp) throw new Error('ઓછામાં ઓછું એક 3-digit Panna જરૂરી છે.');
+    const oa = op ? pannaAnk(op) : (openAnkOverride !== null ? digit(openAnkOverride) : null);
+    const ca = cp ? pannaAnk(cp) : (closeAnkOverride !== null ? digit(closeAnkOverride) : null);
+    if (!op && !cp && oa === null && ca === null) throw new Error('ઓછામાં ઓછું એક 3-digit Panna અથવા Ank જરૂરી છે.');
     const key = d + '__' + m.name;
     let rec = db.records.find(r => (r.date + '__' + normName(r.marketName)) === key);
     if (!rec) {
@@ -649,14 +655,21 @@ window.addEventListener('error', function(e){
       db.records.push(rec);
     }
     if (op) { rec.openPana = op; rec.openAnk = pannaAnk(op); }
+    else if (oa !== null && rec.openAnk === null) { rec.openAnk = oa; }
     if (cp) { rec.closePana = cp; rec.closeAnk = pannaAnk(cp); }
+    else if (ca !== null && rec.closeAnk === null) { rec.closeAnk = ca; }
     if (rec.openAnk !== null && rec.closeAnk !== null) {
       rec.jodi = String(rec.openAnk) + String(rec.closeAnk);
       rec.total = (rec.openAnk + rec.closeAnk) % 10;
       rec.difference = (rec.closeAnk - rec.openAnk + 10) % 10;
+    } else {
+      rec.jodi = '';
+      rec.total = null;
+      rec.difference = null;
     }
     rec.openTime = m.openTime || rec.openTime;
     rec.closeTime = m.closeTime || rec.closeTime;
+    rec.source = source;
     rec.updatedAt = new Date().toISOString();
     saveDb();
     return rec;
@@ -735,7 +748,8 @@ window.addEventListener('error', function(e){
         let close = firstVal(x, ['closePanna', 'closePana', 'close_panna', 'close_pana', 'closeResult', 'close']);
 
         // Handle packed strings like "389-0*-", "125-8*-", "449-70-262", or "***-**-"
-        const packed = (!validPanna(open) && close && close.includes('-')) ? close : (!validPanna(open) && jodi && jodi.includes('-') ? jodi : '');
+        const candidates = [open, close, jodi].filter(Boolean);
+        const packed = !validPanna(open) ? (candidates.find(s => /^\d{3}\s*-\s*\d?\*?/.test(String(s).trim()) || String(s).includes('-')) || '') : '';
         if (packed) {
           const parts = packed.split('-').map(s => s.trim());
           if (parts.length >= 1 && /^\d{3}$/.test(parts[0])) open = parts[0];
@@ -772,14 +786,24 @@ window.addEventListener('error', function(e){
       const mMap = new Map(db.markets.map(m => [normName(m.name), m]));
       const out = []; let saved = 0;
       parsed.forEach(p => {
-        const m = mMap.get(normName(p.name));
-        if (!m) return;
-        const op = validPanna(p.open), cp = validPanna(p.close);
-        if (!op && !cp) { out.push({ market: m.name, date: todayKey(), open: '', jodi: p.jodi, close: '', status: 'NO RESULT', ok: false }); return; }
+        const mName = normName(p.name);
+        if (!mName) return;
+        const m = mMap.get(mName) || { name: mName, openTime: '00:00', closeTime: '23:59' };
+        let op = validPanna(p.open), cp = validPanna(p.close);
+        let oa = op ? pannaAnk(op) : null;
+        // Fallback: if jodi is like "0*" or "8-" and op is empty, extract openAnk
+        if (!op && p.jodi) {
+          const jm = String(p.jodi).trim().match(/^(\d)[*\-]?$/);
+          if (jm) oa = Number(jm[1]);
+        }
+        if (!op && oa === null && !cp) {
+          out.push({ market: m.name, date: todayKey(), open: '', jodi: p.jodi, close: '', status: 'NO RESULT', ok: false });
+          return;
+        }
         const dt = targetDateForMarket(m, Boolean(cp));
-        upsertRecord({ date: dt, marketName: m.name, openPana: op, closePana: cp });
+        upsertRecord({ date: dt, marketName: m.name, openPana: op, closePana: cp, openAnkOverride: oa, source: 'auto-fetch' });
         saved++;
-        out.push({ market: m.name, date: dt, open: op, jodi: p.jodi, close: cp, status: (op && cp) ? 'SAVED' : 'OPEN ONLY', ok: true });
+        out.push({ market: m.name, date: dt, open: op || (oa !== null ? '('+oa+')' : ''), jodi: p.jodi, close: cp, status: (op && cp) ? 'SAVED' : 'OPEN ONLY', ok: true });
       });
       renderFetchTable(out);
       renderAll();
