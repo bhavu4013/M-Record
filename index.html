@@ -103,18 +103,7 @@ th{background:#f8fafc;font-size:10px;font-weight:950;color:#334155}
 </style>
 </head>
 <body>
-<script>
-window.addEventListener('error', function(e){
-  var b = document.getElementById('runtimeErrBar');
-  if(!b){
-    b = document.createElement('div');
-    b.id = 'runtimeErrBar';
-    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#dc2626;color:#fff;padding:8px 12px;font:800 11px system-ui;text-align:center;';
-    document.body.appendChild(b);
-  }
-  b.textContent = 'JS Error: ' + (e.message || 'Unknown');
-});
-</script>
+
 
 <header class="topbar">
   <div class="brand">
@@ -500,6 +489,15 @@ window.addEventListener('error', function(e){
   const FETCH_URL_KEY = 'MATKA_AUTO_FETCH_URL_V1';
   const $ = id => document.getElementById(id);
 
+  // Unregister stale Service Workers if present on GitHub Pages so fresh HTML always loads
+  try {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(r => r.update().catch(() => {}));
+      }).catch(() => {});
+    }
+  } catch (_) {}
+
   const validPanna = v => { const s = String(v ?? '').trim(); return /^\d{3}$/.test(s) ? s : ''; };
   const pannaAnk = p => validPanna(p) ? ((+p[0] + +p[1] + +p[2]) % 10) : null;
   const digit = v => { if (v === undefined || v === null || v === '') return null; const n = parseInt(v, 10); return Number.isFinite(n) ? (((n % 10) + 10) % 10) : null; };
@@ -535,14 +533,7 @@ window.addEventListener('error', function(e){
         if (lx && Array.isArray(lx.markets)) {
           lx.markets.forEach(m => {
             if (m && m.name && !db.markets.some(x => normName(x.name) === normName(m.name))) {
-              db.markets.push({
-                id: m.id || ('m_' + Math.random().toString(36).slice(2,9)),
-                name: normName(m.name),
-                openTime: m.openTime || '00:00',
-                closeTime: m.closeTime || '23:59',
-                workingDays: Array.isArray(m.workingDays) ? m.workingDays : [0,1,2,3,4,5,6],
-                enabled: m.enabled !== false
-              });
+              db.markets.push({ id: m.id || ('m_' + Math.random().toString(36).slice(2,9)), name: normName(m.name), openTime: m.openTime || '00:00', closeTime: m.closeTime || '23:59', workingDays: Array.isArray(m.workingDays) ? m.workingDays : [0,1,2,3,4,5,6], enabled: m.enabled !== false });
             }
           });
         }
@@ -555,14 +546,7 @@ window.addEventListener('error', function(e){
             if (!db.records.some(x => (x.date + '__' + normName(x.marketName)) === key)) {
               const op = validPanna(r.openPana), cp = validPanna(r.closePana);
               const oa = op ? pannaAnk(op) : digit(r.openAnk), ca = cp ? pannaAnk(cp) : digit(r.closeAnk);
-              db.records.push({
-                id: r.id || ('r_' + Math.random().toString(36).slice(2,9)),
-                date: d, marketName: mName, openPana: op, openAnk: oa, closePana: cp, closeAnk: ca,
-                jodi: (oa!==null && ca!==null) ? `${oa}${ca}` : '',
-                total: (oa!==null && ca!==null) ? ((oa+ca)%10) : null,
-                difference: (oa!==null && ca!==null) ? ((ca-oa+10)%10) : null,
-                openTime: r.openTime || '00:00', closeTime: r.closeTime || ''
-              });
+              db.records.push({ id: r.id || ('r_' + Math.random().toString(36).slice(2,9)), date: d, marketName: mName, openPana: op, openAnk: oa, closePana: cp, closeAnk: ca, jodi: (oa!==null&&ca!==null)?`${oa}${ca}`:'', total: (oa!==null&&ca!==null)?((oa+ca)%10):null, difference: (oa!==null&&ca!==null)?((ca-oa+10)%10):null, openTime: r.openTime || '00:00', closeTime: r.closeTime || '' });
             }
           });
         }
@@ -570,83 +554,45 @@ window.addEventListener('error', function(e){
       saveDb();
     } catch (e) { console.error(e); }
   }
-  function saveDb() {
-    try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { console.error(e); }
-  }
+  function saveDb() { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { console.error(e); } }
 
   async function syncFromOldIndexedDB(manual = false) {
-    if (!window.indexedDB) { if (manual) $('syncBanner').textContent = '⚠ IndexedDB unavailable.'; return 0; }
+    if (!window.indexedDB) { if (manual && $('syncBanner')) $('syncBanner').textContent = '⚠ IndexedDB unavailable.'; return 0; }
     try {
       const dbNames = ['MatkaAnalysisLocalDB'];
       if (typeof indexedDB.databases === 'function') {
-        try {
-          const dbs = await indexedDB.databases();
-          dbs.forEach(d => { if (d && d.name && !dbNames.includes(d.name)) dbNames.push(d.name); });
-        } catch (_) {}
+        try { const dbs = await indexedDB.databases(); dbs.forEach(d => { if (d && d.name && !dbNames.includes(d.name)) dbNames.push(d.name); }); } catch (_) {}
       }
       let oldMarkets = [], oldRecords = [];
       for (const dbName of dbNames) {
         try {
-          const idb = await new Promise((resolve, reject) => {
-            const req = indexedDB.open(dbName);
-            req.onsuccess = () => resolve(req.result);
-            req.onerror = () => reject(req.error || new Error('open failed'));
-          });
+          const idb = await new Promise((resolve, reject) => { const req = indexedDB.open(dbName); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
           const storeNames = Array.from(idb.objectStoreNames);
-          const readStore = name => new Promise(resolve => {
-            if (!storeNames.includes(name)) return resolve([]);
-            const tx = idb.transaction(name, 'readonly');
-            const req = tx.objectStore(name).getAll();
-            req.onsuccess = () => resolve(req.result || []);
-            req.onerror = () => resolve([]);
-          });
+          const readStore = name => new Promise(resolve => { if (!storeNames.includes(name)) return resolve([]); const tx = idb.transaction(name, 'readonly'); const req = tx.objectStore(name).getAll(); req.onsuccess = () => resolve(req.result || []); req.onerror = () => resolve([]); });
           const [ms, rs] = await Promise.all([readStore('markets'), readStore('matka_records')]);
-          oldMarkets = oldMarkets.concat(ms);
-          oldRecords = oldRecords.concat(rs);
-          idb.close();
+          oldMarkets = oldMarkets.concat(ms); oldRecords = oldRecords.concat(rs); idb.close();
         } catch (_) {}
       }
-
       let addedM = 0, addedR = 0;
-      oldMarkets.forEach(m => {
-        if (!m || !m.name) return;
-        const up = normName(m.name);
-        if (!db.markets.some(x => normName(x.name) === up)) {
-          db.markets.push({ id: m.id || ('m_' + Math.random().toString(36).slice(2,9)), name: up, openTime: m.openTime || '00:00', closeTime: m.closeTime || '23:59', workingDays: Array.isArray(m.workingDays) ? m.workingDays : [0,1,2,3,4,5,6], enabled: m.enabled !== false });
-          addedM++;
-        }
-      });
+      oldMarkets.forEach(m => { if (m && m.name && !db.markets.some(x => normName(x.name) === normName(m.name))) { db.markets.push({ id: m.id || ('m_' + Math.random().toString(36).slice(2,9)), name: normName(m.name), openTime: m.openTime || '00:00', closeTime: m.closeTime || '23:59', workingDays: Array.isArray(m.workingDays) ? m.workingDays : [0,1,2,3,4,5,6], enabled: m.enabled !== false }); addedM++; } });
       const existingKeys = new Set(db.records.map(r => r.date + '__' + normName(r.marketName)));
       oldRecords.forEach(r => {
         if (!r || !r.date || !r.marketName) return;
         const d = normalizeDate(r.date), mUp = normName(r.marketName);
         if (!d || !mUp) return;
-        if (!db.markets.some(x => normName(x.name) === mUp)) {
-          db.markets.push({ id: 'm_' + Math.random().toString(36).slice(2,9), name: mUp, openTime: r.openTime || '00:00', closeTime: r.closeTime || '23:59', workingDays: [0,1,2,3,4,5,6], enabled: true });
-          addedM++;
-        }
+        if (!db.markets.some(x => normName(x.name) === mUp)) { db.markets.push({ id: 'm_' + Math.random().toString(36).slice(2,9), name: mUp, openTime: r.openTime || '00:00', closeTime: r.closeTime || '23:59', workingDays: [0,1,2,3,4,5,6], enabled: true }); addedM++; }
         const key = d + '__' + mUp;
         if (!existingKeys.has(key)) {
           const op = validPanna(r.openPana), cp = validPanna(r.closePana);
           const oa = op ? pannaAnk(op) : digit(r.openAnk), ca = cp ? pannaAnk(cp) : digit(r.closeAnk);
-          db.records.push({
-            id: r.id || ('r_' + Math.random().toString(36).slice(2,9)),
-            date: d, marketName: mUp, openPana: op, openAnk: oa, closePana: cp, closeAnk: ca,
-            jodi: (oa!==null && ca!==null) ? `${oa}${ca}` : '',
-            total: (oa!==null && ca!==null) ? ((oa+ca)%10) : null,
-            difference: (oa!==null && ca!==null) ? ((ca-oa+10)%10) : null,
-            openTime: r.openTime || '00:00', closeTime: r.closeTime || ''
-          });
+          db.records.push({ id: r.id || ('r_' + Math.random().toString(36).slice(2,9)), date: d, marketName: mUp, openPana: op, openAnk: oa, closePana: cp, closeAnk: ca, jodi: (oa!==null&&ca!==null)?`${oa}${ca}`:'', total: (oa!==null&&ca!==null)?((oa+ca)%10):null, difference: (oa!==null&&ca!==null)?((ca-oa+10)%10):null, openTime: r.openTime || '00:00', closeTime: r.closeTime || '' });
           existingKeys.add(key); addedR++;
         }
       });
-      if (addedM || addedR) { saveDb(); $('ledFilterMarket').value='ALL'; $('ledFilterStatus').value='ALL'; renderAll(); $('syncBanner').textContent = `✓ Old DB Synced: +${addedM} markets, +${addedR} records`; }
-      else if (manual) { $('syncBanner').textContent = `✓ ${db.records.length} records already synced.`; }
+      if (addedM || addedR) { saveDb(); if ($('ledFilterMarket')) $('ledFilterMarket').value='ALL'; if ($('ledFilterStatus')) $('ledFilterStatus').value='ALL'; renderAll(); if ($('syncBanner')) $('syncBanner').textContent = `✓ Old DB Synced: +${addedM} markets, +${addedR} records`; }
+      else if (manual && $('syncBanner')) { $('syncBanner').textContent = `✓ ${db.records.length} records already synced.`; }
       return addedR;
-    } catch (err) {
-      if (manual) $('syncBanner').textContent = '⚠ Sync Error: ' + (err.message || err);
-      return 0;
-    }
+    } catch (err) { if (manual && $('syncBanner')) $('syncBanner').textContent = '⚠ Sync Error: ' + (err.message || err); return 0; }
   }
 
   function seedMarkets() {
@@ -660,24 +606,14 @@ window.addEventListener('error', function(e){
       { name: 'MAIN BAZAR', openTime: '21:35', closeTime: '00:05', workingDays: [1,2,3,4,5], enabled: true }
     ];
     let added = 0;
-    list.forEach(m => {
-      if (!db.markets.some(x => normName(x.name) === m.name)) {
-        db.markets.push({ id: 'm_' + Math.random().toString(36).slice(2,9), ...m });
-        added++;
-      }
-    });
-    saveDb();
-    return added;
+    list.forEach(m => { if (!db.markets.some(x => normName(x.name) === m.name)) { db.markets.push({ id: 'm_' + Math.random().toString(36).slice(2,9), ...m }); added++; } });
+    saveDb(); return added;
   }
 
   function upsertRecord({ date, marketName, openPana, closePana, openAnkOverride = null, closeAnkOverride = null, source = 'manual' }) {
-    const d = normalizeDate(date);
-    const mName = normName(marketName);
+    const d = normalizeDate(date), mName = normName(marketName);
     let m = db.markets.find(x => normName(x.name) === mName);
-    if (!m && d && mName) {
-      m = { id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2,5), name: mName, openTime: '00:00', closeTime: '23:59', workingDays: [0,1,2,3,4,5,6], enabled: true };
-      db.markets.push(m);
-    }
+    if (!m && d && mName) { m = { id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2,5), name: mName, openTime: '00:00', closeTime: '23:59', workingDays: [0,1,2,3,4,5,6], enabled: true }; db.markets.push(m); }
     if (!d || !m) throw new Error('Valid Date અને Market જરૂરી છે.');
     const op = validPanna(openPana), cp = validPanna(closePana);
     const oa = op ? pannaAnk(op) : (openAnkOverride !== null ? digit(openAnkOverride) : null);
@@ -685,50 +621,20 @@ window.addEventListener('error', function(e){
     if (!op && !cp && oa === null && ca === null) throw new Error('ઓછામાં ઓછું એક 3-digit Panna અથવા Ank જરૂરી છે.');
     const key = d + '__' + m.name;
     let rec = db.records.find(r => (r.date + '__' + normName(r.marketName)) === key);
-    if (!rec) {
-      rec = {
-        id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
-        date: d, marketName: m.name, openPana: '', openAnk: null, closePana: '', closeAnk: null,
-        jodi: '', total: null, difference: null, openTime: m.openTime || '00:00', closeTime: m.closeTime || ''
-      };
-      db.records.push(rec);
-    }
-    if (op) { rec.openPana = op; rec.openAnk = pannaAnk(op); }
-    else if (oa !== null && rec.openAnk === null) { rec.openAnk = oa; }
-    if (cp) { rec.closePana = cp; rec.closeAnk = pannaAnk(cp); }
-    else if (ca !== null && rec.closeAnk === null) { rec.closeAnk = ca; }
-    if (rec.openAnk !== null && rec.closeAnk !== null) {
-      rec.jodi = String(rec.openAnk) + String(rec.closeAnk);
-      rec.total = (rec.openAnk + rec.closeAnk) % 10;
-      rec.difference = (rec.closeAnk - rec.openAnk + 10) % 10;
-    } else {
-      rec.jodi = '';
-      rec.total = null;
-      rec.difference = null;
-    }
-    rec.openTime = m.openTime || rec.openTime;
-    rec.closeTime = m.closeTime || rec.closeTime;
-    rec.source = source;
-    rec.updatedAt = new Date().toISOString();
-    saveDb();
-    return rec;
+    if (!rec) { rec = { id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), date: d, marketName: m.name, openPana: '', openAnk: null, closePana: '', closeAnk: null, jodi: '', total: null, difference: null, openTime: m.openTime || '00:00', closeTime: m.closeTime || '' }; db.records.push(rec); }
+    if (op) { rec.openPana = op; rec.openAnk = pannaAnk(op); } else if (oa !== null && rec.openAnk === null) { rec.openAnk = oa; }
+    if (cp) { rec.closePana = cp; rec.closeAnk = pannaAnk(cp); } else if (ca !== null && rec.closeAnk === null) { rec.closeAnk = ca; }
+    if (rec.openAnk !== null && rec.closeAnk !== null) { rec.jodi = String(rec.openAnk) + String(rec.closeAnk); rec.total = (rec.openAnk + rec.closeAnk) % 10; rec.difference = (rec.closeAnk - rec.openAnk + 10) % 10; }
+    else { rec.jodi = ''; rec.total = null; rec.difference = null; }
+    rec.openTime = m.openTime || rec.openTime; rec.closeTime = m.closeTime || rec.closeTime; rec.source = source; rec.updatedAt = new Date().toISOString();
+    saveDb(); return rec;
   }
 
-  // ---------- AUTO FETCH ENGINE ----------
   let fetchTimer = null;
-  function firstVal(obj, keys) {
-    for (const k of keys) {
-      if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') return String(obj[k]).trim();
-    }
-    return '';
-  }
+  function firstVal(obj, keys) { for (const k of keys) { if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') return String(obj[k]).trim(); } return ''; }
   function targetDateForMarket(market, hasClose) {
-    const now = new Date();
-    const closeTime = String(market.closeTime || '').trim();
-    const isMidnight = /^0[0-2]:[0-5]\d$/.test(closeTime);
-    if ((normName(market.name) === 'MAIN BAZAR' || (hasClose && isMidnight)) && now.getHours() < 6) {
-      return shiftDate(todayKey(), -1);
-    }
+    const now = new Date(), closeTime = String(market.closeTime || '').trim(), isMidnight = /^0[0-2]:[0-5]\d$/.test(closeTime);
+    if ((normName(market.name) === 'MAIN BAZAR' || (hasClose && isMidnight)) && now.getHours() < 6) return shiftDate(todayKey(), -1);
     return todayKey();
   }
   function fetchJsonp(api) {
@@ -741,21 +647,14 @@ window.addEventListener('error', function(e){
       window[cb] = data => finish(resolve, data);
       script.onerror = () => finish(reject, new Error('JSONP request failed'));
       setTimeout(() => finish(reject, new Error('JSONP timeout (20s)')), 20000);
-      script.src = url;
-      document.head.appendChild(script);
+      script.src = url; document.head.appendChild(script);
     });
   }
   async function fetchSourceData() {
-    const api = $('fetchUrl').value.trim();
-    if (!api) throw new Error('Source URL missing.');
+    const api = ($('fetchUrl')?.value || "https://script.google.com/macros/s/AKfycbxL_siCB_lu31gzfMcxKHWRclTh0I76-liybBOrKfyDFUX6BxTwwPLQKh9cZC85ugGsog/exec").trim();
     try { localStorage.setItem(FETCH_URL_KEY, api); } catch (_) {}
     let jsonpErr = '';
-    try {
-      const data = await fetchJsonp(api);
-      if (data && data.ok === true && Array.isArray(data.markets)) return data.markets;
-      jsonpErr = data?.error || 'Invalid JSONP response';
-    } catch (e) { jsonpErr = e.message || String(e); }
-
+    try { const data = await fetchJsonp(api); if (data && data.ok === true && Array.isArray(data.markets)) return data.markets; jsonpErr = data?.error || 'Invalid JSONP'; } catch (e) { jsonpErr = e.message || String(e); }
     const url = api + (api.includes('?') ? '&' : '?') + 'action=fetch&_=' + Date.now();
     const res = await fetch(url, { cache: 'no-store', redirect: 'follow' });
     if (!res.ok) throw new Error(`JSONP: ${jsonpErr} | HTTP ${res.status}`);
@@ -764,106 +663,63 @@ window.addEventListener('error', function(e){
     return data.markets;
   }
   function renderFetchTable(rows) {
+    if (!$('fetchCountPill') || !$('fetchRows')) return;
     $('fetchCountPill').textContent = rows.length + ' RESULTS';
-    $('fetchRows').innerHTML = rows.length ? rows.map(r => `
-      <tr>
-        <td style="font-weight:950">${r.market}</td>
-        <td class="mono">${r.date || '--'}</td>
-        <td class="mono">${r.open || '--'}</td>
-        <td class="mono">${r.jodi || '--'}</td>
-        <td class="mono">${r.close || '--'}</td>
-        <td><span class="pill ${r.ok ? 'ok' : 'warn'}">${r.status}</span></td>
-      </tr>
-    `).join('') : `<tr><td colspan="6" class="empty">No results.</td></tr>`;
+    $('fetchRows').innerHTML = rows.length ? rows.map(r => `<tr><td style="font-weight:950">${r.market}</td><td class="mono">${r.date||'--'}</td><td class="mono">${r.open||'--'}</td><td class="mono">${r.jodi||'--'}</td><td class="mono">${r.close||'--'}</td><td><span class="pill ${r.ok?'ok':'warn'}">${r.status}</span></td></tr>`).join('') : `<tr><td colspan="6" class="empty">No results.</td></tr>`;
   }
   async function runAutoFetch(testOnly = false) {
-    $('btnFetchNow').disabled = true; $('btnTestFetch').disabled = true;
-    $('fetchStatus').textContent = testOnly ? 'Testing source...' : 'Fetching live results...';
+    if ($('btnFetchNow')) $('btnFetchNow').disabled = true;
+    if ($('btnTestFetch')) $('btnTestFetch').disabled = true;
+    if ($('fetchStatus')) $('fetchStatus').textContent = testOnly ? 'Testing source...' : 'Fetching live results...';
     try {
       const rawMarkets = await fetchSourceData();
       const normalizePair = x => {
-        let open = firstVal(x, ['openPanna', 'openPana', 'open_panna', 'open_pana', 'openResult', 'open']);
-        let jodi = firstVal(x, ['jodi', 'result']);
-        let close = firstVal(x, ['closePanna', 'closePana', 'close_panna', 'close_pana', 'closeResult', 'close']);
-
-        // Handle packed strings like "389-0*-", "125-8*-", "449-70-262", or "***-**-"
+        let open = firstVal(x, ['openPanna','openPana','open_panna','open_pana','openResult','open']);
+        let jodi = firstVal(x, ['jodi','result']);
+        let close = firstVal(x, ['closePanna','closePana','close_panna','close_pana','closeResult','close']);
         const candidates = [open, close, jodi].filter(Boolean);
         const packed = !validPanna(open) ? (candidates.find(s => /^\d{3}\s*-\s*\d?\*?/.test(String(s).trim()) || String(s).includes('-')) || '') : '';
         if (packed) {
           const parts = packed.split('-').map(s => s.trim());
-          if (parts.length >= 1 && /^\d{3}$/.test(parts[0])) open = parts[0];
-          else if (parts[0] && parts[0].includes('*')) open = '';
+          if (parts.length >= 1 && /^\d{3}$/.test(parts[0])) open = parts[0]; else if (parts[0] && parts[0].includes('*')) open = '';
           if (parts.length >= 2 && parts[1]) jodi = parts[1];
-          if (parts.length >= 3 && /^\d{3}$/.test(parts[2])) close = parts[2];
-          else close = '';
+          if (parts.length >= 3 && /^\d{3}$/.test(parts[2])) close = parts[2]; else close = '';
         } else {
           const mOpen = String(open).match(/^(\d{3})-/);
           if (!validPanna(open) && mOpen) open = mOpen[1];
           if (String(close).includes('*') || String(close).includes('-')) close = '';
         }
-
-        const op = validPanna(open);
-        const cp = validPanna(close);
+        const op = validPanna(open), cp = validPanna(close);
         if (op && !jodi) jodi = String(pannaAnk(op)) + '*';
-        return { open: op, jodi: jodi, close: cp };
+        return { open: op, jodi, close: cp };
       };
-
-      const parsed = rawMarkets.map(x => {
-        const pair = normalizePair(x);
-        return {
-          name: firstVal(x, ['market', 'marketName', 'name']),
-          open: pair.open,
-          jodi: pair.jodi,
-          close: pair.close
-        };
-      });
-      if (testOnly) {
-        $('fetchStatus').textContent = `✓ Source reachable • ${parsed.length} market entries detected.`;
-        renderFetchTable(parsed.map(p => ({ market: p.name, date: todayKey(), open: p.open, jodi: p.jodi, close: p.close, status: (p.open || p.close) ? 'DETECTED' : 'PENDING', ok: Boolean(p.open || p.close) })));
-        return;
-      }
+      const parsed = rawMarkets.map(x => { const pair = normalizePair(x); return { name: firstVal(x, ['market','marketName','name']), open: pair.open, jodi: pair.jodi, close: pair.close }; });
+      if (testOnly) { $('fetchStatus').textContent = `✓ Source reachable • ${parsed.length} entries detected.`; renderFetchTable(parsed.map(p => ({ market: p.name, date: todayKey(), open: p.open, jodi: p.jodi, close: p.close, status: (p.open||p.close)?'DETECTED':'PENDING', ok: Boolean(p.open||p.close) }))); return; }
       const mMap = new Map(db.markets.map(m => [normName(m.name), m]));
       const out = []; let saved = 0;
       parsed.forEach(p => {
-        const mName = normName(p.name);
-        if (!mName) return;
+        const mName = normName(p.name); if (!mName) return;
         const m = mMap.get(mName) || { name: mName, openTime: '00:00', closeTime: '23:59' };
-        let op = validPanna(p.open), cp = validPanna(p.close);
-        let oa = op ? pannaAnk(op) : null;
-        // Fallback: if jodi is like "0*" or "8-" and op is empty, extract openAnk
-        if (!op && p.jodi) {
-          const jm = String(p.jodi).trim().match(/^(\d)[*\-]?$/);
-          if (jm) oa = Number(jm[1]);
-        }
-        if (!op && oa === null && !cp) {
-          out.push({ market: m.name, date: todayKey(), open: '', jodi: p.jodi, close: '', status: 'NO RESULT', ok: false });
-          return;
-        }
+        let op = validPanna(p.open), cp = validPanna(p.close), oa = op ? pannaAnk(op) : null;
+        if (!op && p.jodi) { const jm = String(p.jodi).trim().match(/^(\d)[*\-]?$/); if (jm) oa = Number(jm[1]); }
+        if (!op && oa === null && !cp) { out.push({ market: m.name, date: todayKey(), open: '', jodi: p.jodi, close: '', status: 'NO RESULT', ok: false }); return; }
         const dt = targetDateForMarket(m, Boolean(cp));
         upsertRecord({ date: dt, marketName: m.name, openPana: op, closePana: cp, openAnkOverride: oa, source: 'auto-fetch' });
-        saved++;
-        out.push({ market: m.name, date: dt, open: op || (oa !== null ? '('+oa+')' : ''), jodi: p.jodi, close: cp, status: (op && cp) ? 'SAVED' : 'OPEN ONLY', ok: true });
+        saved++; out.push({ market: m.name, date: dt, open: op || (oa !== null ? '('+oa+')' : ''), jodi: p.jodi, close: cp, status: (op&&cp)?'SAVED':'OPEN ONLY', ok: true });
       });
       renderFetchTable(out);
+      if ($('ledFilterMarket')) $('ledFilterMarket').value='ALL';
+      if ($('ledFilterStatus')) $('ledFilterStatus').value='ALL';
       renderAll();
-      $('fetchStatus').textContent = `✓ ${saved} records merged into Ledger (${out.length} checked) • ${new Date().toLocaleTimeString('en-IN')}`;
-    } catch (err) {
-      $('fetchStatus').textContent = '✕ FETCH ERROR: ' + (err.message || err);
-    } finally {
-      $('btnFetchNow').disabled = false; $('btnTestFetch').disabled = false;
-    }
+      if ($('fetchStatus')) $('fetchStatus').textContent = `✓ ${saved} records merged into Ledger (${out.length} checked) • ${new Date().toLocaleTimeString('en-IN')}`;
+    } catch (err) { if ($('fetchStatus')) $('fetchStatus').textContent = '✕ FETCH ERROR: ' + (err.message || err); }
+    finally { if ($('btnFetchNow')) $('btnFetchNow').disabled = false; if ($('btnTestFetch')) $('btnTestFetch').disabled = false; }
   }
 
-  // ---------- ANALYTICS & SMART PLAY ENGINE ----------
   const activeMarkets = () => db.markets.filter(m => m.enabled !== false).sort((a,b) => timeMin(a.openTime) - timeMin(b.openTime));
   function orderedRecords(market = 'ALL_MERGED', limit = 'ALL') {
     const map = new Map(activeMarkets().map(m => [normName(m.name), m]));
-    let rows = db.records.filter(r => {
-      const m = map.get(normName(r.marketName));
-      if (!m) return false;
-      if (market !== 'ALL_MERGED' && normName(r.marketName) !== normName(market)) return false;
-      return isWorking(m, r.date);
-    }).slice().sort((a,b) => dateMs(a.date) - dateMs(b.date) || timeMin(a.openTime) - timeMin(b.openTime) || a.marketName.localeCompare(b.marketName));
+    let rows = db.records.filter(r => { const m = map.get(normName(r.marketName)); if (!m) return false; if (market !== 'ALL_MERGED' && normName(r.marketName) !== normName(market)) return false; return isWorking(m, r.date); }).slice().sort((a,b) => dateMs(a.date) - dateMs(b.date) || timeMin(a.openTime) - timeMin(b.openTime) || a.marketName.localeCompare(b.marketName));
     if (limit !== 'ALL') rows = rows.slice(-Number(limit));
     return rows;
   }
@@ -872,344 +728,107 @@ window.addEventListener('error', function(e){
     const stats = Object.fromEntries(keys.map(k => [k, { key: k, occ: [], count: 0, curDelay: n, maxDelay: 0, avgGap: Math.max(1, n / Math.max(1, keys.length)), ratio: 0, buckets: { b0_2: 0, b3_5: 0, b6_10: 0, b11p: 0 } }]));
     events.forEach((ev, idx) => { getItemKeys(ev).forEach(k => { if (stats[k]) { stats[k].occ.push(idx); stats[k].count++; } }); });
     Object.values(stats).forEach(s => {
-      const o = s.occ;
-      s.curDelay = o.length ? (n - 1 - o[o.length - 1]) : n;
+      const o = s.occ; s.curDelay = o.length ? (n - 1 - o[o.length - 1]) : n;
       const allGaps = o.length ? [o[0]] : [n], innerGaps = [];
-      for (let i = 1; i < o.length; i++) {
-        const g = o[i] - o[i-1] - 1; allGaps.push(g); innerGaps.push(g);
-        if (g <= 2) s.buckets.b0_2++; else if (g <= 5) s.buckets.b3_5++; else if (g <= 10) s.buckets.b6_10++; else s.buckets.b11p++;
-      }
+      for (let i = 1; i < o.length; i++) { const g = o[i] - o[i-1] - 1; allGaps.push(g); innerGaps.push(g); if (g <= 2) s.buckets.b0_2++; else if (g <= 5) s.buckets.b3_5++; else if (g <= 10) s.buckets.b6_10++; else s.buckets.b11p++; }
       if (o.length) allGaps.push(n - 1 - o[o.length - 1]);
-      s.maxDelay = Math.max(0, ...allGaps);
-      s.avgGap = innerGaps.length ? (innerGaps.reduce((a,b) => a+b, 0) / innerGaps.length) : Math.max(1, n / Math.max(1, keys.length));
-      s.ratio = s.avgGap > 0 ? (s.curDelay / s.avgGap) : 0;
+      s.maxDelay = Math.max(0, ...allGaps); s.avgGap = innerGaps.length ? (innerGaps.reduce((a,b) => a+b, 0) / innerGaps.length) : Math.max(1, n / Math.max(1, keys.length)); s.ratio = s.avgGap > 0 ? (s.curDelay / s.avgGap) : 0;
     });
     return Object.values(stats);
   }
 
-
   function buildBankrollPlan(bankroll, targetProfit, payoutRate, picksCount, maxSteps = 7) {
-    // Formula per step s:
-    // Net profit if 1 pick hits = (stakePerPick * payoutRate) - (stakePerPick * picksCount + prevCumulativeLoss) >= targetProfit
-    // => stakePerPick * (payoutRate - picksCount) >= prevCumulativeLoss + targetProfit
-    // => stakePerPick = ceil((prevCumulativeLoss + targetProfit) / (payoutRate - picksCount))
     const netEdge = payoutRate - picksCount;
-    if (netEdge <= 0) {
-      return { valid: false, reason: `Payout (${payoutRate}x) કરતાં Picks (${picksCount}) વધારે છે — આ combination માં recovery શક્ય નથી.` };
-    }
-    const steps = [];
-    let cumLoss = 0;
+    if (netEdge <= 0) return { valid: false, reason: `Payout (${payoutRate}x) કરતાં Picks (${picksCount}) વધારે છે.` };
+    const steps = []; let cumLoss = 0;
     for (let s = 1; s <= maxSteps; s++) {
-      let rawStake = (cumLoss + targetProfit) / netEdge;
-      // Round up to nearest ₹5 or ₹10 for practical play
+      const rawStake = (cumLoss + targetProfit) / netEdge;
       const stepUnit = rawStake <= 50 ? 5 : 10;
-      let stakePerPick = Math.max(stepUnit, Math.ceil(rawStake / stepUnit) * stepUnit);
-      const roundTotal = stakePerPick * picksCount;
-      const newCum = cumLoss + roundTotal;
-      const grossWin = stakePerPick * payoutRate;
-      const netProfit = grossWin - newCum;
-      const fitsBankroll = newCum <= bankroll;
-      steps.push({
-        step: s,
-        stakePerPick,
-        roundTotal,
-        cumInvested: newCum,
-        grossWin: Math.round(grossWin),
-        netProfit: Math.round(netProfit),
-        fitsBankroll
-      });
+      const stakePerPick = Math.max(stepUnit, Math.ceil(rawStake / stepUnit) * stepUnit);
+      const roundTotal = stakePerPick * picksCount, newCum = cumLoss + roundTotal, grossWin = stakePerPick * payoutRate;
+      steps.push({ step: s, stakePerPick, roundTotal, cumInvested: newCum, grossWin: Math.round(grossWin), netProfit: Math.round(grossWin - newCum), fitsBankroll: newCum <= bankroll });
       cumLoss = newCum;
     }
-    const affordableSteps = steps.filter(x => x.fitsBankroll).length;
-    return { valid: true, steps, affordableSteps };
+    return { valid: true, steps, affordableSteps: steps.filter(x => x.fitsBankroll).length };
   }
 
   let selectedPlayDigit = null;
   function renderPlayPage() {
-    const act = activeMarkets();
-    const sel = $('playMarketSel');
-    if (!act.length) {
-      $('playArea').innerHTML = `<div class="card empty">કોઈ Active Market નથી. Home પર જઈને Default Markets ઉમેરો.</div>`;
-      return;
-    }
-    const chosen = sel.value || 'ALL_MERGED';
-    const rows = orderedRecords(chosen, 'ALL');
-    const td = todayKey();
-    const todayRec = (chosen === 'ALL_MERGED'
-      ? rows.filter(r => r.date === td && digit(r.openAnk) !== null && digit(r.closeAnk) === null)
-      : rows.filter(r => r.date === td)
-    ).at(-1) || null;
-    const openEntered = todayRec && digit(todayRec.openAnk) !== null;
-    const closeEntered = todayRec && digit(todayRec.closeAnk) !== null;
-
-    let mode = $('playModeSel').value || 'AUTO';
-    if (mode === 'AUTO') {
-      mode = (chosen === 'ALL_MERGED') ? 'OTC' : ((openEntered && !closeEntered) ? 'CLOSE' : 'OPEN');
-    }
-
-    if (!rows.length) {
-      $('playSamplePill').textContent = 'N = 0';
-      $('playArea').innerHTML = `<div class="card empty"><b>${chosen}</b> માટે હજુ કોઈ રેકોર્ડ નથી.</div>`;
-      return;
-    }
+    const act = activeMarkets(), sel = $('playMarketSel');
+    if (!sel || !$('playArea')) return;
+    if (!act.length) { $('playArea').innerHTML = `<div class="card empty">કોઈ Active Market નથી. Home પર Default Markets ઉમેરો.</div>`; return; }
+    const chosen = sel.value || 'ALL_MERGED', rows = orderedRecords(chosen, 'ALL'), td = todayKey();
+    const todayRec = (chosen === 'ALL_MERGED' ? rows.filter(r => r.date === td && digit(r.openAnk) !== null && digit(r.closeAnk) === null) : rows.filter(r => r.date === td)).at(-1) || null;
+    const openEntered = todayRec && digit(todayRec.openAnk) !== null, closeEntered = todayRec && digit(todayRec.closeAnk) !== null;
+    let mode = $('playModeSel')?.value || 'AUTO';
+    if (mode === 'AUTO') mode = (chosen === 'ALL_MERGED') ? 'OTC' : ((openEntered && !closeEntered) ? 'CLOSE' : 'OPEN');
+    if (!rows.length) { if ($('playSamplePill')) $('playSamplePill').textContent = 'N = 0'; $('playArea').innerHTML = `<div class="card empty"><b>${chosen}</b> માટે હજુ કોઈ રેકોર્ડ નથી.</div>`; return; }
 
     const digits10 = Array.from({length:10}, (_,i) => String(i));
     let streamEvents = [];
     if (mode === 'OPEN') streamEvents = rows.filter(r => digit(r.openAnk) !== null).map(r => String(digit(r.openAnk)));
     else if (mode === 'CLOSE') streamEvents = rows.filter(r => digit(r.closeAnk) !== null).map(r => String(digit(r.closeAnk)));
     else rows.forEach(r => { if (digit(r.openAnk)!==null) streamEvents.push(String(digit(r.openAnk))); if (digit(r.closeAnk)!==null) streamEvents.push(String(digit(r.closeAnk))); });
+    if ($('playSamplePill')) { $('playSamplePill').textContent = `${chosen} • ${mode} (N=${streamEvents.length})`; $('playSamplePill').className = streamEvents.length < 30 ? 'pill warn' : 'pill'; }
 
-    $('playSamplePill').textContent = `${chosen} • ${mode} (N=${streamEvents.length})`;
-    $('playSamplePill').className = streamEvents.length < 30 ? 'pill warn' : 'pill';
-
-    // Multi-Condition Logical Scoring for 0-9:
-    // Condition 1: Overdue Ratio (curDelay / avgGap)
-    // Condition 2: Parity Alignment (is Odd or Even overdue?)
-    // Condition 3: High-Frequency Panna Family Backing
     const baseStats = analyzeSeries(digits10, streamEvents, d => [d]);
-    const oddCnt = streamEvents.filter(d => Number(d) % 2 === 1).length;
-    const evenCnt = streamEvents.length - oddCnt;
-    const overdueParity = oddCnt <= evenCnt ? 'ODD' : 'EVEN';
-
+    const oddCnt = streamEvents.filter(d => Number(d) % 2 === 1).length, overdueParity = oddCnt <= (streamEvents.length - oddCnt) ? 'ODD' : 'EVEN';
     const compGames = rows.filter(r => digit(r.openAnk) !== null && digit(r.closeAnk) !== null);
     const totStats = analyzeSeries(digits10, compGames, r => [String((digit(r.openAnk) + digit(r.closeAnk)) % 10)]).sort((a,b) => b.curDelay - a.curDelay);
     const difStats = analyzeSeries(digits10, compGames, r => [String((digit(r.closeAnk) - digit(r.openAnk) + 10) % 10)]).sort((a,b) => b.curDelay - a.curDelay);
-    const topTot = totStats[0]?.key ?? '0';
-    const topDif = difStats[0]?.key ?? '0';
+    const topTot = totStats[0]?.key ?? '0', topDif = difStats[0]?.key ?? '0';
 
-    const scoredDigits = baseStats.map(s => {
-      const isOdd = Number(s.key) % 2 === 1;
-      const parMatch = (isOdd && overdueParity === 'ODD') || (!isOdd && overdueParity === 'EVEN');
-      const score = (s.ratio * 40) + (s.curDelay * 2.5) + (parMatch ? 12 : 0);
-      const tags = [`D:${s.curDelay}`, `Ratio:${s.ratio.toFixed(1)}x`];
-      if (parMatch) tags.push(overdueParity + ' Due');
-      return { ...s, score, tags };
-    }).sort((a,b) => b.score - a.score || b.curDelay - a.curDelay);
-
+    const scoredDigits = baseStats.map(s => { const isOdd = Number(s.key) % 2 === 1, parMatch = (isOdd && overdueParity === 'ODD') || (!isOdd && overdueParity === 'EVEN'); return { ...s, score: (s.ratio * 40) + (s.curDelay * 2.5) + (parMatch ? 12 : 0), tags: [`D:${s.curDelay}`, `Ratio:${s.ratio.toFixed(1)}x`, ...(parMatch ? [overdueParity + ' Due'] : [])] }; }).sort((a,b) => b.score - a.score || b.curDelay - a.curDelay);
     const top3 = scoredDigits.slice(0, 3);
     if (!selectedPlayDigit || !top3.some(x => x.key === selectedPlayDigit)) selectedPlayDigit = top3[0].key;
     const activeDig = top3.find(x => x.key === selectedPlayDigit) || top3[0];
 
-    // Most Delayed Jodi Family containing activeDig
     const famKeys = Object.keys(JODI_GROUPS);
-    const famStats = analyzeSeries(famKeys, compGames, r => {
-      const j = `${digit(r.openAnk)}${digit(r.closeAnk)}`;
-      return famKeys.filter(k => JODI_GROUPS[k].includes(j));
-    });
+    const famStats = analyzeSeries(famKeys, compGames, r => { const j = `${digit(r.openAnk)}${digit(r.closeAnk)}`; return famKeys.filter(k => JODI_GROUPS[k].includes(j)); });
     const matchingFams = famStats.filter(f => JODI_GROUPS[f.key].some(j => j.startsWith(activeDig.key) || j.endsWith(activeDig.key)));
-    const bestFam = (matchingFams.length ? matchingFams : famStats).sort((a,b) => b.curDelay - a.curDelay)[0];
+    const bestFam = (matchingFams.length ? matchingFams : famStats).sort((a,b) => b.curDelay - a.curDelay)[0] || { key: '11', curDelay: 0 };
 
-    // High-Pass Panna Family (Low Priority)
-    const pSide = mode === 'CLOSE' ? 'closePana' : 'openPana';
-    const pEvents = rows.map(r => validPanna(r[pSide])).filter(Boolean);
-    const pKeys = PANNA_GROUPS.map(g => g.name);
-    const pMap = Object.fromEntries(PANNA_GROUPS.map(g => [g.name, g.members]));
+    const pSide = mode === 'CLOSE' ? 'closePana' : 'openPana', pEvents = rows.map(r => validPanna(r[pSide])).filter(Boolean);
+    const pKeys = PANNA_GROUPS.map(g => g.name), pMap = Object.fromEntries(PANNA_GROUPS.map(g => [g.name, g.members]));
     const pStats = analyzeSeries(pKeys, pEvents, p => pKeys.filter(k => pMap[k].includes(p)));
     const topHitPool = new Set(pStats.slice().sort((a,b) => b.count - a.count).slice(0, 12).map(x => x.key));
     let pPool = pStats.filter(x => topHitPool.has(x.key) && pMap[x.key].some(p => String(pannaAnk(p)) === activeDig.key));
     if (!pPool.length) pPool = pStats.filter(x => topHitPool.has(x.key));
-    const bestPanna = pPool.sort((a,b) => b.curDelay - a.curDelay)[0];
+    const bestPanna = pPool.sort((a,b) => b.curDelay - a.curDelay)[0] || { key: PANNA_GROUPS[0].name, curDelay: 0, count: 0 };
 
-    // Walk-forward Last 30 Pass/Fail for Digit, Jodi Family, and Panna Family
-    const pfDigitEv = [];
-    for (let i = 5; i < streamEvents.length; i++) {
-      const hist = streamEvents.slice(0, i);
-      const actual = streamEvents[i];
-      const predTop3 = analyzeSeries(digits10, hist, d => [d]).sort((a,b) => (b.ratio*40 + b.curDelay*2.5) - (a.ratio*40 + a.curDelay*2.5)).slice(0,3).map(x => x.key);
-      pfDigitEv.push({ pass: predTop3.includes(actual), actual });
-    }
+    const pfDigitEv = []; for (let i = 5; i < streamEvents.length; i++) { const hist = streamEvents.slice(0, i), actual = streamEvents[i]; const predTop3 = analyzeSeries(digits10, hist, d => [d]).sort((a,b) => (b.ratio*40 + b.curDelay*2.5) - (a.ratio*40 + a.curDelay*2.5)).slice(0,3).map(x => x.key); pfDigitEv.push({ pass: predTop3.includes(actual), actual }); }
+    const pfJodiEv = []; for (let i = 5; i < compGames.length; i++) { const hist = compGames.slice(0, i), actualJ = `${digit(compGames[i].openAnk)}${digit(compGames[i].closeAnk)}`; const predFam = analyzeSeries(famKeys, hist, r => { const j = `${digit(r.openAnk)}${digit(r.closeAnk)}`; return famKeys.filter(k => JODI_GROUPS[k].includes(j)); }).sort((a,b) => b.curDelay - a.curDelay)[0]; pfJodiEv.push({ pass: predFam ? JODI_GROUPS[predFam.key].includes(actualJ) : false, actual: actualJ }); }
+    const pfPannaEv = []; for (let i = 5; i < pEvents.length; i++) { const hist = pEvents.slice(0, i), actualP = pEvents[i]; const predGrp = analyzeSeries(pKeys, hist, p => pKeys.filter(k => pMap[k].includes(p))).sort((a,b) => b.count - a.count || b.curDelay - a.curDelay)[0]; pfPannaEv.push({ pass: predGrp ? pMap[predGrp.key].includes(actualP) : false, actual: actualP }); }
+    const sumPF = arr => { const list = arr.slice(-30), pass = list.filter(x => x.pass).length, fail = list.length - pass; let curFail = 0, maxFail = 0; list.forEach(x => { if (x.pass) curFail = 0; else { curFail++; if (curFail > maxFail) maxFail = curFail; } }); return { list, pass, fail, curFail, maxFail }; };
+    const pfDig = sumPF(pfDigitEv), pfJod = sumPF(pfJodiEv), pfPan = sumPF(pfPannaEv);
+    const curF = pfDig.curFail, maxF = pfDig.maxFail;
 
-    const pfJodiEv = [];
-    for (let i = 5; i < compGames.length; i++) {
-      const hist = compGames.slice(0, i);
-      const actualJ = `${digit(compGames[i].openAnk)}${digit(compGames[i].closeAnk)}`;
-      const predFam = analyzeSeries(famKeys, hist, r => {
-        const j = `${digit(r.openAnk)}${digit(r.closeAnk)}`;
-        return famKeys.filter(k => JODI_GROUPS[k].includes(j));
-      }).sort((a,b) => b.curDelay - a.curDelay)[0];
-      pfJodiEv.push({ pass: predFam ? JODI_GROUPS[predFam.key].includes(actualJ) : false, actual: actualJ });
-    }
-
-    const pfPannaEv = [];
-    for (let i = 5; i < pEvents.length; i++) {
-      const hist = pEvents.slice(0, i);
-      const actualP = pEvents[i];
-      const predGrp = analyzeSeries(pKeys, hist, p => pKeys.filter(k => pMap[k].includes(p)))
-        .sort((a,b) => b.count - a.count || b.curDelay - a.curDelay)[0];
-      pfPannaEv.push({ pass: predGrp ? pMap[predGrp.key].includes(actualP) : false, actual: actualP });
-    }
-
-    const sumPF = arr => {
-      const list = arr.slice(-30);
-      const pass = list.filter(x => x.pass).length;
-      const fail = list.length - pass;
-      let curFail = 0, maxFail = 0;
-      list.forEach(x => { if (x.pass) curFail = 0; else { curFail++; if (curFail > maxFail) maxFail = curFail; } });
-      return { list, pass, fail, curFail, maxFail };
-    };
-    const pfDig = sumPF(pfDigitEv);
-    const pfJod = sumPF(pfJodiEv);
-    const pfPan = sumPF(pfPannaEv);
-    const last30 = pfDig.list;
-    const pCnt = pfDig.pass, fCnt = pfDig.fail, curF = pfDig.curFail, maxF = pfDig.maxFail;
-
-    let html = `
-    <section class="card">
-      <div class="row-between" style="margin-bottom:8px">
-        <div class="sec-title">1️⃣ TOP 3 LOGICAL DIGITS (${chosen} • ${mode})</div>
-        <span class="pill ok">PARITY DUE: ${overdueParity}</span>
-      </div>
-      <div class="grid-3">
-        ${top3.map((x, i) => `
-          <div class="d-box ${i===0?'top1':''} ${x.key===activeDig.key?'selected':''}" data-pdig="${x.key}">
-            <div class="d-num">${x.key}</div>
-            <div class="d-tag">${x.key===activeDig.key?'✓ SELECTED':'#'+(i+1)} • SCORE ${Math.round(x.score)}</div>
-            <div class="d-tag">${x.tags.join(' • ')}</div>
-          </div>
-        `).join('')}
-      </div>
-    </section>
-
-    <div class="grid-2">
-      <section class="cond-box">
-        <div class="row-between">
-          <div class="sec-title" style="color:#312e81">2️⃣ JODI FAMILY (DIGIT ${activeDig.key})</div>
-          <span class="pill">FAMILY ${bestFam.key} • D:${bestFam.curDelay}</span>
-        </div>
-        <div class="cond-big">${JODI_GROUPS[bestFam.key].filter(j => j.includes(activeDig.key)).join(' · ')}</div>
-        <div class="sub" style="color:#3730a3">Full Family: ${JODI_GROUPS[bestFam.key].join(', ')} • Overdue Total: <b>T${topTot}</b> • Diff: <b>D${topDif}</b></div>
-      </section>
-
-      <section class="card" style="background:#f8fafc">
-        <div class="row-between">
-          <div class="sec-title" style="color:#475569">3️⃣ HIGH-PASS PANNA (LOW PRIORITY)</div>
-          <span class="pill">GRP #${bestPanna.key} • D:${bestPanna.curDelay}</span>
-        </div>
-        <div class="sub" style="margin-top:4px">Top-12 Hit Pool • Historical Hits: <b>${bestPanna.count}</b></div>
-        <div class="chips">
-          ${pMap[bestPanna.key].map(p => `<span class="chip ${String(pannaAnk(p))===activeDig.key?'match':''}">${p}</span>`).join('')}
-        </div>
-      </section>
-    </div>`;
+    let html = `<section class="card"><div class="row-between" style="margin-bottom:8px"><div class="sec-title">1️⃣ TOP 3 LOGICAL DIGITS (${chosen} • ${mode})</div><span class="pill ok">PARITY DUE: ${overdueParity}</span></div><div class="grid-3">${top3.map((x,i) => `<div class="d-box ${i===0?'top1':''} ${x.key===activeDig.key?'selected':''}" data-pdig="${x.key}"><div class="d-num">${x.key}</div><div class="d-tag">${x.key===activeDig.key?'✓ SELECTED':'#'+(i+1)} • SCORE ${Math.round(x.score)}</div><div class="d-tag">${x.tags.join(' • ')}</div></div>`).join('')}</div></section>`;
+    html += `<div class="grid-2"><section class="cond-box"><div class="row-between"><div class="sec-title" style="color:#312e81">2️⃣ JODI FAMILY (DIGIT ${activeDig.key})</div><span class="pill">FAMILY ${bestFam.key} • D:${bestFam.curDelay}</span></div><div class="cond-big">${(JODI_GROUPS[bestFam.key]||[]).filter(j => j.includes(activeDig.key)).join(' · ')}</div><div class="sub" style="color:#3730a3">Full: ${(JODI_GROUPS[bestFam.key]||[]).join(', ')} • T${topTot} / D${topDif}</div></section><section class="card" style="background:#f8fafc"><div class="row-between"><div class="sec-title" style="color:#475569">3️⃣ HIGH-PASS PANNA</div><span class="pill">GRP #${bestPanna.key} • D:${bestPanna.curDelay}</span></div><div class="sub" style="margin-top:4px">Hits: <b>${bestPanna.count}</b></div><div class="chips">${(pMap[bestPanna.key]||[]).map(p => `<span class="chip ${String(pannaAnk(p))===activeDig.key?'match':''}">${p}</span>`).join('')}</div></section></div>`;
 
     if (openEntered) {
-      const oVal = digit(todayRec.openAnk);
-      const cutAnk = (oVal + 5) % 10;
+      const oVal = digit(todayRec.openAnk), cutAnk = (oVal + 5) % 10;
       const closeStats = analyzeSeries(digits10, rows.filter(r => digit(r.closeAnk)!==null), r => [String(digit(r.closeAnk))]);
-      const condClose = closeStats.map(c => {
-        const cv = Number(c.key);
-        let sc = c.ratio * 35 + c.curDelay * 2;
-        const why = [`D:${c.curDelay}`];
-        if (cv === oVal || cv === cutAnk) { sc += 25; why.push('Cut±5'); }
-        if ((oVal + cv) % 10 === Number(topTot)) { sc += 15; why.push('T' + topTot); }
-        if ((cv - oVal + 10) % 10 === Number(topDif)) { sc += 15; why.push('D' + topDif); }
-        return { key: c.key, jodi: `${oVal}${c.key}`, sc, why: why.join(' • ') };
-      }).sort((a,b) => b.sc - a.sc).slice(0, 3);
-
-      html += `
-      <section class="close-box">
-        <div class="row-between" style="margin-bottom:8px">
-          <div class="sec-title" style="color:#065f46">🎯 LIVE OPEN (${oVal}) → CLOSE CONDITIONS</div>
-          <span class="pill ok">${closeEntered ? 'CLOSE DONE: '+digit(todayRec.closeAnk) : 'OPEN ENTERED'}</span>
-        </div>
-        <div class="grid-3">
-          ${condClose.map(c => `<div class="c-card"><div class="c-num">${c.key}</div><div class="sub" style="color:#047857;font-weight:900">JODI ${c.jodi}</div><div class="sub">${c.why}</div></div>`).join('')}
-        </div>
-      </section>`;
+      const condClose = closeStats.map(c => { const cv = Number(c.key); let sc = c.ratio * 35 + c.curDelay * 2; const why = [`D:${c.curDelay}`]; if (cv === oVal || cv === cutAnk) { sc += 25; why.push('Cut±5'); } if ((oVal + cv) % 10 === Number(topTot)) { sc += 15; why.push('T' + topTot); } if ((cv - oVal + 10) % 10 === Number(topDif)) { sc += 15; why.push('D' + topDif); } return { key: c.key, jodi: `${oVal}${c.key}`, sc, why: why.join(' • ') }; }).sort((a,b) => b.sc - a.sc).slice(0, 3);
+      html += `<section class="close-box"><div class="row-between" style="margin-bottom:8px"><div class="sec-title" style="color:#065f46">🎯 LIVE OPEN (${oVal}) → CLOSE CONDITIONS</div><span class="pill ok">${closeEntered ? 'CLOSE: '+digit(todayRec.closeAnk) : 'OPEN ENTERED'}</span></div><div class="grid-3">${condClose.map(c => `<div class="c-card"><div class="c-num">${c.key}</div><div class="sub" style="color:#047857;font-weight:900">JODI ${c.jodi}</div><div class="sub">${c.why}</div></div>`).join('')}</div></section>`;
     }
 
-    const renderPfRow = (title, pf) => !pf.list.length ? '' : `
-      <div style="padding:8px 0;border-top:1px solid var(--border)">
-        <div class="row-between">
-          <span style="font-size:10px;font-weight:950">${title}</span>
-          <span class="pill ${pf.curFail >= 4 ? 'warn' : 'ok'}">P:${pf.pass} • F:${pf.fail} • MaxGap:${pf.maxFail} (Cur:${pf.curFail})</span>
-        </div>
-        <div class="pf-chips">
-          ${pf.list.map(x => `<span class="pf-chip ${x.pass?'pf-p':'pf-f'}" title="Actual: ${x.actual}">${x.pass?'P':'F'}</span>`).join('')}
-        </div>
-      </div>`;
+    const renderPfRow = (title, pf) => !pf.list.length ? '' : `<div style="padding:8px 0;border-top:1px solid var(--border)"><div class="row-between"><span style="font-size:10px;font-weight:950">${title}</span><span class="pill ${pf.curFail >= 4 ? 'warn' : 'ok'}">P:${pf.pass} • F:${pf.fail} • MaxGap:${pf.maxFail} (Cur:${pf.curFail})</span></div><div class="pf-chips">${pf.list.map(x => `<span class="pf-chip ${x.pass?'pf-p':'pf-f'}" title="Actual: ${x.actual}">${x.pass?'P':'F'}</span>`).join('')}</div></div>`;
     const pfRowsHtml = renderPfRow('1️⃣ DIGIT LAST 30', pfDig) + renderPfRow('2️⃣ JODI FAMILY LAST 30', pfJod) + renderPfRow('3️⃣ PANNA FAMILY LAST 30', pfPan);
-    if (pfRowsHtml) {
-      html += `
-      <section class="card">
-        <div class="row-between" style="margin-bottom:4px">
-          <div class="sec-title">📊 ${chosen} (${mode}) • LAST 30 WALK-FORWARD PROOF</div>
-          <span class="pill">DIGIT • JODI • PANNA</span>
-        </div>
-        ${pfRowsHtml}
-      </section>`;
+    if (pfRowsHtml) html += `<section class="card"><div class="row-between" style="margin-bottom:4px"><div class="sec-title">📊 ${chosen} (${mode}) • LAST 30 WALK-FORWARD PROOF</div><span class="pill">DIGIT • JODI • PANNA</span></div>${pfRowsHtml}</section>`;
+
+    const brTotal = Math.max(100, Number($('brTotal')?.value || 5000)), brProfit = Math.max(10, Number($('brProfit')?.value || 100)), brRate = Number($('brRate')?.value || 9.5), brPicks = Math.max(1, Number($('brPicks')?.value || 3));
+    const plan = buildBankrollPlan(brTotal, brProfit, brRate, brPicks, 7), activeStep = Math.min(7, curF + 1);
+    if ($('brSafeBadge')) {
+      if (!plan.valid) { $('brSafeBadge').textContent = 'INVALID RATIO'; $('brSafeBadge').className = 'pill err'; }
+      else if (plan.affordableSteps <= maxF) { $('brSafeBadge').textContent = `⚠ RISK: MAX GAP ${maxF} > ${plan.affordableSteps} STEPS`; $('brSafeBadge').className = 'pill warn'; }
+      else { $('brSafeBadge').textContent = `✓ COVERS ${plan.affordableSteps} STEPS (MAX GAP ${maxF})`; $('brSafeBadge').className = 'pill ok'; }
     }
-
-    // 5. BANKROLL LOSS-RECOVERY PROGRESSION TABLE
-    const brTotal = Math.max(100, Number($('brTotal')?.value || 5000));
-    const brProfit = Math.max(10, Number($('brProfit')?.value || 100));
-    const brRate = Number($('brRate')?.value || 9.5);
-    const brPicks = Math.max(1, Number($('brPicks')?.value || 3));
-    const plan = buildBankrollPlan(brTotal, brProfit, brRate, brPicks, 7);
-
-    // Current step = curF + 1 (if 0 consecutive fails, we are on Step 1; if 2 fails, Step 3)
-    const activeStep = Math.min(7, curF + 1);
-    const badgeEl = $('brSafeBadge');
-    if (badgeEl) {
-      if (!plan.valid) {
-        badgeEl.textContent = 'INVALID RATIO';
-        badgeEl.className = 'pill err';
-      } else if (plan.affordableSteps <= maxF) {
-        badgeEl.textContent = `⚠ RISK: MAX GAP ${maxF} > ${plan.affordableSteps} STEPS`;
-        badgeEl.className = 'pill warn';
-      } else {
-        badgeEl.textContent = `✓ COVERS ${plan.affordableSteps} STEPS (MAX GAP ${maxF})`;
-        badgeEl.className = 'pill ok';
-      }
-    }
-
-    if (!plan.valid) {
-      html += `<section class="card" style="border-color:#fecaca;background:#fef2f2"><div class="sub" style="color:var(--red)">⚠ ${plan.reason}</div></section>`;
-    } else {
+    if (!plan.valid) { html += `<section class="card" style="border-color:#fecaca;background:#fef2f2"><div class="sub" style="color:var(--red)">⚠ ${plan.reason}</div></section>`; }
+    else {
       const curPlanRow = plan.steps[activeStep - 1];
-      html += `
-      <section class="card">
-        <div class="row-between" style="margin-bottom:8px">
-          <div>
-            <div class="sec-title">💰 LOSS-RECOVERY STEP PLAN (STEP ${activeStep} ACTIVE)</div>
-            <div class="sub">Bankroll ₹${brTotal} • Target +₹${brProfit}/Hit • ${brPicks} Picks @ ${brRate}x • હાલ સતત Fail: <b>${curF}</b></div>
-          </div>
-          <span class="pill ${curPlanRow?.fitsBankroll ? 'ok' : 'err'}">NEXT STAKE: ₹${curPlanRow?.stakePerPick || 0}/pick</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>STEP</th>
-                <th>STAKE / PICK</th>
-                <th>GAME TOTAL (${brPicks})</th>
-                <th>CUMULATIVE LOSS</th>
-                <th>NET PROFIT ON HIT</th>
-                <th>BANKROLL</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${plan.steps.map(st => {
-                const isCur = st.step === activeStep;
-                const rowBg = isCur ? 'background:#eef2ff;font-weight:950' : (!st.fitsBankroll ? 'background:#fef2f2;color:#991b1b' : '');
-                return `<tr style="${rowBg}">
-                  <td>${isCur ? '👉 #' + st.step : '#' + st.step}</td>
-                  <td class="mono">₹${st.stakePerPick}</td>
-                  <td class="mono">₹${st.roundTotal}</td>
-                  <td class="mono">₹${st.cumInvested}</td>
-                  <td class="mono" style="color:var(--green)">+₹${st.netProfit}</td>
-                  <td><span class="pill ${st.fitsBankroll ? 'ok' : 'err'}">${st.fitsBankroll ? 'OK' : 'OVER'}</span></td>
-                </tr>`;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
-        <div class="sub" style="margin-top:8px;color:#475569">
-          <b>નિયમ:</b> ગેમ <b>PASS</b> થાય ત્યારે ફરી <b>Step #1</b> પર આવી જવું. જો સતત <b>${plan.affordableSteps}</b> ગેમ <b>FAIL</b> થાય (અથવા Bankroll પૂરો થાય) તો તે સેશન ત્યાં જ Stop કરવું.
-        </div>
-      </section>`;
+      html += `<section class="card"><div class="row-between" style="margin-bottom:8px"><div><div class="sec-title">💰 LOSS-RECOVERY STEP PLAN (STEP ${activeStep} ACTIVE)</div><div class="sub">Bankroll ₹${brTotal} • Target +₹${brProfit}/Hit • ${brPicks} Picks @ ${brRate}x • Cur Fail: <b>${curF}</b></div></div><span class="pill ${curPlanRow?.fitsBankroll ? 'ok' : 'err'}">NEXT: ₹${curPlanRow?.stakePerPick || 0}/pick</span></div><div class="table-wrap"><table><thead><tr><th>STEP</th><th>STAKE/PICK</th><th>TOTAL (${brPicks})</th><th>CUM LOSS</th><th>NET PROFIT</th><th>BANKROLL</th></tr></thead><tbody>${plan.steps.map(st => { const isCur = st.step === activeStep; return `<tr style="${isCur?'background:#eef2ff;font-weight:950':(!st.fitsBankroll?'background:#fef2f2;color:#991b1b':'')}"><td>${isCur?'👉 #'+st.step:'#'+st.step}</td><td class="mono">₹${st.stakePerPick}</td><td class="mono">₹${st.roundTotal}</td><td class="mono">₹${st.cumInvested}</td><td class="mono" style="color:var(--green)">+₹${st.netProfit}</td><td><span class="pill ${st.fitsBankroll?'ok':'err'}">${st.fitsBankroll?'OK':'OVER'}</span></td></tr>`; }).join('')}</tbody></table></div></section>`;
     }
-
     $('playArea').innerHTML = html;
     $('playArea').querySelectorAll('[data-pdig]').forEach(el => el.onclick = () => { selectedPlayDigit = el.dataset.pdig; renderPlayPage(); });
   }
@@ -1221,111 +840,50 @@ window.addEventListener('error', function(e){
     window.scrollTo({ top: 0, behavior: 'instant' });
     renderAll();
   }
-
   function syncDropdowns() {
     const act = activeMarkets(), all = db.markets.slice().sort((a,b) => timeMin(a.openTime) - timeMin(b.openTime));
-    const prevLed = $('ledMarket').value, prevF = $('ledFilterMarket').value, prevMat = $('matMarket').value, prevPlay = $('playMarketSel').value;
-    $('ledMarket').innerHTML = all.map(m => `<option value="${m.name}">${m.openTime || '--:--'} • ${m.name}${m.enabled===false?' (OFF)':''}</option>`).join('');
-    $('ledFilterMarket').innerHTML = `<option value="ALL">ALL MARKETS</option>` + all.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
-    $('matMarket').innerHTML = `<option value="ALL_MERGED">ALL MARKETS (MERGED)</option>` + act.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
-    $('playMarketSel').innerHTML = `<option value="ALL_MERGED">🌐 ALL MERGED (બધા માર્કેટ ભેગા)</option>` + act.map(m => `<option value="${m.name}">${m.openTime || '--:--'} • ${m.name}</option>`).join('');
-    if (all.some(m => m.name === prevLed)) $('ledMarket').value = prevLed;
-    if (all.some(m => m.name === prevF)) $('ledFilterMarket').value = prevF;
-    if (act.some(m => m.name === prevMat)) $('matMarket').value = prevMat;
-    if (prevPlay === 'ALL_MERGED' || act.some(m => m.name === prevPlay)) $('playMarketSel').value = prevPlay;
+    const prevLed = $('ledMarket')?.value, prevF = $('ledFilterMarket')?.value, prevMat = $('matMarket')?.value, prevPlay = $('playMarketSel')?.value;
+    if ($('ledMarket')) $('ledMarket').innerHTML = all.map(m => `<option value="${m.name}">${m.openTime||'--:--'} • ${m.name}${m.enabled===false?' (OFF)':''}</option>`).join('');
+    if ($('ledFilterMarket')) $('ledFilterMarket').innerHTML = `<option value="ALL">ALL MARKETS</option>` + all.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+    if ($('matMarket')) $('matMarket').innerHTML = `<option value="ALL_MERGED">ALL MARKETS (MERGED)</option>` + act.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+    if ($('playMarketSel')) $('playMarketSel').innerHTML = `<option value="ALL_MERGED">🌐 ALL MERGED (બધા માર્કેટ ભેગા)</option>` + act.map(m => `<option value="${m.name}">${m.openTime||'--:--'} • ${m.name}</option>`).join('');
+    if (prevLed && all.some(m => m.name === prevLed)) $('ledMarket').value = prevLed;
+    if (prevF && all.some(m => m.name === prevF)) $('ledFilterMarket').value = prevF;
+    if (prevMat && act.some(m => m.name === prevMat)) $('matMarket').value = prevMat;
+    if (prevPlay && (prevPlay === 'ALL_MERGED' || act.some(m => m.name === prevPlay))) $('playMarketSel').value = prevPlay;
   }
-
   function renderDashboard() {
-    const td = todayKey();
-    $('dashDateSub').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
-    const act = activeMarkets();
-    const todayRows = db.records.filter(r => r.date === td);
+    const td = todayKey(), act = activeMarkets(), todayRows = db.records.filter(r => r.date === td);
     const complete = db.records.filter(r => digit(r.openAnk) !== null && digit(r.closeAnk) !== null).length;
     const openOnly = db.records.filter(r => digit(r.openAnk) !== null && digit(r.closeAnk) === null).length;
-
-    $('dashKpis').innerHTML = `
-      <div class="cell"><b>${act.length}</b><span>ACTIVE MARKETS</span></div>
-      <div class="cell"><b>${db.records.length}</b><span>TOTAL RECORDS</span></div>
-      <div class="cell hit"><b>${complete}</b><span>COMPLETE JODI</span></div>
-      <div class="cell hot"><b>${openOnly}</b><span>OPEN PENDING</span></div>
-    `;
-    $('dashMarketCount').textContent = act.length + ' ACTIVE';
-    $('dashTimeline').innerHTML = act.length ? act.map(m => {
-      const r = todayRows.find(x => normName(x.marketName) === normName(m.name));
-      const st = r?.openPana && r?.closePana ? 'COMPLETE' : r?.openPana ? 'OPEN ONLY' : 'PENDING';
-      const cls = st === 'COMPLETE' ? 'ok' : st === 'OPEN ONLY' ? 'warn' : '';
-      return `<div class="rec-item">
-        <div><div style="font-size:12px;font-weight:950">${m.name}</div><div class="sub">OPEN ${m.openTime} • CLOSE ${m.closeTime}</div></div>
-        <div style="text-align:right"><span class="pill ${cls}">${st}</span>${r?.jodi ? `<div style="font-size:12px;font-weight:950;margin-top:3px">JODI ${r.jodi}</div>` : ''}</div>
-      </div>`;
-    }).join('') : `<div class="empty">કોઈ માર્કેટ ઉમેરેલ નથી. "+ DEFAULT MARKETS" પર ક્લિક કરો.</div>`;
-
-    const seen = new Set(); let dupes = 0;
-    db.records.forEach(r => { const k = r.date + '__' + normName(r.marketName); if (seen.has(k)) dupes++; else seen.add(k); });
+    if ($('dashDateSub')) $('dashDateSub').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
+    if ($('dashKpis')) $('dashKpis').innerHTML = `<div class="cell"><b>${act.length}</b><span>ACTIVE MARKETS</span></div><div class="cell"><b>${db.records.length}</b><span>TOTAL RECORDS</span></div><div class="cell hit"><b>${complete}</b><span>COMPLETE JODI</span></div><div class="cell hot"><b>${openOnly}</b><span>OPEN PENDING</span></div>`;
+    if ($('dashMarketCount')) $('dashMarketCount').textContent = act.length + ' ACTIVE';
+    if ($('dashTimeline')) $('dashTimeline').innerHTML = act.length ? act.map(m => { const r = todayRows.find(x => normName(x.marketName) === normName(m.name)); const st = r?.openPana && r?.closePana ? 'COMPLETE' : r?.openPana ? 'OPEN ONLY' : 'PENDING'; return `<div class="rec-item"><div><div style="font-size:12px;font-weight:950">${m.name}</div><div class="sub">OPEN ${m.openTime} • CLOSE ${m.closeTime}</div></div><div style="text-align:right"><span class="pill ${st==='COMPLETE'?'ok':st==='OPEN ONLY'?'warn':''}">${st}</span>${r?.jodi?`<div style="font-size:12px;font-weight:950;margin-top:3px">JODI ${r.jodi}</div>`:''}</div></div>`; }).join('') : `<div class="empty">કોઈ માર્કેટ નથી.</div>`;
+    const seen = new Set(); let dupes = 0; db.records.forEach(r => { const k = r.date + '__' + normName(r.marketName); if (seen.has(k)) dupes++; else seen.add(k); });
     const midnightCnt = act.filter(m => /^0[0-2]:[0-5]\d$/.test(m.closeTime || '')).length;
-    $('healthBadge').textContent = dupes ? `⚠ ${dupes} DUPES` : '✓ HEALTHY';
-    $('healthBadge').className = dupes ? 'pill err' : 'pill ok';
-    $('dashHealthDetails').innerHTML = `• <b>Duplicate Check:</b> ${dupes}<br>• <b>Open-Only:</b> ${openOnly}<br>• <b>Midnight Markets:</b> ${midnightCnt}`;
+    if ($('healthBadge')) { $('healthBadge').textContent = dupes ? `⚠ ${dupes} DUPES` : '✓ HEALTHY'; $('healthBadge').className = dupes ? 'pill err' : 'pill ok'; }
+    if ($('dashHealthDetails')) $('dashHealthDetails').innerHTML = `• <b>Duplicate Check:</b> ${dupes}<br>• <b>Open-Only:</b> ${openOnly}<br>• <b>Midnight Markets:</b> ${midnightCnt}`;
   }
-
   function renderLedger() {
-    const fm = $('ledFilterMarket').value || 'ALL', fs = $('ledFilterStatus').value || 'ALL';
-    const list = db.records.filter(r => {
-      if (fm !== 'ALL' && normName(r.marketName) !== normName(fm)) return false;
-      const isComp = digit(r.openAnk) !== null && digit(r.closeAnk) !== null;
-      if (fs === 'COMPLETE' && !isComp) return false;
-      if (fs === 'OPEN_ONLY' && isComp) return false;
-      return true;
-    }).slice().sort((a,b) => dateMs(b.date) - dateMs(a.date) || timeMin(b.openTime) - timeMin(a.openTime)).slice(0, 60);
-
-    $('ledList').innerHTML = list.length ? list.map(r => `
-      <div class="rec-item">
-        <div>
-          <div style="font-size:12px;font-weight:950">${r.marketName} <span class="sub">• ${r.date}</span></div>
-          <div style="font-size:13px;font-weight:950;color:var(--primary);margin-top:2px">
-            ${r.openPana || '---'} → <span style="color:#be123c">${r.closePana || '---'}</span>
-            ${r.jodi ? `<span class="pill ok" style="margin-left:5px">J:${r.jodi} • T:${r.total} • D:${r.difference}</span>` : `<span class="pill warn" style="margin-left:5px">OPEN ONLY</span>`}
-          </div>
-        </div>
-        <div style="display:flex;gap:5px">
-          <button class="btn soft" type="button" style="padding:6px 9px" data-edit="${r.id}">✏</button>
-          <button class="btn red" type="button" style="padding:6px 9px" data-del="${r.id}">🗑</button>
-        </div>
-      </div>
-    `).join('') : `<div class="empty">કોઈ રેકોર્ડ મળ્યો નથી.</div>`;
-
-    $('ledList').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
-      const r = db.records.find(x => x.id === b.dataset.edit); if (!r) return;
-      $('ledMarket').value = r.marketName; $('ledDate').value = r.date;
-      $('ledOpen').value = r.openPana || ''; $('ledClose').value = r.closePana || '';
-      updateLedPreview(); window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-    $('ledList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-      if (!confirm('આ રેકોર્ડ ડિલીટ કરવો છે?')) return;
-      db.records = db.records.filter(x => x.id !== b.dataset.del); saveDb(); renderAll();
-    });
+    if (!$('ledList')) return;
+    const fm = $('ledFilterMarket')?.value || 'ALL', fs = $('ledFilterStatus')?.value || 'ALL';
+    const list = db.records.filter(r => { if (fm !== 'ALL' && normName(r.marketName) !== normName(fm)) return false; const isComp = digit(r.openAnk) !== null && digit(r.closeAnk) !== null; if (fs === 'COMPLETE' && !isComp) return false; if (fs === 'OPEN_ONLY' && isComp) return false; return true; }).slice().sort((a,b) => dateMs(b.date) - dateMs(a.date) || timeMin(b.openTime) - timeMin(a.openTime)).slice(0, 60);
+    $('ledList').innerHTML = list.length ? list.map(r => `<div class="rec-item"><div><div style="font-size:12px;font-weight:950">${r.marketName} <span class="sub">• ${r.date}</span></div><div style="font-size:13px;font-weight:950;color:var(--primary);margin-top:2px">${r.openPana||'---'} → <span style="color:#be123c">${r.closePana||'---'}</span>${r.jodi?`<span class="pill ok" style="margin-left:5px">J:${r.jodi} • T:${r.total} • D:${r.difference}</span>`:`<span class="pill warn" style="margin-left:5px">OPEN ONLY</span>`}</div></div><div style="display:flex;gap:5px"><button class="btn soft" type="button" style="padding:6px 9px" data-edit="${r.id}">✏</button><button class="btn red" type="button" style="padding:6px 9px" data-del="${r.id}">🗑</button></div></div>`).join('') : `<div class="empty">કોઈ રેકોર્ડ મળ્યો નથી.</div>`;
+    $('ledList').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const r = db.records.find(x => x.id === b.dataset.edit); if (!r) return; $('ledMarket').value = r.marketName; $('ledDate').value = r.date; $('ledOpen').value = r.openPana||''; $('ledClose').value = r.closePana||''; updateLedPreview(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    $('ledList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (!confirm('ડિલીટ કરવું છે?')) return; db.records = db.records.filter(x => x.id !== b.dataset.del); saveDb(); renderAll(); });
   }
-
   function updateLedPreview() {
-    const oa = pannaAnk(validPanna($('ledOpen').value)), ca = pannaAnk(validPanna($('ledClose').value));
-    $('ledOpenPrev').textContent = 'OPEN ANK: ' + (oa !== null ? oa : '—');
-    const jodi = (oa !== null && ca !== null) ? `${oa}${ca}` : '—';
-    const td = (oa !== null && ca !== null) ? `${(oa+ca)%10} / ${(ca-oa+10)%10}` : '—';
-    $('ledClosePrev').textContent = `CLOSE ANK: ${ca !== null ? ca : '—'} • JODI: ${jodi} • TOT/DIFF: ${td}`;
+    const oa = pannaAnk(validPanna($('ledOpen')?.value)), ca = pannaAnk(validPanna($('ledClose')?.value));
+    if ($('ledOpenPrev')) $('ledOpenPrev').textContent = 'OPEN ANK: ' + (oa !== null ? oa : '—');
+    if ($('ledClosePrev')) $('ledClosePrev').textContent = `CLOSE ANK: ${ca !== null ? ca : '—'} • JODI: ${(oa!==null&&ca!==null)?`${oa}${ca}`:'—'} • TOT/DIFF: ${(oa!==null&&ca!==null)?`${(oa+ca)%10} / ${(ca-oa+10)%10}`:'—'}`;
   }
-
-  function histogramHtml(buckets) {
-    const maxV = Math.max(1, buckets.b0_2, buckets.b3_5, buckets.b6_10, buckets.b11p);
-    const bar = (lbl, val) => `<div class="hist-col" style="height:${Math.max(14, Math.round((val/maxV)*48))}px"><span>${lbl}:${val}</span></div>`;
-    return `<div class="hist-bar">${bar('0-2',buckets.b0_2)}${bar('3-5',buckets.b3_5)}${bar('6-10',buckets.b6_10)}${bar('11+',buckets.b11p)}</div>`;
-  }
-
+  function histogramHtml(buckets) { const maxV = Math.max(1, buckets.b0_2, buckets.b3_5, buckets.b6_10, buckets.b11p); const bar = (lbl, val) => `<div class="hist-col" style="height:${Math.max(14, Math.round((val/maxV)*48))}px"><span>${lbl}:${val}</span></div>`; return `<div class="hist-bar">${bar('0-2',buckets.b0_2)}${bar('3-5',buckets.b3_5)}${bar('6-10',buckets.b6_10)}${bar('11+',buckets.b11p)}</div>`; }
   function renderMatrix() {
-    const m = $('matMarket').value || 'ALL_MERGED', lim = $('matWindow').value || 'ALL';
-    const rows = orderedRecords(m, lim), box = $('matBody');
-    if (!rows.length) { box.innerHTML = `<div class="empty">આ પસંદગી માટે ડેટા ઉપલબ્ધ નથી.</div>`; return; }
+    const box = $('matBody'); if (!box) return;
+    const m = $('matMarket')?.value || 'ALL_MERGED', lim = $('matWindow')?.value || 'ALL', rows = orderedRecords(m, lim);
+    if (!rows.length) { box.innerHTML = `<div class="empty">ડેટા ઉપલબ્ધ નથી.</div>`; return; }
     const digits10 = Array.from({length:10}, (_,i) => String(i));
-
     if (activeMTab === 'DIGIT') {
       const openStats = analyzeSeries(digits10, rows.filter(r => digit(r.openAnk) !== null), r => [String(digit(r.openAnk))]);
       const closeStats = analyzeSeries(digits10, rows.filter(r => digit(r.closeAnk) !== null), r => [String(digit(r.closeAnk))]);
@@ -1337,15 +895,13 @@ window.addEventListener('error', function(e){
     } else if (activeMTab === 'JODI100') {
       const comp = rows.filter(r => digit(r.openAnk)!==null && digit(r.closeAnk)!==null);
       const list = analyzeSeries(Array.from({length:100},(_,i)=>String(i).padStart(2,'0')), comp, r=>[`${digit(r.openAnk)}${digit(r.closeAnk)}`]).sort((a,b)=>b.curDelay-a.curDelay);
-      box.innerHTML = `<div class="sec-title" style="margin-bottom:8px">JODI 00–99 (${comp.length} GAMES)</div><div class="mini-grid cols10">${list.map((x,i)=>`<div class="cell ${i<10?'hot':x.curDelay===0?'hit':''}"><b>${x.key}</b><span>D:${x.curDelay} • M:${x.maxDelay}</span><span>H:${x.count}</span></div>`).join('')}</div>`;
+      box.innerHTML = `<div class="sec-title" style="margin-bottom:8px">JODI 00–99 (${comp.length})</div><div class="mini-grid cols10">${list.map((x,i)=>`<div class="cell ${i<10?'hot':x.curDelay===0?'hit':''}"><b>${x.key}</b><span>D:${x.curDelay} • M:${x.maxDelay}</span><span>H:${x.count}</span></div>`).join('')}</div>`;
     } else if (activeMTab === 'FAMJODI') {
-      const comp = rows.filter(r => digit(r.openAnk)!==null && digit(r.closeAnk)!==null);
-      const keys = Object.keys(JODI_GROUPS);
+      const comp = rows.filter(r => digit(r.openAnk)!==null && digit(r.closeAnk)!==null), keys = Object.keys(JODI_GROUPS);
       const list = analyzeSeries(keys, comp, r => { const j = `${digit(r.openAnk)}${digit(r.closeAnk)}`; return keys.filter(k=>JODI_GROUPS[k].includes(j)); }).sort((a,b)=>b.curDelay-a.curDelay);
       box.innerHTML = `<div class="sec-title" style="margin-bottom:8px">15 JODI FAMILIES</div><div class="grid-3">${list.map((x,i)=>`<div class="cell ${i<4?'hot':x.curDelay===0?'hit':''}" style="text-align:left;padding:10px"><b>FAMILY ${x.key} • D:${x.curDelay}</b><span>Max:${x.maxDelay} • Hits:${x.count}</span><span style="color:var(--primary);margin-top:4px">${JODI_GROUPS[x.key].join(' · ')}</span></div>`).join('')}</div>`;
     } else if (activeMTab === 'FAMPANNA') {
-      const opRows = rows.filter(r => validPanna(r.openPana));
-      const keys = PANNA_GROUPS.map(g=>g.name), gMap = Object.fromEntries(PANNA_GROUPS.map(g=>[g.name,g.members]));
+      const opRows = rows.filter(r => validPanna(r.openPana)), keys = PANNA_GROUPS.map(g=>g.name), gMap = Object.fromEntries(PANNA_GROUPS.map(g=>[g.name,g.members]));
       const list = analyzeSeries(keys, opRows, r => { const p = validPanna(r.openPana); return keys.filter(k=>gMap[k].includes(p)); }).sort((a,b)=>b.count-a.count||b.curDelay-a.curDelay);
       box.innerHTML = `<div class="sec-title" style="margin-bottom:8px">35 PANNA FAMILIES</div><div class="grid-2">${list.map((x,i)=>`<div class="cell ${i<10?'hit':''}" style="text-align:left;padding:10px"><b>GROUP #${x.key} • HITS:${x.count} • D:${x.curDelay}</b><span style="color:var(--primary);margin-top:4px">${gMap[x.key].join(' · ')}</span></div>`).join('')}</div>`;
     } else {
@@ -1358,33 +914,24 @@ window.addEventListener('error', function(e){
   }
 
   let pendingDiffRows = [];
-  $('btnRunDiff').onclick = () => {
-    const lines = $('csvText').value.trim().split(/\r?\n/).filter(Boolean);
-    pendingDiffRows = [];
+  if ($('btnRunDiff')) $('btnRunDiff').onclick = () => {
+    const lines = ($('csvText')?.value || '').trim().split(/\r?\n/).filter(Boolean); pendingDiffRows = [];
     if (lines.length < 2) { $('diffReportBox').innerHTML = `<div class="pill err">Header અને 1 row જરૂરી છે.</div>`; return; }
     let newCnt=0,modCnt=0,sameCnt=0,errCnt=0;
     const htmlRows = lines.slice(1).map((ln,idx) => {
       const [dRaw,mRaw,opRaw,cpRaw] = ln.split(',').map(s=>(s||'').trim());
-      const d = normalizeDate(dRaw), m = db.markets.find(x=>normName(x.name)===normName(mRaw));
-      const op = validPanna(opRaw), cp = validPanna(cpRaw);
+      const d = normalizeDate(dRaw), m = db.markets.find(x=>normName(x.name)===normName(mRaw)), op = validPanna(opRaw), cp = validPanna(cpRaw);
       if (!d||!m||(!op&&!cp)) { errCnt++; return `<div class="rec-item" style="padding:6px 9px;margin-bottom:4px"><span class="sub" style="color:var(--red)">#${idx+2} Invalid</span><span class="pill err">INVALID</span></div>`; }
       const ex = db.records.find(r=>r.date===d&&normName(r.marketName)===m.name);
       let status='NEW',badge='ok',desc=`${op||'---'} → ${cp||'---'}`;
-      if (ex) {
-        const nOp=op||ex.openPana, nCp=cp||ex.closePana;
-        if (nOp===ex.openPana&&nCp===ex.closePana){status='UNCHANGED';badge='';sameCnt++;}
-        else {status='CONFLICT/UPDATE';badge='warn';modCnt++;desc=`[${ex.openPana||'---'}→${ex.closePana||'---'}] ➔ [${nOp||'---'}→${nCp||'---'}]`;}
-      } else newCnt++;
+      if (ex) { const nOp=op||ex.openPana, nCp=cp||ex.closePana; if (nOp===ex.openPana&&nCp===ex.closePana){status='UNCHANGED';badge='';sameCnt++;} else {status='CONFLICT/UPDATE';badge='warn';modCnt++;desc=`[${ex.openPana||'---'}→${ex.closePana||'---'}] ➔ [${nOp||'---'}→${nCp||'---'}]`;} } else newCnt++;
       if (status!=='UNCHANGED') pendingDiffRows.push({date:d,marketName:m.name,openPana:op,closePana:cp});
       return `<div class="rec-item" style="padding:6px 9px;margin-bottom:4px"><span class="sub" style="color:var(--text)">#${idx+2} • ${d} • ${m.name} • ${desc}</span><span class="pill ${badge}">${status}</span></div>`;
     });
     $('diffReportBox').innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="pill ok">NEW:${newCnt}</span><span class="pill warn">MOD:${modCnt}</span><span class="pill">SAME:${sameCnt}</span><span class="pill err">ERR:${errCnt}</span></div>` + htmlRows.join('');
     $('btnApplyDiff').disabled = pendingDiffRows.length === 0;
   };
-  $('btnApplyDiff').onclick = () => {
-    pendingDiffRows.forEach(upsertRecord); pendingDiffRows = []; $('btnApplyDiff').disabled = true;
-    $('diffReportBox').innerHTML = `<div class="pill ok">✓ Saved!</div>`; renderAll();
-  };
+  if ($('btnApplyDiff')) $('btnApplyDiff').onclick = () => { pendingDiffRows.forEach(upsertRecord); pendingDiffRows = []; $('btnApplyDiff').disabled = true; $('diffReportBox').innerHTML = `<div class="pill ok">✓ Saved!</div>`; renderAll(); };
 
   function renderMktList() {
     const list = db.markets.slice().sort((a,b)=>timeMin(a.openTime)-timeMin(b.openTime));
@@ -1393,114 +940,57 @@ window.addEventListener('error', function(e){
     $('mktList').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{if(!confirm('Delete?'))return;db.markets=db.markets.filter(x=>x.id!==b.dataset.dm);saveDb();renderMktList();renderAll();});
   }
 
-  document.querySelector('.bnav').addEventListener('click', e => {
-    const btn = e.target.closest('button[data-nav]');
-    if (btn) switchPage(btn.dataset.nav);
-  });
-  $('matTabs').addEventListener('click', e => {
-    const tab = e.target.closest('.tab[data-mtab]');
-    if (!tab) return;
-    activeMTab = tab.dataset.mtab;
-    $('matTabs').querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===tab));
-    renderMatrix();
-  });
-
-  $('playMarketSel').onchange = () => { selectedPlayDigit = null; renderPlayPage(); };
-  $('playModeSel').onchange = () => { selectedPlayDigit = null; renderPlayPage(); };
-  ['brTotal', 'brProfit', 'brRate', 'brPicks'].forEach(id => {
-    const el = $(id);
-    if (el) el.addEventListener('input', renderPlayPage);
-    if (el) el.addEventListener('change', renderPlayPage);
-  });
-
-  $('btnTestFetch').onclick = () => runAutoFetch(true);
-  $('btnFetchNow').onclick = () => runAutoFetch(false);
-  $('autoRefreshChk').onchange = () => {
-    if (fetchTimer) { clearInterval(fetchTimer); fetchTimer = null; }
-    if ($('autoRefreshChk').checked) {
-      const mins = Number($('autoIntervalSel').value || 10);
-      fetchTimer = setInterval(() => runAutoFetch(false), mins * 60000);
-      $('fetchStatus').textContent = `AUTO REFRESH ON • every ${mins} min`;
-    } else {
-      $('fetchStatus').textContent = 'AUTO REFRESH OFF';
-    }
-  };
-  $('autoIntervalSel').onchange = () => { if ($('autoRefreshChk').checked) $('autoRefreshChk').onchange(); };
-
-  $('btnOpenMarkets').onclick = () => { renderMktList(); $('mktModal').classList.add('show'); };
-  $('btnCloseMktModal').onclick = () => $('mktModal').classList.remove('show');
-  $('btnClearMktForm').onclick = () => { $('mktEditId').value=''; $('mktName').value=''; };
-  $('btnSaveMkt').onclick = () => {
-    const name = normName($('mktName').value); if (!name) return alert('Market Name લખો.');
-    const openTime = $('mktOpen').value||'00:00', closeTime = $('mktClose').value||'23:59', enabled = $('mktEnabled').checked;
-    const workingDays = [...document.querySelectorAll('.mktDay:checked')].map(c=>Number(c.value));
-    const id = $('mktEditId').value;
-    if (id) { const m = db.markets.find(x=>x.id===id); if (m) Object.assign(m,{name,openTime,closeTime,enabled,workingDays}); }
-    else { if (db.markets.some(x=>normName(x.name)===name)) return alert('Already exists.'); db.markets.push({id:'m_'+Date.now(),name,openTime,closeTime,enabled,workingDays}); }
-    saveDb(); $('btnClearMktForm').click(); renderMktList(); renderAll();
-  };
-
-  $('btnSnapShare').onclick = () => {
-    const m = $('matMarket').value||'ALL_MERGED', rows = orderedRecords(m,'ALL');
-    const comp = rows.filter(r=>digit(r.openAnk)!==null&&digit(r.closeAnk)!==null);
-    const otc = []; rows.forEach(r=>{if(digit(r.openAnk)!==null)otc.push(String(digit(r.openAnk)));if(digit(r.closeAnk)!==null)otc.push(String(digit(r.closeAnk)));});
-    const topDigs = analyzeSeries(Array.from({length:10},(_,i)=>String(i)),otc,d=>[d]).sort((a,b)=>b.curDelay-a.curDelay).slice(0,4).map(x=>`${x.key}(D:${x.curDelay})`).join(', ');
-    $('snapText').textContent = `📊 MATKA SNAPSHOT (${todayKey()})\nScope: ${m} | Games: ${rows.length} (Complete: ${comp.length})\nTop OTC Gap: ${topDigs||'N/A'}`;
-    $('snapModal').classList.add('show');
-  };
-  $('btnCloseSnap').onclick = () => $('snapModal').classList.remove('show');
-  $('btnCopySnap').onclick = async () => { try{await navigator.clipboard.writeText($('snapText').textContent);alert('✓ Copied!');}catch(_){alert('Copy manually.');} };
-
-  $('ledOpen').oninput = e => { e.target.value = e.target.value.replace(/\D/g,'').slice(0,3); updateLedPreview(); };
-  $('ledClose').oninput = e => { e.target.value = e.target.value.replace(/\D/g,'').slice(0,3); updateLedPreview(); };
-  $('btnSaveOpen').onclick = () => { try{const r=upsertRecord({date:$('ledDate').value,marketName:$('ledMarket').value,openPana:$('ledOpen').value});$('ledOpen').value='';updateLedPreview();$('ledMsg').textContent=`✓ OPEN SAVED: ${r.marketName} → ${r.openPana}`;$('ledMsg').style.color='var(--green)';renderAll();}catch(e){$('ledMsg').textContent='✕ '+e.message;$('ledMsg').style.color='var(--red)';} };
-  $('btnSaveClose').onclick = () => { try{const r=upsertRecord({date:$('ledDate').value,marketName:$('ledMarket').value,closePana:$('ledClose').value});$('ledClose').value='';updateLedPreview();$('ledMsg').textContent=`✓ CLOSE SAVED: ${r.marketName} → ${r.closePana}`;$('ledMsg').style.color='var(--green)';renderAll();}catch(e){$('ledMsg').textContent='✕ '+e.message;$('ledMsg').style.color='var(--red)';} };
-
-  $('matMarket').onchange = renderMatrix; $('matWindow').onchange = renderMatrix;
-  $('ledFilterMarket').onchange = renderLedger; $('ledFilterStatus').onchange = renderLedger;
-  $('btnSeedMarkets').onclick = () => { const n = seedMarkets(); renderAll(); alert(n?`✓ ${n} markets added.`:'Already seeded.'); };
-  $('btnSyncLegacy').onclick = () => syncFromOldIndexedDB(true);
+  document.querySelector('.bnav')?.addEventListener('click', e => { const btn = e.target.closest('button[data-nav]'); if (btn) switchPage(btn.dataset.nav); });
+  $('matTabs')?.addEventListener('click', e => { const tab = e.target.closest('.tab[data-mtab]'); if (!tab) return; activeMTab = tab.dataset.mtab; $('matTabs').querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===tab)); renderMatrix(); });
+  if ($('playMarketSel')) $('playMarketSel').onchange = () => { selectedPlayDigit = null; renderPlayPage(); };
+  if ($('playModeSel')) $('playModeSel').onchange = () => { selectedPlayDigit = null; renderPlayPage(); };
+  ['brTotal','brProfit','brRate','brPicks'].forEach(id => { const el = $(id); if (el) { el.addEventListener('input', renderPlayPage); el.addEventListener('change', renderPlayPage); } });
+  if ($('btnTestFetch')) $('btnTestFetch').onclick = () => runAutoFetch(true);
+  if ($('btnFetchNow')) $('btnFetchNow').onclick = () => runAutoFetch(false);
+  if ($('autoRefreshChk')) $('autoRefreshChk').onchange = () => { if (fetchTimer) { clearInterval(fetchTimer); fetchTimer = null; } if ($('autoRefreshChk').checked) { const mins = Number($('autoIntervalSel')?.value || 10); fetchTimer = setInterval(() => runAutoFetch(false), mins * 60000); $('fetchStatus').textContent = `AUTO REFRESH ON • every ${mins} min`; } else $('fetchStatus').textContent = 'AUTO REFRESH OFF'; };
+  if ($('autoIntervalSel')) $('autoIntervalSel').onchange = () => { if ($('autoRefreshChk')?.checked) $('autoRefreshChk').onchange(); };
+  if ($('btnOpenMarkets')) $('btnOpenMarkets').onclick = () => { renderMktList(); $('mktModal').classList.add('show'); };
+  if ($('btnCloseMktModal')) $('btnCloseMktModal').onclick = () => $('mktModal').classList.remove('show');
+  if ($('btnClearMktForm')) $('btnClearMktForm').onclick = () => { $('mktEditId').value=''; $('mktName').value=''; };
+  if ($('btnSaveMkt')) $('btnSaveMkt').onclick = () => { const name = normName($('mktName').value); if (!name) return alert('Market Name લખો.'); const openTime = $('mktOpen').value||'00:00', closeTime = $('mktClose').value||'23:59', enabled = $('mktEnabled').checked, workingDays = [...document.querySelectorAll('.mktDay:checked')].map(c=>Number(c.value)), id = $('mktEditId').value; if (id) { const m = db.markets.find(x=>x.id===id); if (m) Object.assign(m,{name,openTime,closeTime,enabled,workingDays}); } else { if (db.markets.some(x=>normName(x.name)===name)) return alert('Already exists.'); db.markets.push({id:'m_'+Date.now(),name,openTime,closeTime,enabled,workingDays}); } saveDb(); $('btnClearMktForm').click(); renderMktList(); renderAll(); };
+  if ($('btnSnapShare')) $('btnSnapShare').onclick = () => { const m = $('matMarket')?.value||'ALL_MERGED', rows = orderedRecords(m,'ALL'), comp = rows.filter(r=>digit(r.openAnk)!==null&&digit(r.closeAnk)!==null), otc = []; rows.forEach(r=>{if(digit(r.openAnk)!==null)otc.push(String(digit(r.openAnk)));if(digit(r.closeAnk)!==null)otc.push(String(digit(r.closeAnk)));}); const topDigs = analyzeSeries(Array.from({length:10},(_,i)=>String(i)),otc,d=>[d]).sort((a,b)=>b.curDelay-a.curDelay).slice(0,4).map(x=>`${x.key}(D:${x.curDelay})`).join(', '); $('snapText').textContent = `📊 MATKA SNAPSHOT (${todayKey()})\nScope: ${m} | Games: ${rows.length} (Complete: ${comp.length})\nTop OTC Gap: ${topDigs||'N/A'}`; $('snapModal').classList.add('show'); };
+  if ($('btnCloseSnap')) $('btnCloseSnap').onclick = () => $('snapModal').classList.remove('show');
+  if ($('btnCopySnap')) $('btnCopySnap').onclick = async () => { try{await navigator.clipboard.writeText($('snapText').textContent);alert('✓ Copied!');}catch(_){alert('Copy manually.');} };
+  if ($('ledOpen')) $('ledOpen').oninput = e => { e.target.value = e.target.value.replace(/\D/g,'').slice(0,3); updateLedPreview(); };
+  if ($('ledClose')) $('ledClose').oninput = e => { e.target.value = e.target.value.replace(/\D/g,'').slice(0,3); updateLedPreview(); };
+  if ($('btnSaveOpen')) $('btnSaveOpen').onclick = () => { try{const r=upsertRecord({date:$('ledDate').value,marketName:$('ledMarket').value,openPana:$('ledOpen').value});$('ledOpen').value='';updateLedPreview();$('ledMsg').textContent=`✓ OPEN SAVED: ${r.marketName} → ${r.openPana}`;$('ledMsg').style.color='var(--green)';renderAll();}catch(e){$('ledMsg').textContent='✕ '+e.message;$('ledMsg').style.color='var(--red)';} };
+  if ($('btnSaveClose')) $('btnSaveClose').onclick = () => { try{const r=upsertRecord({date:$('ledDate').value,marketName:$('ledMarket').value,closePana:$('ledClose').value});$('ledClose').value='';updateLedPreview();$('ledMsg').textContent=`✓ CLOSE SAVED: ${r.marketName} → ${r.closePana}`;$('ledMsg').style.color='var(--green)';renderAll();}catch(e){$('ledMsg').textContent='✕ '+e.message;$('ledMsg').style.color='var(--red)';} };
+  if ($('matMarket')) $('matMarket').onchange = renderMatrix;
+  if ($('matWindow')) $('matWindow').onchange = renderMatrix;
+  if ($('ledFilterMarket')) $('ledFilterMarket').onchange = renderLedger;
+  if ($('ledFilterStatus')) $('ledFilterStatus').onchange = renderLedger;
+  if ($('btnSeedMarkets')) $('btnSeedMarkets').onclick = () => { const n = seedMarkets(); renderAll(); alert(n?`✓ ${n} markets added.`:'Already seeded.'); };
+  if ($('btnSyncLegacy')) $('btnSyncLegacy').onclick = () => syncFromOldIndexedDB(true);
 
   const exportJson = () => { const b=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),...db},null,2)],{type:'application/json'}); const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Matka-Backup-'+todayKey()+'.json';a.click(); };
-  $('btnExportJson').onclick = exportJson; $('btnQuickBackup').onclick = exportJson;
-  $('btnImportJson').onclick = () => $('jsonFileInput').click();
-  $('jsonFileInput').onchange = async e => {
-    const f=e.target.files?.[0];if(!f)return;
-    try{
-      const d=JSON.parse(await f.text());
-      const mkts = d.markets || [], recs = d.matka_records || d.records || [];
-      if(!Array.isArray(mkts)||!Array.isArray(recs))throw new Error('Invalid JSON');
-      db={markets:[],records:[]};
-      mkts.forEach(m=>{if(m&&m.name)db.markets.push({id:m.id||'m_'+Math.random().toString(36).slice(2,9),name:normName(m.name),openTime:m.openTime||'00:00',closeTime:m.closeTime||'23:59',workingDays:Array.isArray(m.workingDays)?m.workingDays:[0,1,2,3,4,5,6],enabled:m.enabled!==false});});
-      recs.forEach(r=>{
-        const dt=normalizeDate(r.date), mn=normName(r.marketName); if(!dt||!mn)return;
-        const op=validPanna(r.openPana), cp=validPanna(r.closePana);
-        const oa=op?pannaAnk(op):digit(r.openAnk), ca=cp?pannaAnk(cp):digit(r.closeAnk);
-        db.records.push({id:r.id||'r_'+Math.random().toString(36).slice(2,9),date:dt,marketName:mn,openPana:op,openAnk:oa,closePana:cp,closeAnk:ca,jodi:(oa!==null&&ca!==null)?`${oa}${ca}`:'',total:(oa!==null&&ca!==null)?((oa+ca)%10):null,difference:(oa!==null&&ca!==null)?((ca-oa+10)%10):null,openTime:r.openTime||'00:00',closeTime:r.closeTime||''});
-      });
-      saveDb();renderAll();alert(`✓ Restored ${db.markets.length} markets & ${db.records.length} records!`);
-    }catch(err){alert('ERROR: '+err.message);}
-    e.target.value='';
-  };
-  $('btnExportCsv').onclick = () => { const rows=['Date,Market,OpenPanna,OpenAnk,ClosePanna,CloseAnk,Jodi,Total,Difference'];orderedRecords('ALL_MERGED','ALL').forEach(r=>rows.push([r.date,r.marketName,r.openPana,r.openAnk??'',r.closePana,r.closeAnk??'',r.jodi,r.total??'',r.difference??''].join(',')));const b=new Blob([rows.join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='matka-'+todayKey()+'.csv';a.click(); };
-  $('btnCsvTpl').onclick = () => { const b=new Blob(['Date,Market,OpenPanna,ClosePanna\n2026-12-21,KALYAN,128,340\n'],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='template.csv';a.click(); };
-  $('btnCsvFilePick').onclick = () => $('csvFileInput').click();
-  $('csvFileInput').onchange = async e => { const f=e.target.files?.[0];if(!f)return;$('csvText').value=await f.text();$('btnRunDiff').click();e.target.value=''; };
-  $('btnClearDb').onclick = () => { if(!confirm('બધો ડેટા ડિલીટ કરવો છે?'))return;db={markets:[],records:[]};saveDb();renderAll(); };
+  if ($('btnExportJson')) $('btnExportJson').onclick = exportJson;
+  if ($('btnQuickBackup')) $('btnQuickBackup').onclick = exportJson;
+  if ($('btnImportJson')) $('btnImportJson').onclick = () => $('jsonFileInput').click();
+  if ($('jsonFileInput')) $('jsonFileInput').onchange = async e => { const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());const mkts=d.markets||[],recs=d.matka_records||d.records||[];if(!Array.isArray(mkts)||!Array.isArray(recs))throw new Error('Invalid JSON');db={markets:[],records:[]};mkts.forEach(m=>{if(m&&m.name)db.markets.push({id:m.id||'m_'+Math.random().toString(36).slice(2,9),name:normName(m.name),openTime:m.openTime||'00:00',closeTime:m.closeTime||'23:59',workingDays:Array.isArray(m.workingDays)?m.workingDays:[0,1,2,3,4,5,6],enabled:m.enabled!==false});});recs.forEach(r=>{const dt=normalizeDate(r.date),mn=normName(r.marketName);if(!dt||!mn)return;const op=validPanna(r.openPana),cp=validPanna(r.closePana),oa=op?pannaAnk(op):digit(r.openAnk),ca=cp?pannaAnk(cp):digit(r.closeAnk);db.records.push({id:r.id||'r_'+Math.random().toString(36).slice(2,9),date:dt,marketName:mn,openPana:op,openAnk:oa,closePana:cp,closeAnk:ca,jodi:(oa!==null&&ca!==null)?`${oa}${ca}`:'',total:(oa!==null&&ca!==null)?((oa+ca)%10):null,difference:(oa!==null&&ca!==null)?((ca-oa+10)%10):null,openTime:r.openTime||'00:00',closeTime:r.closeTime||''});});saveDb();renderAll();alert(`✓ Restored ${db.markets.length} markets & ${db.records.length} records!`);}catch(err){alert('ERROR: '+err.message);}e.target.value=''; };
+  if ($('btnExportCsv')) $('btnExportCsv').onclick = () => { const rows=['Date,Market,OpenPanna,OpenAnk,ClosePanna,CloseAnk,Jodi,Total,Difference'];orderedRecords('ALL_MERGED','ALL').forEach(r=>rows.push([r.date,r.marketName,r.openPana,r.openAnk??'',r.closePana,r.closeAnk??'',r.jodi,r.total??'',r.difference??''].join(',')));const b=new Blob([rows.join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='matka-'+todayKey()+'.csv';a.click(); };
+  if ($('btnCsvTpl')) $('btnCsvTpl').onclick = () => { const b=new Blob(['Date,Market,OpenPanna,ClosePanna\n2026-12-21,KALYAN,128,340\n'],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='template.csv';a.click(); };
+  if ($('btnCsvFilePick')) $('btnCsvFilePick').onclick = () => $('csvFileInput').click();
+  if ($('csvFileInput')) $('csvFileInput').onchange = async e => { const f=e.target.files?.[0];if(!f)return;$('csvText').value=await f.text();$('btnRunDiff').click();e.target.value=''; };
+  if ($('btnClearDb')) $('btnClearDb').onclick = () => { if(!confirm('બધો ડેટા ડિલીટ કરવો છે?'))return;db={markets:[],records:[]};saveDb();renderAll(); };
 
   function renderAll() { syncDropdowns(); renderDashboard(); renderPlayPage(); renderLedger(); renderMatrix(); }
 
   try {
     loadDb();
     const savedUrl = localStorage.getItem(FETCH_URL_KEY);
-    if (savedUrl) $('fetchUrl').value = savedUrl;
+    if (savedUrl && $('fetchUrl')) $('fetchUrl').value = savedUrl;
     if (!db.markets.length) seedMarkets();
-    $('ledDate').value = todayKey();
+    if ($('ledDate')) $('ledDate').value = todayKey();
     renderAll();
     syncFromOldIndexedDB(false);
   } catch (err) {
     console.error(err);
-    $('dashHealthDetails').innerHTML = '<span style="color:#dc2626;font-weight:900">Error: ' + String(err.message||err) + '</span>';
+    if ($('dashHealthDetails')) $('dashHealthDetails').innerHTML = '<span style="color:#dc2626;font-weight:900">Error: ' + String(err.message||err) + '</span>';
   }
 })();
 </script>
