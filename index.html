@@ -936,9 +936,7 @@ window.addEventListener('error', function(e){
 
   let pendingDiffRows = [];
   $('btnRunDiff').onclick = () => {
-    const lines = $('csvText').value.trim().split(/
-?
-/).filter(Boolean);
+    const lines = $('csvText').value.trim().split(/\r?\n/)).filter(Boolean);
     pendingDiffRows = [];
     if (lines.length < 2) { $('diffReportBox').innerHTML = `<div class="pill err">Header અને 1 row જરૂરી છે.</div>`; return; }
     let newCnt=0,modCnt=0,sameCnt=0,errCnt=0;
