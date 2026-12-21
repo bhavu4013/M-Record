@@ -61,10 +61,16 @@ body{padding-bottom:84px}
 .hist-col{flex:1;background:var(--primary-soft);border:1px solid #c7d2fe;border-radius:6px 6px 0 0;min-height:14px;display:flex;align-items:flex-end;justify-content:center}
 .hist-col span{font-size:8px;font-weight:950;color:var(--primary);padding-bottom:2px}
 
-.bnav{position:fixed;bottom:0;left:0;right:0;height:68px;background:#fff;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding:6px;gap:6px;z-index:40}
-.bnav button{border:0;background:transparent;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:900;color:var(--muted);cursor:pointer}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{background:#f8fafc;font-size:10px;font-weight:950;color:#334155}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+.bnav{position:fixed;bottom:0;left:0;right:0;height:68px;background:#fff;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:5px;gap:4px;z-index:40}
+.bnav button{border:0;background:transparent;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9px;font-weight:900;color:var(--muted);cursor:pointer;padding:2px}
 .bnav button.active{background:var(--primary-soft);color:var(--primary)}
-.bnav button span:first-child{font-size:18px}
+.bnav button span:first-child{font-size:16px}
 
 .modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:60;align-items:center;justify-content:center;padding:14px}
 .modal.show{display:flex}
@@ -82,7 +88,7 @@ body{padding-bottom:84px}
     <div class="logo">M</div>
     <div>
       <div class="b-title">MATKA RECORD & ANALYTICS</div>
-      <div class="b-sub">CANONICAL LEDGER • MULTI-VIEW GAP MATRIX • AUDIT</div>
+      <div class="b-sub">CANONICAL LEDGER • AUTO FETCH • GAP MATRIX</div>
     </div>
   </div>
   <div style="display:flex;gap:6px">
@@ -100,7 +106,7 @@ body{padding-bottom:84px}
           <div class="sec-title" style="font-size:15px;color:var(--primary)">🏠 OVERVIEW & DATA AUDIT</div>
           <div class="sub" id="dashDateSub"></div>
         </div>
-        <div style="display:flex;gap:6px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button class="btn green" id="btnSyncLegacy" type="button">🔄 SYNC OLD DB</button>
           <button class="btn soft" id="btnSeedMarkets" type="button">+ DEFAULT MARKETS</button>
         </div>
@@ -184,7 +190,74 @@ body{padding-bottom:84px}
   </div>
 </main>
 
-<!-- PAGE 3: MULTI-VIEW DELAY & GAP MATRIX -->
+<!-- PAGE 3: AUTO FETCH RESULT -->
+<main id="page-autofetch" class="page">
+  <div class="container">
+    <section class="card">
+      <div class="row-between">
+        <div>
+          <div class="sec-title" style="font-size:15px;color:var(--primary)">🌐 AUTO FETCH RESULT</div>
+          <div class="sub">Apps Script / Source → Canonical Ledger (Duplicate-Safe + Midnight Shift)</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn soft" id="btnTestFetch" type="button">TEST SOURCE</button>
+          <button class="btn green" id="btnFetchNow" type="button">FETCH NOW</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label class="sub">SOURCE URL (APPS SCRIPT JSONP / JSON)</label>
+        <input id="fetchUrl" class="input" style="margin-top:4px;font-size:11px" value="https://script.google.com/macros/s/AKfycbxL_siCB_lu31gzfMcxKHWRclTh0I76-liybBOrKfyDFUX6BxTwwPLQKh9cZC85ugGsog/exec">
+      </div>
+
+      <div class="row-between" style="margin-top:10px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;cursor:pointer">
+          <input id="autoRefreshChk" type="checkbox" style="width:18px;height:18px"> AUTO REFRESH
+        </label>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="sub">INTERVAL:</span>
+          <select id="autoIntervalSel" class="select" style="width:auto;padding:6px 10px;font-size:11px">
+            <option value="5">5 MIN</option>
+            <option value="10" selected>10 MIN</option>
+            <option value="15">15 MIN</option>
+            <option value="30">30 MIN</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="fetchStatus" class="rec-item" style="margin-top:10px;font-size:11px;font-weight:800;color:#334155">Ready.</div>
+    </section>
+
+    <section class="card">
+      <div class="row-between" style="margin-bottom:8px">
+        <div class="sec-title">FETCHED RESULTS LOG</div>
+        <span class="pill" id="fetchCountPill">0 RESULTS</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>MARKET</th>
+              <th>DATE</th>
+              <th>OPEN</th>
+              <th>JODI</th>
+              <th>CLOSE</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="fetchRows">
+            <tr><td colspan="6" class="empty">No results fetched yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sub" style="margin-top:8px;color:#92400e">
+        <b>NOTE:</b> Open-only result પણ save થશે; Close આવ્યા પછી એ જ Date + Market માં merge થશે. MAIN BAZAR નું midnight close (00:00–05:59) આગલા market day સાથે link થશે.
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- PAGE 4: MULTI-VIEW DELAY & GAP MATRIX -->
 <main id="page-matrix" class="page">
   <div class="container">
     <section class="card">
@@ -216,7 +289,7 @@ body{padding-bottom:84px}
   </div>
 </main>
 
-<!-- PAGE 4: RECONCILE, CSV/JSON & EXPORT -->
+<!-- PAGE 5: RECONCILE, CSV/JSON & EXPORT -->
 <main id="page-tools" class="page">
   <div class="container">
     <section class="card">
@@ -264,6 +337,7 @@ body{padding-bottom:84px}
 <nav class="bnav">
   <button class="active" type="button" data-nav="dash"><span>🏠</span><span>Overview</span></button>
   <button type="button" data-nav="ledger"><span>📝</span><span>Ledger</span></button>
+  <button type="button" data-nav="autofetch"><span>🌐</span><span>Auto Fetch</span></button>
   <button type="button" data-nav="matrix"><span>📊</span><span>Matrix</span></button>
   <button type="button" data-nav="tools"><span>🔄</span><span>Reconcile</span></button>
 </nav>
@@ -369,6 +443,7 @@ body{padding-bottom:84px}
     "55":["00","05","50","55"]
   };
   const DB_KEY = 'MATKA_CLEAN_PLATFORM_V1';
+  const FETCH_URL_KEY = 'MATKA_AUTO_FETCH_URL_V1';
   const $ = id => document.getElementById(id);
 
   const validPanna = v => { const s = String(v ?? '').trim(); return /^\d{3}$/.test(s) ? s : ''; };
@@ -376,6 +451,8 @@ body{padding-bottom:84px}
   const digit = v => { if (v === undefined || v === null || v === '') return null; const n = parseInt(v, 10); return Number.isFinite(n) ? (((n % 10) + 10) % 10) : null; };
   const timeMin = v => { const m = String(v || '').trim().match(/(\d{1,2})\s*[:.]\s*(\d{2})/); return m ? (Number(m[1]) * 60 + Number(m[2])) : 1439; };
   const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+  const shiftDate = (base, delta) => { const d = new Date(base + 'T12:00:00'); d.setDate(d.getDate() + delta); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+  const normName = s => String(s || '').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim().toUpperCase();
   const normalizeDate = v => {
     const s = String(v || '').trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
@@ -395,9 +472,8 @@ body{padding-bottom:84px}
       const raw = localStorage.getItem(DB_KEY);
       if (raw) {
         const x = JSON.parse(raw);
-        if (x && Array.isArray(x.markets) && Array.isArray(x.records)) { db = x; }
+        if (x && Array.isArray(x.markets) && Array.isArray(x.records)) db = x;
       }
-      // Check legacy localStorage keys (__MatkaAnalysisLocalDB_v2, M_RECORD_FRESH_V1)
       ['__MatkaAnalysisLocalDB_v2', 'M_RECORD_FRESH_V1'].forEach(k => {
         const leg = localStorage.getItem(k);
         if (!leg) return;
@@ -407,7 +483,7 @@ body{padding-bottom:84px}
             if (m && m.name && !db.markets.some(x => x.name.toLowerCase() === String(m.name).trim().toLowerCase())) {
               db.markets.push({
                 id: m.id || ('m_' + Math.random().toString(36).slice(2,9)),
-                name: String(m.name).trim().toUpperCase(),
+                name: normName(m.name),
                 openTime: m.openTime || '00:00',
                 closeTime: m.closeTime || '23:59',
                 workingDays: Array.isArray(m.workingDays) ? m.workingDays : [0,1,2,3,4,5,6],
@@ -419,14 +495,12 @@ body{padding-bottom:84px}
         const recs = lx?.matka_records || lx?.records || [];
         if (Array.isArray(recs)) {
           recs.forEach(r => {
-            const d = normalizeDate(r.date);
-            const mName = String(r.marketName || '').trim().toUpperCase();
+            const d = normalizeDate(r.date), mName = normName(r.marketName);
             if (!d || !mName) return;
             const key = d + '__' + mName;
-            if (!db.records.some(x => (x.date + '__' + x.marketName) === key)) {
+            if (!db.records.some(x => (x.date + '__' + normName(x.marketName)) === key)) {
               const op = validPanna(r.openPana), cp = validPanna(r.closePana);
-              const oa = op ? pannaAnk(op) : digit(r.openAnk);
-              const ca = cp ? pannaAnk(cp) : digit(r.closeAnk);
+              const oa = op ? pannaAnk(op) : digit(r.openAnk), ca = cp ? pannaAnk(cp) : digit(r.closeAnk);
               db.records.push({
                 id: r.id || ('r_' + Math.random().toString(36).slice(2,9)),
                 date: d, marketName: mName, openPana: op, openAnk: oa, closePana: cp, closeAnk: ca,
@@ -446,12 +520,8 @@ body{padding-bottom:84px}
     try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { console.error(e); }
   }
 
-  // Pull existing data from IndexedDB ("MatkaAnalysisLocalDB") used by previous versions
   async function syncFromOldIndexedDB(manual = false) {
-    if (!window.indexedDB) {
-      if (manual) $('syncBanner').textContent = '⚠ આ બ્રાઉઝરમાં IndexedDB ઉપલબ્ધ નથી.';
-      return 0;
-    }
+    if (!window.indexedDB) { if (manual) $('syncBanner').textContent = '⚠ IndexedDB unavailable.'; return 0; }
     try {
       const idb = await new Promise((resolve, reject) => {
         const req = indexedDB.open('MatkaAnalysisLocalDB');
@@ -459,11 +529,6 @@ body{padding-bottom:84px}
         req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
       });
       const storeNames = Array.from(idb.objectStoreNames);
-      if (!storeNames.includes('markets') && !storeNames.includes('matka_records')) {
-        idb.close();
-        if (manual) $('syncBanner').textContent = 'ℹ જૂના IndexedDB માં કોઈ ડેટા મળ્યો નથી.';
-        return 0;
-      }
       const readStore = name => new Promise(resolve => {
         if (!storeNames.includes(name)) return resolve([]);
         const tx = idb.transaction(name, 'readonly');
@@ -477,36 +542,25 @@ body{padding-bottom:84px}
       let addedM = 0, addedR = 0;
       oldMarkets.forEach(m => {
         if (!m || !m.name) return;
-        const up = String(m.name).trim().toUpperCase();
-        if (!db.markets.some(x => x.name.toUpperCase() === up)) {
-          db.markets.push({
-            id: m.id || ('m_' + Math.random().toString(36).slice(2,9)),
-            name: up,
-            openTime: m.openTime || '00:00',
-            closeTime: m.closeTime || '23:59',
-            workingDays: Array.isArray(m.workingDays) ? m.workingDays : [0,1,2,3,4,5,6],
-            enabled: m.enabled !== false
-          });
+        const up = normName(m.name);
+        if (!db.markets.some(x => normName(x.name) === up)) {
+          db.markets.push({ id: m.id || ('m_' + Math.random().toString(36).slice(2,9)), name: up, openTime: m.openTime || '00:00', closeTime: m.closeTime || '23:59', workingDays: Array.isArray(m.workingDays) ? m.workingDays : [0,1,2,3,4,5,6], enabled: m.enabled !== false });
           addedM++;
         }
       });
-
-      const existingKeys = new Set(db.records.map(r => r.date + '__' + r.marketName.toUpperCase()));
+      const existingKeys = new Set(db.records.map(r => r.date + '__' + normName(r.marketName)));
       oldRecords.forEach(r => {
         if (!r || !r.date || !r.marketName) return;
-        const d = normalizeDate(r.date);
-        const mUp = String(r.marketName).trim().toUpperCase();
+        const d = normalizeDate(r.date), mUp = normName(r.marketName);
         if (!d || !mUp) return;
-        // Ensure market exists in registry
-        if (!db.markets.some(x => x.name.toUpperCase() === mUp)) {
+        if (!db.markets.some(x => normName(x.name) === mUp)) {
           db.markets.push({ id: 'm_' + Math.random().toString(36).slice(2,9), name: mUp, openTime: r.openTime || '00:00', closeTime: r.closeTime || '23:59', workingDays: [0,1,2,3,4,5,6], enabled: true });
           addedM++;
         }
         const key = d + '__' + mUp;
         if (!existingKeys.has(key)) {
           const op = validPanna(r.openPana), cp = validPanna(r.closePana);
-          const oa = op ? pannaAnk(op) : digit(r.openAnk);
-          const ca = cp ? pannaAnk(cp) : digit(r.closeAnk);
+          const oa = op ? pannaAnk(op) : digit(r.openAnk), ca = cp ? pannaAnk(cp) : digit(r.closeAnk);
           db.records.push({
             id: r.id || ('r_' + Math.random().toString(36).slice(2,9)),
             date: d, marketName: mUp, openPana: op, openAnk: oa, closePana: cp, closeAnk: ca,
@@ -515,21 +569,13 @@ body{padding-bottom:84px}
             difference: (oa!==null && ca!==null) ? ((ca-oa+10)%10) : null,
             openTime: r.openTime || '00:00', closeTime: r.closeTime || ''
           });
-          existingKeys.add(key);
-          addedR++;
+          existingKeys.add(key); addedR++;
         }
       });
-
-      if (addedM || addedR) {
-        saveDb();
-        renderAll();
-        $('syncBanner').textContent = `✓ Old DB Synced: +${addedM} markets, +${addedR} records imported!`;
-      } else if (manual) {
-        $('syncBanner').textContent = `✓ All ${db.records.length} records already up to date.`;
-      }
+      if (addedM || addedR) { saveDb(); renderAll(); $('syncBanner').textContent = `✓ Old DB Synced: +${addedM} markets, +${addedR} records`; }
+      else if (manual) { $('syncBanner').textContent = `✓ ${db.records.length} records already synced.`; }
       return addedR;
     } catch (err) {
-      console.error('IndexedDB sync error:', err);
       if (manual) $('syncBanner').textContent = '⚠ Sync Error: ' + (err.message || err);
       return 0;
     }
@@ -547,7 +593,7 @@ body{padding-bottom:84px}
     ];
     let added = 0;
     list.forEach(m => {
-      if (!db.markets.some(x => x.name.toLowerCase() === m.name.toLowerCase())) {
+      if (!db.markets.some(x => normName(x.name) === m.name)) {
         db.markets.push({ id: 'm_' + Math.random().toString(36).slice(2,9), ...m });
         added++;
       }
@@ -558,12 +604,13 @@ body{padding-bottom:84px}
 
   function upsertRecord({ date, marketName, openPana, closePana }) {
     const d = normalizeDate(date);
-    const m = db.markets.find(x => x.name.toLowerCase() === String(marketName || '').trim().toLowerCase());
+    const mName = normName(marketName);
+    const m = db.markets.find(x => normName(x.name) === mName);
     if (!d || !m) throw new Error('Valid Date અને Market જરૂરી છે.');
     const op = validPanna(openPana), cp = validPanna(closePana);
     if (!op && !cp) throw new Error('ઓછામાં ઓછું એક 3-digit Panna જરૂરી છે.');
     const key = d + '__' + m.name;
-    let rec = db.records.find(r => (r.date + '__' + r.marketName) === key);
+    let rec = db.records.find(r => (r.date + '__' + normName(r.marketName)) === key);
     if (!rec) {
       rec = {
         id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
@@ -586,25 +633,122 @@ body{padding-bottom:84px}
     return rec;
   }
 
+  // ---------- AUTO FETCH ENGINE ----------
+  let fetchTimer = null;
+  function firstVal(obj, keys) {
+    for (const k of keys) {
+      if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') return String(obj[k]).trim();
+    }
+    return '';
+  }
+  function targetDateForMarket(market, hasClose) {
+    const now = new Date();
+    const closeTime = String(market.closeTime || '').trim();
+    const isMidnight = /^0[0-2]:[0-5]\d$/.test(closeTime);
+    if ((normName(market.name) === 'MAIN BAZAR' || (hasClose && isMidnight)) && now.getHours() < 6) {
+      return shiftDate(todayKey(), -1);
+    }
+    return todayKey();
+  }
+  function fetchJsonp(api) {
+    return new Promise((resolve, reject) => {
+      const cb = '__mf_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+      const script = document.createElement('script');
+      const url = api + (api.includes('?') ? '&' : '?') + 'action=fetch&callback=' + encodeURIComponent(cb) + '&_=' + Date.now();
+      let done = false;
+      const finish = (fn, v) => { if (done) return; done = true; try { delete window[cb]; } catch (_) { window[cb] = undefined; } if (script.parentNode) script.parentNode.removeChild(script); fn(v); };
+      window[cb] = data => finish(resolve, data);
+      script.onerror = () => finish(reject, new Error('JSONP request failed'));
+      setTimeout(() => finish(reject, new Error('JSONP timeout (20s)')), 20000);
+      script.src = url;
+      document.head.appendChild(script);
+    });
+  }
+  async function fetchSourceData() {
+    const api = $('fetchUrl').value.trim();
+    if (!api) throw new Error('Source URL missing.');
+    try { localStorage.setItem(FETCH_URL_KEY, api); } catch (_) {}
+    let jsonpErr = '';
+    try {
+      const data = await fetchJsonp(api);
+      if (data && data.ok === true && Array.isArray(data.markets)) return data.markets;
+      jsonpErr = data?.error || 'Invalid JSONP response';
+    } catch (e) { jsonpErr = e.message || String(e); }
+
+    const url = api + (api.includes('?') ? '&' : '?') + 'action=fetch&_=' + Date.now();
+    const res = await fetch(url, { cache: 'no-store', redirect: 'follow' });
+    if (!res.ok) throw new Error(`JSONP: ${jsonpErr} | HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data || data.ok !== true || !Array.isArray(data.markets)) throw new Error(data?.error || 'Invalid API response');
+    return data.markets;
+  }
+  function renderFetchTable(rows) {
+    $('fetchCountPill').textContent = rows.length + ' RESULTS';
+    $('fetchRows').innerHTML = rows.length ? rows.map(r => `
+      <tr>
+        <td style="font-weight:950">${r.market}</td>
+        <td class="mono">${r.date || '--'}</td>
+        <td class="mono">${r.open || '--'}</td>
+        <td class="mono">${r.jodi || '--'}</td>
+        <td class="mono">${r.close || '--'}</td>
+        <td><span class="pill ${r.ok ? 'ok' : 'warn'}">${r.status}</span></td>
+      </tr>
+    `).join('') : `<tr><td colspan="6" class="empty">No results.</td></tr>`;
+  }
+  async function runAutoFetch(testOnly = false) {
+    $('btnFetchNow').disabled = true; $('btnTestFetch').disabled = true;
+    $('fetchStatus').textContent = testOnly ? 'Testing source...' : 'Fetching live results...';
+    try {
+      const rawMarkets = await fetchSourceData();
+      const parsed = rawMarkets.map(x => ({
+        name: firstVal(x, ['market', 'marketName', 'name']),
+        open: firstVal(x, ['openPanna', 'openPana', 'open_panna', 'open_pana', 'openResult', 'open']),
+        jodi: firstVal(x, ['jodi', 'result']),
+        close: firstVal(x, ['closePanna', 'closePana', 'close_panna', 'close_pana', 'closeResult', 'close'])
+      }));
+      if (testOnly) {
+        $('fetchStatus').textContent = `✓ Source reachable • ${parsed.length} market entries detected.`;
+        renderFetchTable(parsed.map(p => ({ market: p.name, date: todayKey(), open: p.open, jodi: p.jodi, close: p.close, status: 'DETECTED', ok: true })));
+        return;
+      }
+      const mMap = new Map(db.markets.map(m => [normName(m.name), m]));
+      const out = []; let saved = 0;
+      parsed.forEach(p => {
+        const m = mMap.get(normName(p.name));
+        if (!m) return;
+        const op = validPanna(p.open), cp = validPanna(p.close);
+        if (!op && !cp) { out.push({ market: m.name, date: todayKey(), open: '', jodi: p.jodi, close: '', status: 'NO RESULT', ok: false }); return; }
+        const dt = targetDateForMarket(m, Boolean(cp));
+        upsertRecord({ date: dt, marketName: m.name, openPana: op, closePana: cp });
+        saved++;
+        out.push({ market: m.name, date: dt, open: op, jodi: p.jodi, close: cp, status: (op && cp) ? 'SAVED' : 'PARTIAL', ok: true });
+      });
+      renderFetchTable(out);
+      renderAll();
+      $('fetchStatus').textContent = `✓ ${saved} records merged into Ledger (${out.length} checked) • ${new Date().toLocaleTimeString('en-IN')}`;
+    } catch (err) {
+      $('fetchStatus').textContent = '✕ FETCH ERROR: ' + (err.message || err);
+    } finally {
+      $('btnFetchNow').disabled = false; $('btnTestFetch').disabled = false;
+    }
+  }
+
+  // ---------- ANALYTICS ENGINE ----------
   const activeMarkets = () => db.markets.filter(m => m.enabled !== false).sort((a,b) => timeMin(a.openTime) - timeMin(b.openTime));
   function orderedRecords(market = 'ALL_MERGED', limit = 'ALL') {
-    const map = new Map(activeMarkets().map(m => [m.name, m]));
+    const map = new Map(activeMarkets().map(m => [normName(m.name), m]));
     let rows = db.records.filter(r => {
-      const m = map.get(r.marketName);
+      const m = map.get(normName(r.marketName));
       if (!m) return false;
-      if (market !== 'ALL_MERGED' && r.marketName !== market) return false;
+      if (market !== 'ALL_MERGED' && normName(r.marketName) !== normName(market)) return false;
       return isWorking(m, r.date);
     }).slice().sort((a,b) => dateMs(a.date) - dateMs(b.date) || timeMin(a.openTime) - timeMin(b.openTime) || a.marketName.localeCompare(b.marketName));
     if (limit !== 'ALL') rows = rows.slice(-Number(limit));
     return rows;
   }
-
   function analyzeSeries(keys, events, getItemKeys) {
     const n = events.length;
-    const stats = Object.fromEntries(keys.map(k => [k, {
-      key: k, occ: [], count: 0, curDelay: n, maxDelay: 0, avgGap: 0,
-      buckets: { b0_2: 0, b3_5: 0, b6_10: 0, b11p: 0 }
-    }]));
+    const stats = Object.fromEntries(keys.map(k => [k, { key: k, occ: [], count: 0, curDelay: n, maxDelay: 0, avgGap: 0, buckets: { b0_2: 0, b3_5: 0, b6_10: 0, b11p: 0 } }]));
     events.forEach((ev, idx) => { getItemKeys(ev).forEach(k => { if (stats[k]) { stats[k].occ.push(idx); stats[k].count++; } }); });
     Object.values(stats).forEach(s => {
       const o = s.occ;
@@ -630,8 +774,7 @@ body{padding-bottom:84px}
   }
 
   function syncDropdowns() {
-    const act = activeMarkets();
-    const all = db.markets.slice().sort((a,b) => timeMin(a.openTime) - timeMin(b.openTime));
+    const act = activeMarkets(), all = db.markets.slice().sort((a,b) => timeMin(a.openTime) - timeMin(b.openTime));
     const prevLed = $('ledMarket').value, prevF = $('ledFilterMarket').value, prevMat = $('matMarket').value;
     $('ledMarket').innerHTML = all.map(m => `<option value="${m.name}">${m.openTime || '--:--'} • ${m.name}${m.enabled===false?' (OFF)':''}</option>`).join('');
     $('ledFilterMarket').innerHTML = `<option value="ALL">ALL MARKETS</option>` + all.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
@@ -657,7 +800,7 @@ body{padding-bottom:84px}
     `;
     $('dashMarketCount').textContent = act.length + ' ACTIVE';
     $('dashTimeline').innerHTML = act.length ? act.map(m => {
-      const r = todayRows.find(x => x.marketName === m.name);
+      const r = todayRows.find(x => normName(x.marketName) === normName(m.name));
       const st = r?.openPana && r?.closePana ? 'COMPLETE' : r?.openPana ? 'OPEN ONLY' : 'PENDING';
       const cls = st === 'COMPLETE' ? 'ok' : st === 'OPEN ONLY' ? 'warn' : '';
       return `<div class="rec-item">
@@ -667,7 +810,7 @@ body{padding-bottom:84px}
     }).join('') : `<div class="empty">કોઈ માર્કેટ ઉમેરેલ નથી. "+ DEFAULT MARKETS" પર ક્લિક કરો.</div>`;
 
     const seen = new Set(); let dupes = 0;
-    db.records.forEach(r => { const k = r.date + '__' + r.marketName; if (seen.has(k)) dupes++; else seen.add(k); });
+    db.records.forEach(r => { const k = r.date + '__' + normName(r.marketName); if (seen.has(k)) dupes++; else seen.add(k); });
     const midnightCnt = act.filter(m => /^0[0-2]:[0-5]\d$/.test(m.closeTime || '')).length;
     $('healthBadge').textContent = dupes ? `⚠ ${dupes} DUPES` : '✓ HEALTHY';
     $('healthBadge').className = dupes ? 'pill err' : 'pill ok';
@@ -677,7 +820,7 @@ body{padding-bottom:84px}
   function renderLedger() {
     const fm = $('ledFilterMarket').value || 'ALL', fs = $('ledFilterStatus').value || 'ALL';
     const list = db.records.filter(r => {
-      if (fm !== 'ALL' && r.marketName !== fm) return false;
+      if (fm !== 'ALL' && normName(r.marketName) !== normName(fm)) return false;
       const isComp = digit(r.openAnk) !== null && digit(r.closeAnk) !== null;
       if (fs === 'COMPLETE' && !isComp) return false;
       if (fs === 'OPEN_ONLY' && isComp) return false;
@@ -765,16 +908,18 @@ body{padding-bottom:84px}
 
   let pendingDiffRows = [];
   $('btnRunDiff').onclick = () => {
-    const lines = $('csvText').value.trim().split(/\r?\n/).filter(Boolean);
+    const lines = $('csvText').value.trim().split(/
+?
+/).filter(Boolean);
     pendingDiffRows = [];
     if (lines.length < 2) { $('diffReportBox').innerHTML = `<div class="pill err">Header અને 1 row જરૂરી છે.</div>`; return; }
     let newCnt=0,modCnt=0,sameCnt=0,errCnt=0;
     const htmlRows = lines.slice(1).map((ln,idx) => {
       const [dRaw,mRaw,opRaw,cpRaw] = ln.split(',').map(s=>(s||'').trim());
-      const d = normalizeDate(dRaw), m = db.markets.find(x=>x.name.toLowerCase()===(mRaw||'').toLowerCase());
+      const d = normalizeDate(dRaw), m = db.markets.find(x=>normName(x.name)===normName(mRaw));
       const op = validPanna(opRaw), cp = validPanna(cpRaw);
       if (!d||!m||(!op&&!cp)) { errCnt++; return `<div class="rec-item" style="padding:6px 9px;margin-bottom:4px"><span class="sub" style="color:var(--red)">#${idx+2} Invalid</span><span class="pill err">INVALID</span></div>`; }
-      const ex = db.records.find(r=>r.date===d&&r.marketName===m.name);
+      const ex = db.records.find(r=>r.date===d&&normName(r.marketName)===m.name);
       let status='NEW',badge='ok',desc=`${op||'---'} → ${cp||'---'}`;
       if (ex) {
         const nOp=op||ex.openPana, nCp=cp||ex.closePana;
@@ -811,16 +956,30 @@ body{padding-bottom:84px}
     renderMatrix();
   });
 
+  $('btnTestFetch').onclick = () => runAutoFetch(true);
+  $('btnFetchNow').onclick = () => runAutoFetch(false);
+  $('autoRefreshChk').onchange = () => {
+    if (fetchTimer) { clearInterval(fetchTimer); fetchTimer = null; }
+    if ($('autoRefreshChk').checked) {
+      const mins = Number($('autoIntervalSel').value || 10);
+      fetchTimer = setInterval(() => runAutoFetch(false), mins * 60000);
+      $('fetchStatus').textContent = `AUTO REFRESH ON • every ${mins} min`;
+    } else {
+      $('fetchStatus').textContent = 'AUTO REFRESH OFF';
+    }
+  };
+  $('autoIntervalSel').onchange = () => { if ($('autoRefreshChk').checked) $('autoRefreshChk').onchange(); };
+
   $('btnOpenMarkets').onclick = () => { renderMktList(); $('mktModal').classList.add('show'); };
   $('btnCloseMktModal').onclick = () => $('mktModal').classList.remove('show');
   $('btnClearMktForm').onclick = () => { $('mktEditId').value=''; $('mktName').value=''; };
   $('btnSaveMkt').onclick = () => {
-    const name = $('mktName').value.trim().toUpperCase(); if (!name) return alert('Market Name લખો.');
+    const name = normName($('mktName').value); if (!name) return alert('Market Name લખો.');
     const openTime = $('mktOpen').value||'00:00', closeTime = $('mktClose').value||'23:59', enabled = $('mktEnabled').checked;
     const workingDays = [...document.querySelectorAll('.mktDay:checked')].map(c=>Number(c.value));
     const id = $('mktEditId').value;
     if (id) { const m = db.markets.find(x=>x.id===id); if (m) Object.assign(m,{name,openTime,closeTime,enabled,workingDays}); }
-    else { if (db.markets.some(x=>x.name===name)) return alert('Already exists.'); db.markets.push({id:'m_'+Date.now(),name,openTime,closeTime,enabled,workingDays}); }
+    else { if (db.markets.some(x=>normName(x.name)===name)) return alert('Already exists.'); db.markets.push({id:'m_'+Date.now(),name,openTime,closeTime,enabled,workingDays}); }
     saveDb(); $('btnClearMktForm').click(); renderMktList(); renderAll();
   };
 
@@ -829,7 +988,9 @@ body{padding-bottom:84px}
     const comp = rows.filter(r=>digit(r.openAnk)!==null&&digit(r.closeAnk)!==null);
     const otc = []; rows.forEach(r=>{if(digit(r.openAnk)!==null)otc.push(String(digit(r.openAnk)));if(digit(r.closeAnk)!==null)otc.push(String(digit(r.closeAnk)));});
     const topDigs = analyzeSeries(Array.from({length:10},(_,i)=>String(i)),otc,d=>[d]).sort((a,b)=>b.curDelay-a.curDelay).slice(0,4).map(x=>`${x.key}(D:${x.curDelay})`).join(', ');
-    $('snapText').textContent = `📊 MATKA SNAPSHOT (${todayKey()})\nScope: ${m} | Games: ${rows.length} (Complete: ${comp.length})\nTop OTC Gap: ${topDigs||'N/A'}`;
+    $('snapText').textContent = `📊 MATKA SNAPSHOT (${todayKey()})
+Scope: ${m} | Games: ${rows.length} (Complete: ${comp.length})
+Top OTC Gap: ${topDigs||'N/A'}`;
     $('snapModal').classList.add('show');
   };
   $('btnCloseSnap').onclick = () => $('snapModal').classList.remove('show');
@@ -852,14 +1013,12 @@ body{padding-bottom:84px}
     const f=e.target.files?.[0];if(!f)return;
     try{
       const d=JSON.parse(await f.text());
-      const mkts = d.markets || [];
-      const recs = d.matka_records || d.records || [];
+      const mkts = d.markets || [], recs = d.matka_records || d.records || [];
       if(!Array.isArray(mkts)||!Array.isArray(recs))throw new Error('Invalid JSON');
       db={markets:[],records:[]};
-      mkts.forEach(m=>{if(m&&m.name)db.markets.push({id:m.id||'m_'+Math.random().toString(36).slice(2,9),name:String(m.name).trim().toUpperCase(),openTime:m.openTime||'00:00',closeTime:m.closeTime||'23:59',workingDays:Array.isArray(m.workingDays)?m.workingDays:[0,1,2,3,4,5,6],enabled:m.enabled!==false});});
+      mkts.forEach(m=>{if(m&&m.name)db.markets.push({id:m.id||'m_'+Math.random().toString(36).slice(2,9),name:normName(m.name),openTime:m.openTime||'00:00',closeTime:m.closeTime||'23:59',workingDays:Array.isArray(m.workingDays)?m.workingDays:[0,1,2,3,4,5,6],enabled:m.enabled!==false});});
       recs.forEach(r=>{
-        const dt=normalizeDate(r.date), mn=String(r.marketName||'').trim().toUpperCase();
-        if(!dt||!mn)return;
+        const dt=normalizeDate(r.date), mn=normName(r.marketName); if(!dt||!mn)return;
         const op=validPanna(r.openPana), cp=validPanna(r.closePana);
         const oa=op?pannaAnk(op):digit(r.openAnk), ca=cp?pannaAnk(cp):digit(r.closeAnk);
         db.records.push({id:r.id||'r_'+Math.random().toString(36).slice(2,9),date:dt,marketName:mn,openPana:op,openAnk:oa,closePana:cp,closeAnk:ca,jodi:(oa!==null&&ca!==null)?`${oa}${ca}`:'',total:(oa!==null&&ca!==null)?((oa+ca)%10):null,difference:(oa!==null&&ca!==null)?((ca-oa+10)%10):null,openTime:r.openTime||'00:00',closeTime:r.closeTime||''});
@@ -868,8 +1027,11 @@ body{padding-bottom:84px}
     }catch(err){alert('ERROR: '+err.message);}
     e.target.value='';
   };
-  $('btnExportCsv').onclick = () => { const rows=['Date,Market,OpenPanna,OpenAnk,ClosePanna,CloseAnk,Jodi,Total,Difference'];orderedRecords('ALL_MERGED','ALL').forEach(r=>rows.push([r.date,r.marketName,r.openPana,r.openAnk??'',r.closePana,r.closeAnk??'',r.jodi,r.total??'',r.difference??''].join(',')));const b=new Blob([rows.join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='matka-'+todayKey()+'.csv';a.click(); };
-  $('btnCsvTpl').onclick = () => { const b=new Blob(['Date,Market,OpenPanna,ClosePanna\n2026-12-21,KALYAN,128,340\n'],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='template.csv';a.click(); };
+  $('btnExportCsv').onclick = () => { const rows=['Date,Market,OpenPanna,OpenAnk,ClosePanna,CloseAnk,Jodi,Total,Difference'];orderedRecords('ALL_MERGED','ALL').forEach(r=>rows.push([r.date,r.marketName,r.openPana,r.openAnk??'',r.closePana,r.closeAnk??'',r.jodi,r.total??'',r.difference??''].join(',')));const b=new Blob([rows.join('
+')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='matka-'+todayKey()+'.csv';a.click(); };
+  $('btnCsvTpl').onclick = () => { const b=new Blob(['Date,Market,OpenPanna,ClosePanna
+2026-12-21,KALYAN,128,340
+'],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='template.csv';a.click(); };
   $('btnCsvFilePick').onclick = () => $('csvFileInput').click();
   $('csvFileInput').onchange = async e => { const f=e.target.files?.[0];if(!f)return;$('csvText').value=await f.text();$('btnRunDiff').click();e.target.value=''; };
   $('btnClearDb').onclick = () => { if(!confirm('બધો ડેટા ડિલીટ કરવો છે?'))return;db={markets:[],records:[]};saveDb();renderAll(); };
@@ -878,6 +1040,8 @@ body{padding-bottom:84px}
 
   try {
     loadDb();
+    const savedUrl = localStorage.getItem(FETCH_URL_KEY);
+    if (savedUrl) $('fetchUrl').value = savedUrl;
     if (!db.markets.length) seedMarkets();
     $('ledDate').value = todayKey();
     renderAll();
