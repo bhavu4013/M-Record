@@ -932,16 +932,19 @@ window.addEventListener('error', function(e){
       $('playArea').innerHTML = `<div class="card empty">કોઈ Active Market નથી. Home પર જઈને Default Markets ઉમેરો.</div>`;
       return;
     }
-    const chosen = sel.value || act[0].name;
+    const chosen = sel.value || 'ALL_MERGED';
     const rows = orderedRecords(chosen, 'ALL');
     const td = todayKey();
-    const todayRec = rows.filter(r => r.date === td).at(-1) || null;
+    const todayRec = (chosen === 'ALL_MERGED'
+      ? rows.filter(r => r.date === td && digit(r.openAnk) !== null && digit(r.closeAnk) === null)
+      : rows.filter(r => r.date === td)
+    ).at(-1) || null;
     const openEntered = todayRec && digit(todayRec.openAnk) !== null;
     const closeEntered = todayRec && digit(todayRec.closeAnk) !== null;
 
     let mode = $('playModeSel').value || 'AUTO';
     if (mode === 'AUTO') {
-      mode = (openEntered && !closeEntered) ? 'CLOSE' : 'OPEN';
+      mode = (chosen === 'ALL_MERGED') ? 'OTC' : ((openEntered && !closeEntered) ? 'CLOSE' : 'OPEN');
     }
 
     if (!rows.length) {
@@ -1007,19 +1010,48 @@ window.addEventListener('error', function(e){
     if (!pPool.length) pPool = pStats.filter(x => topHitPool.has(x.key));
     const bestPanna = pPool.sort((a,b) => b.curDelay - a.curDelay)[0];
 
-    // Walk-forward Last 30 Pass/Fail for this market & mode
-    const pfEvents = [];
+    // Walk-forward Last 30 Pass/Fail for Digit, Jodi Family, and Panna Family
+    const pfDigitEv = [];
     for (let i = 5; i < streamEvents.length; i++) {
       const hist = streamEvents.slice(0, i);
       const actual = streamEvents[i];
       const predTop3 = analyzeSeries(digits10, hist, d => [d]).sort((a,b) => (b.ratio*40 + b.curDelay*2.5) - (a.ratio*40 + a.curDelay*2.5)).slice(0,3).map(x => x.key);
-      pfEvents.push({ pass: predTop3.includes(actual), actual, idx: i });
+      pfDigitEv.push({ pass: predTop3.includes(actual), actual });
     }
-    const last30 = pfEvents.slice(-30);
-    const pCnt = last30.filter(x => x.pass).length;
-    const fCnt = last30.length - pCnt;
-    let curF = 0, maxF = 0;
-    last30.forEach(x => { if (x.pass) curF = 0; else { curF++; if (curF > maxF) maxF = curF; } });
+
+    const pfJodiEv = [];
+    for (let i = 5; i < compGames.length; i++) {
+      const hist = compGames.slice(0, i);
+      const actualJ = `${digit(compGames[i].openAnk)}${digit(compGames[i].closeAnk)}`;
+      const predFam = analyzeSeries(famKeys, hist, r => {
+        const j = `${digit(r.openAnk)}${digit(r.closeAnk)}`;
+        return famKeys.filter(k => JODI_GROUPS[k].includes(j));
+      }).sort((a,b) => b.curDelay - a.curDelay)[0];
+      pfJodiEv.push({ pass: predFam ? JODI_GROUPS[predFam.key].includes(actualJ) : false, actual: actualJ });
+    }
+
+    const pfPannaEv = [];
+    for (let i = 5; i < pEvents.length; i++) {
+      const hist = pEvents.slice(0, i);
+      const actualP = pEvents[i];
+      const predGrp = analyzeSeries(pKeys, hist, p => pKeys.filter(k => pMap[k].includes(p)))
+        .sort((a,b) => b.count - a.count || b.curDelay - a.curDelay)[0];
+      pfPannaEv.push({ pass: predGrp ? pMap[predGrp.key].includes(actualP) : false, actual: actualP });
+    }
+
+    const sumPF = arr => {
+      const list = arr.slice(-30);
+      const pass = list.filter(x => x.pass).length;
+      const fail = list.length - pass;
+      let curFail = 0, maxFail = 0;
+      list.forEach(x => { if (x.pass) curFail = 0; else { curFail++; if (curFail > maxFail) maxFail = curFail; } });
+      return { list, pass, fail, curFail, maxFail };
+    };
+    const pfDig = sumPF(pfDigitEv);
+    const pfJod = sumPF(pfJodiEv);
+    const pfPan = sumPF(pfPannaEv);
+    const last30 = pfDig.list;
+    const pCnt = pfDig.pass, fCnt = pfDig.fail, curF = pfDig.curFail, maxF = pfDig.maxFail;
 
     let html = `
     <section class="card">
@@ -1086,16 +1118,25 @@ window.addEventListener('error', function(e){
       </section>`;
     }
 
-    if (last30.length) {
-      html += `
-      <section class="card">
+    const renderPfRow = (title, pf) => !pf.list.length ? '' : `
+      <div style="padding:8px 0;border-top:1px solid var(--border)">
         <div class="row-between">
-          <div class="sec-title">📊 ${chosen} (${mode}) • LAST ${last30.length} WALK-FORWARD PROOF</div>
-          <span class="pill ${curF >= 4 ? 'warn' : 'ok'}">P:${pCnt} • F:${fCnt} • MaxGap:${maxF} (Cur:${curF})</span>
+          <span style="font-size:10px;font-weight:950">${title}</span>
+          <span class="pill ${pf.curFail >= 4 ? 'warn' : 'ok'}">P:${pf.pass} • F:${pf.fail} • MaxGap:${pf.maxFail} (Cur:${pf.curFail})</span>
         </div>
         <div class="pf-chips">
-          ${last30.map(x => `<span class="pf-chip ${x.pass?'pf-p':'pf-f'}" title="Actual: ${x.actual}">${x.pass?'P':'F'}</span>`).join('')}
+          ${pf.list.map(x => `<span class="pf-chip ${x.pass?'pf-p':'pf-f'}" title="Actual: ${x.actual}">${x.pass?'P':'F'}</span>`).join('')}
         </div>
+      </div>`;
+    const pfRowsHtml = renderPfRow('1️⃣ DIGIT LAST 30', pfDig) + renderPfRow('2️⃣ JODI FAMILY LAST 30', pfJod) + renderPfRow('3️⃣ PANNA FAMILY LAST 30', pfPan);
+    if (pfRowsHtml) {
+      html += `
+      <section class="card">
+        <div class="row-between" style="margin-bottom:4px">
+          <div class="sec-title">📊 ${chosen} (${mode}) • LAST 30 WALK-FORWARD PROOF</div>
+          <span class="pill">DIGIT • JODI • PANNA</span>
+        </div>
+        ${pfRowsHtml}
       </section>`;
     }
 
@@ -1187,11 +1228,11 @@ window.addEventListener('error', function(e){
     $('ledMarket').innerHTML = all.map(m => `<option value="${m.name}">${m.openTime || '--:--'} • ${m.name}${m.enabled===false?' (OFF)':''}</option>`).join('');
     $('ledFilterMarket').innerHTML = `<option value="ALL">ALL MARKETS</option>` + all.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
     $('matMarket').innerHTML = `<option value="ALL_MERGED">ALL MARKETS (MERGED)</option>` + act.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
-    $('playMarketSel').innerHTML = act.map(m => `<option value="${m.name}">${m.openTime || '--:--'} • ${m.name}</option>`).join('');
+    $('playMarketSel').innerHTML = `<option value="ALL_MERGED">🌐 ALL MERGED (બધા માર્કેટ ભેગા)</option>` + act.map(m => `<option value="${m.name}">${m.openTime || '--:--'} • ${m.name}</option>`).join('');
     if (all.some(m => m.name === prevLed)) $('ledMarket').value = prevLed;
     if (all.some(m => m.name === prevF)) $('ledFilterMarket').value = prevF;
     if (act.some(m => m.name === prevMat)) $('matMarket').value = prevMat;
-    if (act.some(m => m.name === prevPlay)) $('playMarketSel').value = prevPlay;
+    if (prevPlay === 'ALL_MERGED' || act.some(m => m.name === prevPlay)) $('playMarketSel').value = prevPlay;
   }
 
   function renderDashboard() {
