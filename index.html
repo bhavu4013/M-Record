@@ -186,6 +186,45 @@ window.addEventListener('error', function(e){
           <option value="OTC">OTC (OPEN + CLOSE)</option>
         </select>
       </div>
+
+      <!-- BANKROLL & LOSS-RECOVERY PROGRESSION CONTROLS -->
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <div class="row-between" style="margin-bottom:8px">
+          <div class="sec-title" style="color:#0f172a">💰 BANKROLL &amp; LOSS-RECOVERY PLANNER</div>
+          <span class="pill ok" id="brSafeBadge">SAFE PLAN</span>
+        </div>
+        <div class="grid-4">
+          <div>
+            <label class="sub">TOTAL BANKROLL (₹)</label>
+            <input id="brTotal" type="number" min="100" step="100" value="5000" class="input" style="margin-top:3px;padding:7px 9px;font-size:12px">
+          </div>
+          <div>
+            <label class="sub">TARGET PROFIT / HIT (₹)</label>
+            <input id="brProfit" type="number" min="10" step="10" value="100" class="input" style="margin-top:3px;padding:7px 9px;font-size:12px">
+          </div>
+          <div>
+            <label class="sub">GAME TYPE (PAYOUT)</label>
+            <select id="brRate" class="select" style="margin-top:3px;padding:7px 8px;font-size:11px">
+              <option value="9.5" selected>SINGLE ANK (9.5x)</option>
+              <option value="9">SINGLE ANK (9.0x)</option>
+              <option value="90">JODI (90x)</option>
+              <option value="95">JODI (95x)</option>
+              <option value="140">SINGLE PANNA (140x)</option>
+              <option value="150">SINGLE PANNA (150x)</option>
+            </select>
+          </div>
+          <div>
+            <label class="sub">NUMBERS / PICKS PLAYED</label>
+            <select id="brPicks" class="select" style="margin-top:3px;padding:7px 8px;font-size:11px">
+              <option value="1">1 NUMBER (SINGLE)</option>
+              <option value="2">2 NUMBERS</option>
+              <option value="3" selected>3 DIGITS (TOP 3)</option>
+              <option value="4">4 NUMBERS (JODI FAM)</option>
+              <option value="6">6 NUMBERS (PANNA)</option>
+            </select>
+          </div>
+        </div>
+      </div>
     </section>
 
     <div id="playArea" style="display:flex;flex-direction:column;gap:12px"></div>
@@ -848,6 +887,43 @@ window.addEventListener('error', function(e){
     return Object.values(stats);
   }
 
+
+  function buildBankrollPlan(bankroll, targetProfit, payoutRate, picksCount, maxSteps = 7) {
+    // Formula per step s:
+    // Net profit if 1 pick hits = (stakePerPick * payoutRate) - (stakePerPick * picksCount + prevCumulativeLoss) >= targetProfit
+    // => stakePerPick * (payoutRate - picksCount) >= prevCumulativeLoss + targetProfit
+    // => stakePerPick = ceil((prevCumulativeLoss + targetProfit) / (payoutRate - picksCount))
+    const netEdge = payoutRate - picksCount;
+    if (netEdge <= 0) {
+      return { valid: false, reason: `Payout (${payoutRate}x) કરતાં Picks (${picksCount}) વધારે છે — આ combination માં recovery શક્ય નથી.` };
+    }
+    const steps = [];
+    let cumLoss = 0;
+    for (let s = 1; s <= maxSteps; s++) {
+      let rawStake = (cumLoss + targetProfit) / netEdge;
+      // Round up to nearest ₹5 or ₹10 for practical play
+      const stepUnit = rawStake <= 50 ? 5 : 10;
+      let stakePerPick = Math.max(stepUnit, Math.ceil(rawStake / stepUnit) * stepUnit);
+      const roundTotal = stakePerPick * picksCount;
+      const newCum = cumLoss + roundTotal;
+      const grossWin = stakePerPick * payoutRate;
+      const netProfit = grossWin - newCum;
+      const fitsBankroll = newCum <= bankroll;
+      steps.push({
+        step: s,
+        stakePerPick,
+        roundTotal,
+        cumInvested: newCum,
+        grossWin: Math.round(grossWin),
+        netProfit: Math.round(netProfit),
+        fitsBankroll
+      });
+      cumLoss = newCum;
+    }
+    const affordableSteps = steps.filter(x => x.fitsBankroll).length;
+    return { valid: true, steps, affordableSteps };
+  }
+
   let selectedPlayDigit = null;
   function renderPlayPage() {
     const act = activeMarkets();
@@ -1019,6 +1095,76 @@ window.addEventListener('error', function(e){
         </div>
         <div class="pf-chips">
           ${last30.map(x => `<span class="pf-chip ${x.pass?'pf-p':'pf-f'}" title="Actual: ${x.actual}">${x.pass?'P':'F'}</span>`).join('')}
+        </div>
+      </section>`;
+    }
+
+    // 5. BANKROLL LOSS-RECOVERY PROGRESSION TABLE
+    const brTotal = Math.max(100, Number($('brTotal')?.value || 5000));
+    const brProfit = Math.max(10, Number($('brProfit')?.value || 100));
+    const brRate = Number($('brRate')?.value || 9.5);
+    const brPicks = Math.max(1, Number($('brPicks')?.value || 3));
+    const plan = buildBankrollPlan(brTotal, brProfit, brRate, brPicks, 7);
+
+    // Current step = curF + 1 (if 0 consecutive fails, we are on Step 1; if 2 fails, Step 3)
+    const activeStep = Math.min(7, curF + 1);
+    const badgeEl = $('brSafeBadge');
+    if (badgeEl) {
+      if (!plan.valid) {
+        badgeEl.textContent = 'INVALID RATIO';
+        badgeEl.className = 'pill err';
+      } else if (plan.affordableSteps <= maxF) {
+        badgeEl.textContent = `⚠ RISK: MAX GAP ${maxF} > ${plan.affordableSteps} STEPS`;
+        badgeEl.className = 'pill warn';
+      } else {
+        badgeEl.textContent = `✓ COVERS ${plan.affordableSteps} STEPS (MAX GAP ${maxF})`;
+        badgeEl.className = 'pill ok';
+      }
+    }
+
+    if (!plan.valid) {
+      html += `<section class="card" style="border-color:#fecaca;background:#fef2f2"><div class="sub" style="color:var(--red)">⚠ ${plan.reason}</div></section>`;
+    } else {
+      const curPlanRow = plan.steps[activeStep - 1];
+      html += `
+      <section class="card">
+        <div class="row-between" style="margin-bottom:8px">
+          <div>
+            <div class="sec-title">💰 LOSS-RECOVERY STEP PLAN (STEP ${activeStep} ACTIVE)</div>
+            <div class="sub">Bankroll ₹${brTotal} • Target +₹${brProfit}/Hit • ${brPicks} Picks @ ${brRate}x • હાલ સતત Fail: <b>${curF}</b></div>
+          </div>
+          <span class="pill ${curPlanRow?.fitsBankroll ? 'ok' : 'err'}">NEXT STAKE: ₹${curPlanRow?.stakePerPick || 0}/pick</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>STEP</th>
+                <th>STAKE / PICK</th>
+                <th>GAME TOTAL (${brPicks})</th>
+                <th>CUMULATIVE LOSS</th>
+                <th>NET PROFIT ON HIT</th>
+                <th>BANKROLL</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${plan.steps.map(st => {
+                const isCur = st.step === activeStep;
+                const rowBg = isCur ? 'background:#eef2ff;font-weight:950' : (!st.fitsBankroll ? 'background:#fef2f2;color:#991b1b' : '');
+                return `<tr style="${rowBg}">
+                  <td>${isCur ? '👉 #' + st.step : '#' + st.step}</td>
+                  <td class="mono">₹${st.stakePerPick}</td>
+                  <td class="mono">₹${st.roundTotal}</td>
+                  <td class="mono">₹${st.cumInvested}</td>
+                  <td class="mono" style="color:var(--green)">+₹${st.netProfit}</td>
+                  <td><span class="pill ${st.fitsBankroll ? 'ok' : 'err'}">${st.fitsBankroll ? 'OK' : 'OVER'}</span></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="sub" style="margin-top:8px;color:#475569">
+          <b>નિયમ:</b> ગેમ <b>PASS</b> થાય ત્યારે ફરી <b>Step #1</b> પર આવી જવું. જો સતત <b>${plan.affordableSteps}</b> ગેમ <b>FAIL</b> થાય (અથવા Bankroll પૂરો થાય) તો તે સેશન ત્યાં જ Stop કરવું.
         </div>
       </section>`;
     }
@@ -1220,6 +1366,11 @@ window.addEventListener('error', function(e){
 
   $('playMarketSel').onchange = () => { selectedPlayDigit = null; renderPlayPage(); };
   $('playModeSel').onchange = () => { selectedPlayDigit = null; renderPlayPage(); };
+  ['brTotal', 'brProfit', 'brRate', 'brPicks'].forEach(id => {
+    const el = $(id);
+    if (el) el.addEventListener('input', renderPlayPage);
+    if (el) el.addEventListener('change', renderPlayPage);
+  });
 
   $('btnTestFetch').onclick = () => runAutoFetch(true);
   $('btnFetchNow').onclick = () => runAutoFetch(false);
