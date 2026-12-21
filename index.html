@@ -12,7 +12,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{padding-bottom:82px}
+body{padding-bottom:84px}
 .topbar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--border);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .topbar .btn{white-space:nowrap;padding:8px 11px;font-size:10px}
 .brand{display:flex;align-items:center;gap:9px}
@@ -58,7 +58,7 @@ body{padding-bottom:82px}
 
 .rec-item{border:1px solid var(--border);border-radius:12px;padding:10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .hist-bar{display:flex;gap:4px;align-items:flex-end;height:54px;margin-top:8px}
-.hist-col{flex:1;background:var(--primary-soft);border:1px solid #c7d2fe;border-radius:6px 6px 0 0;position:relative;min-height:8px;display:flex;align-items:flex-end;justify-content:center}
+.hist-col{flex:1;background:var(--primary-soft);border:1px solid #c7d2fe;border-radius:6px 6px 0 0;min-height:14px;display:flex;align-items:flex-end;justify-content:center}
 .hist-col span{font-size:8px;font-weight:950;color:var(--primary);padding-bottom:2px}
 
 .bnav{position:fixed;bottom:0;left:0;right:0;height:68px;background:#fff;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding:6px;gap:6px;z-index:40}
@@ -86,12 +86,12 @@ body{padding-bottom:82px}
     </div>
   </div>
   <div style="display:flex;gap:6px">
-    <button class="btn soft" id="btnSnapShare">📋 SNAPSHOT</button>
-    <button class="btn" id="btnQuickBackup">💾 BACKUP</button>
+    <button class="btn soft" id="btnSnapShare" type="button">📋 SNAPSHOT</button>
+    <button class="btn" id="btnQuickBackup" type="button">💾 BACKUP</button>
   </div>
 </header>
 
-<!-- PAGE 1: DASHBOARD & AUDIT -->
+<!-- PAGE 1: OVERVIEW & AUDIT -->
 <main id="page-dash" class="page active">
   <div class="container">
     <section class="card">
@@ -100,7 +100,7 @@ body{padding-bottom:82px}
           <div class="sec-title" style="font-size:15px;color:var(--primary)">🏠 OVERVIEW & DATA AUDIT</div>
           <div class="sub" id="dashDateSub"></div>
         </div>
-        <button class="btn soft" id="btnSeedMarkets">+ DEFAULT MARKETS</button>
+        <button class="btn soft" id="btnSeedMarkets" type="button">+ DEFAULT MARKETS</button>
       </div>
       <div class="grid-4" style="margin-top:12px" id="dashKpis"></div>
     </section>
@@ -132,7 +132,7 @@ body{padding-bottom:82px}
           <div class="sec-title" style="font-size:15px;color:var(--primary)">📝 CANONICAL RESULT LEDGER</div>
           <div class="sub">Single Record per Date + Market • Automatic Ank, Jodi, Total & Difference</div>
         </div>
-        <button class="btn dark" id="btnOpenMarkets">⚙ MARKETS</button>
+        <button class="btn dark" id="btnOpenMarkets" type="button">⚙ MARKETS</button>
       </div>
 
       <div class="grid-2" style="margin-top:12px">
@@ -151,13 +151,13 @@ body{padding-bottom:82px}
           <div class="sec-title" style="color:var(--primary)">OPEN PANNA</div>
           <input id="ledOpen" inputmode="numeric" maxlength="3" placeholder="123" class="input" style="margin-top:6px;text-align:center;font-size:24px;font-weight:950">
           <div id="ledOpenPrev" class="sub" style="text-align:center;margin-top:6px;color:var(--primary)">OPEN ANK: —</div>
-          <button class="btn" id="btnSaveOpen" style="width:100%;margin-top:8px">SAVE OPEN</button>
+          <button class="btn" id="btnSaveOpen" type="button" style="width:100%;margin-top:8px">SAVE OPEN</button>
         </div>
         <div style="border:1.5px solid #fecdd3;background:#fff1f2;border-radius:14px;padding:12px">
           <div class="sec-title" style="color:#be123c">CLOSE PANNA</div>
           <input id="ledClose" inputmode="numeric" maxlength="3" placeholder="456" class="input" style="margin-top:6px;text-align:center;font-size:24px;font-weight:950">
           <div id="ledClosePrev" class="sub" style="text-align:center;margin-top:6px;color:#be123c">CLOSE ANK: — • JODI: — • TOT/DIFF: —</div>
-          <button class="btn red" id="btnSaveClose" style="width:100%;margin-top:8px">SAVE CLOSE</button>
+          <button class="btn red" id="btnSaveClose" type="button" style="width:100%;margin-top:8px">SAVE CLOSE</button>
         </div>
       </div>
       <div id="ledMsg" class="sub" style="text-align:center;margin-top:8px;min-height:16px"></div>
@@ -200,11 +200,11 @@ body{padding-bottom:82px}
         </select>
       </div>
       <div class="tabs" id="matTabs" style="margin-top:10px">
-        <button class="tab active" data-mtab="DIGIT">DIGITS (OPEN / CLOSE / OTC)</button>
-        <button class="tab" data-mtab="JODI100">JODI 00–99</button>
-        <button class="tab" data-mtab="FAMJODI">JODI FAMILIES (15)</button>
-        <button class="tab" data-mtab="FAMPANNA">PANNA FAMILIES (35)</button>
-        <button class="tab" data-mtab="PARITY">PARITY / TOTAL / DIFF</button>
+        <button class="tab active" type="button" data-mtab="DIGIT">DIGITS (OPEN / CLOSE / OTC)</button>
+        <button class="tab" type="button" data-mtab="JODI100">JODI 00–99</button>
+        <button class="tab" type="button" data-mtab="FAMJODI">JODI FAMILIES (15)</button>
+        <button class="tab" type="button" data-mtab="FAMPANNA">PANNA FAMILIES (35)</button>
+        <button class="tab" type="button" data-mtab="PARITY">PARITY / TOTAL / DIFF</button>
       </div>
     </section>
 
@@ -220,16 +220,16 @@ body{padding-bottom:82px}
       <div class="sub" style="margin-top:2px">CSV upload કરતાં પહેલાં કઈ Date + Market પર નવી એન્ટ્રી છે અને કઈ બદલાઈ રહી છે તેનો Diff Report જુઓ</div>
 
       <div class="grid-2" style="margin-top:10px">
-        <button class="btn soft" id="btnCsvTpl">⬇ DOWNLOAD CSV TEMPLATE</button>
-        <button class="btn soft" id="btnCsvFilePick">📄 LOAD CSV FILE</button>
+        <button class="btn soft" id="btnCsvTpl" type="button">⬇ DOWNLOAD CSV TEMPLATE</button>
+        <button class="btn soft" id="btnCsvFilePick" type="button">📄 LOAD CSV FILE</button>
         <input type="file" id="csvFileInput" accept=".csv,.txt,text/csv" style="display:none">
       </div>
 
       <textarea id="csvText" class="textarea" rows="5" style="margin-top:10px;font-family:monospace;font-size:11px" placeholder="Date,Market,OpenPanna,ClosePanna&#10;2026-12-21,KALYAN,128,340"></textarea>
 
       <div class="grid-2" style="margin-top:8px">
-        <button class="btn" id="btnRunDiff">🔍 RUN DIFF & VALIDATION</button>
-        <button class="btn green" id="btnApplyDiff" disabled>✓ APPLY CHANGES</button>
+        <button class="btn" id="btnRunDiff" type="button">🔍 RUN DIFF & VALIDATION</button>
+        <button class="btn green" id="btnApplyDiff" type="button" disabled>✓ APPLY CHANGES</button>
       </div>
       <div id="diffReportBox" style="margin-top:10px"></div>
     </section>
@@ -237,9 +237,9 @@ body{padding-bottom:82px}
     <section class="card">
       <div class="sec-title" style="font-size:14px">💾 BACKUP & EXPORT</div>
       <div class="grid-3" style="margin-top:10px">
-        <button class="btn" id="btnExportJson">⬇ JSON BACKUP</button>
-        <button class="btn soft" id="btnImportJson">⬆ JSON RESTORE</button>
-        <button class="btn dark" id="btnExportCsv">⬇ EXPORT CSV</button>
+        <button class="btn" id="btnExportJson" type="button">⬇ JSON BACKUP</button>
+        <button class="btn soft" id="btnImportJson" type="button">⬆ JSON RESTORE</button>
+        <button class="btn dark" id="btnExportCsv" type="button">⬇ EXPORT CSV</button>
       </div>
       <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none">
     </section>
@@ -250,7 +250,7 @@ body{padding-bottom:82px}
           <div class="sec-title" style="color:var(--red)">CLEAR LOCAL DATABASE</div>
           <div class="sub">બધો ડેટા ડિલીટ કરી નવી શરૂઆત કરો</div>
         </div>
-        <button class="btn red" id="btnClearDb">RESET ALL</button>
+        <button class="btn red" id="btnClearDb" type="button">RESET ALL</button>
       </div>
     </section>
   </div>
@@ -258,10 +258,10 @@ body{padding-bottom:82px}
 
 <!-- BOTTOM NAV -->
 <nav class="bnav">
-  <button class="active" data-nav="dash"><span>🏠</span><span>Overview</span></button>
-  <button data-nav="ledger"><span>📝</span><span>Ledger</span></button>
-  <button data-nav="matrix"><span>📊</span><span>Matrix</span></button>
-  <button data-nav="tools"><span>🔄</span><span>Reconcile</span></button>
+  <button class="active" type="button" data-nav="dash"><span>🏠</span><span>Overview</span></button>
+  <button type="button" data-nav="ledger"><span>📝</span><span>Ledger</span></button>
+  <button type="button" data-nav="matrix"><span>📊</span><span>Matrix</span></button>
+  <button type="button" data-nav="tools"><span>🔄</span><span>Reconcile</span></button>
 </nav>
 
 <!-- MARKET MANAGER MODAL -->
@@ -269,7 +269,7 @@ body{padding-bottom:82px}
   <div class="dialog">
     <div class="row-between" style="margin-bottom:10px">
       <div class="sec-title" style="font-size:15px;color:var(--primary)">⚙ MARKET & CALENDAR REGISTRY</div>
-      <button class="btn soft" id="btnCloseMktModal">✕</button>
+      <button class="btn soft" id="btnCloseMktModal" type="button">✕</button>
     </div>
     <input type="hidden" id="mktEditId">
     <div style="display:flex;flex-direction:column;gap:8px">
@@ -294,8 +294,8 @@ body{padding-bottom:82px}
         </div>
       </div>
       <div class="grid-2">
-        <button class="btn green" id="btnSaveMkt">SAVE MARKET</button>
-        <button class="btn soft" id="btnClearMktForm">CLEAR</button>
+        <button class="btn green" id="btnSaveMkt" type="button">SAVE MARKET</button>
+        <button class="btn soft" id="btnClearMktForm" type="button">CLEAR</button>
       </div>
     </div>
     <div id="mktList" style="margin-top:14px;display:flex;flex-direction:column;gap:6px"></div>
@@ -307,21 +307,66 @@ body{padding-bottom:82px}
   <div class="dialog">
     <div class="row-between" style="margin-bottom:10px">
       <div class="sec-title" style="font-size:15px;color:var(--primary)">📋 READ-ONLY CHART SNAPSHOT</div>
-      <button class="btn soft" id="btnCloseSnap">✕</button>
+      <button class="btn soft" id="btnCloseSnap" type="button">✕</button>
     </div>
     <div class="sub" style="margin-bottom:8px">કોઈપણ raw data ફેરફાર વગર શેર કરવા માટેનું સારાંશ કાર્ડ:</div>
     <div class="snap-box" id="snapText"></div>
-    <button class="btn green" id="btnCopySnap" style="width:100%;margin-top:10px">📋 COPY SUMMARY TEXT</button>
+    <button class="btn green" id="btnCopySnap" type="button" style="width:100%;margin-top:10px">📋 COPY SUMMARY TEXT</button>
   </div>
 </div>
 
 <script>
 (function(){
-  const PANNA_GROUPS = [{"name": "222", "members": ["777", "222", "227", "277"]}, {"name": "444", "members": ["444", "999", "499", "449"]}, {"name": "666", "members": ["111", "666", "166", "116"]}, {"name": "888", "members": ["888", "333", "338", "388"]}, {"name": "000", "members": ["555", "000", "500", "550"]}, {"name": "123", "members": ["128", "123", "678", "178", "236", "367", "137", "268"]}, {"name": "345", "members": ["345", "890", "390", "340", "480", "458", "589", "359"]}, {"name": "567", "members": ["157", "567", "120", "260", "670", "170", "256", "125"]}, {"name": "789", "members": ["789", "234", "248", "478", "239", "289", "347", "379"]}, {"name": "456", "members": ["456", "145", "140", "190", "690", "460", "159", "569"]}, {"name": "470", "members": ["470", "240", "290", "790", "245", "259", "579", "457"]}, {"name": "246", "members": ["246", "269", "129", "124", "147", "179", "679", "467"]}, {"name": "369", "members": ["346", "369", "148", "134", "139", "189", "689", "468"]}, {"name": "130", "members": ["130", "180", "680", "360", "356", "568", "158", "135"]}, {"name": "230", "members": ["230", "280", "780", "370", "258", "235", "357", "578"]}, {"name": "100", "members": ["100", "600", "155", "556", "560", "150"]}, {"name": "200", "members": ["200", "700", "255", "557", "570", "250"]}, {"name": "300", "members": ["300", "800", "355", "558", "580", "350"]}, {"name": "400", "members": ["400", "900", "455", "559", "590", "450"]}, {"name": "366", "members": ["366", "668", "113", "118", "168", "136"]}, {"name": "330", "members": ["335", "330", "588", "880", "380", "358"]}, {"name": "110", "members": ["110", "115", "660", "566", "156", "160"]}, {"name": "440", "members": ["445", "440", "599", "990", "490", "459"]}, {"name": "220", "members": ["220", "225", "770", "577", "257", "270"]}, {"name": "334", "members": ["339", "334", "889", "488", "348", "389"]}, {"name": "399", "members": ["399", "899", "344", "448", "489", "349"]}, {"name": "377", "members": ["778", "377", "228", "223", "237", "278"]}, {"name": "477", "members": ["779", "477", "229", "224", "247", "279"]}, {"name": "144", "members": ["446", "144", "699", "199", "149", "469"]}, {"name": "177", "members": ["177", "677", "122", "226", "267", "127"]}, {"name": "114", "members": ["119", "114", "669", "466", "146", "169"]}, {"name": "133", "members": ["336", "133", "688", "188", "138", "368"]}, {"name": "233", "members": ["337", "233", "788", "288", "238", "378"]}, {"name": "266", "members": ["266", "667", "112", "117", "167", "126"]}, {"name": "244", "members": ["447", "244", "799", "299", "249", "479"]}];
-  const JODI_GROUPS = {"11": ["11", "16", "61", "66"], "12": ["12", "17", "21", "26", "62", "67", "71", "76"], "13": ["13", "18", "31", "36", "63", "68", "81", "86"], "14": ["14", "19", "41", "46", "64", "69", "91", "96"], "15": ["10", "15", "60", "65", "01", "06", "51", "56"], "22": ["22", "27", "72", "77"], "23": ["23", "28", "32", "37", "73", "78", "82", "87"], "24": ["24", "29", "42", "47", "74", "79", "92", "97"], "25": ["20", "25", "52", "57", "70", "75", "02", "07"], "33": ["33", "38", "83", "88"], "34": ["34", "39", "43", "48", "84", "89", "93", "98"], "35": ["30", "35", "53", "58", "80", "85", "03", "08"], "44": ["44", "49", "94", "99"], "45": ["40", "45", "54", "59", "90", "95", "04", "09"], "55": ["00", "05", "50", "55"]};
+  const PANNA_GROUPS = [
+    {"name":"222","members":["777","222","227","277"]},
+    {"name":"444","members":["444","999","499","449"]},
+    {"name":"666","members":["111","666","166","116"]},
+    {"name":"888","members":["888","333","338","388"]},
+    {"name":"000","members":["555","000","500","550"]},
+    {"name":"123","members":["128","123","678","178","236","367","137","268"]},
+    {"name":"345","members":["345","890","390","340","480","458","589","359"]},
+    {"name":"567","members":["157","567","120","260","670","170","256","125"]},
+    {"name":"789","members":["789","234","248","478","239","289","347","379"]},
+    {"name":"456","members":["456","145","140","190","690","460","159","569"]},
+    {"name":"470","members":["470","240","290","790","245","259","579","457"]},
+    {"name":"246","members":["246","269","129","124","147","179","679","467"]},
+    {"name":"369","members":["346","369","148","134","139","189","689","468"]},
+    {"name":"130","members":["130","180","680","360","356","568","158","135"]},
+    {"name":"230","members":["230","280","780","370","258","235","357","578"]},
+    {"name":"100","members":["100","600","155","556","560","150"]},
+    {"name":"200","members":["200","700","255","557","570","250"]},
+    {"name":"300","members":["300","800","355","558","580","350"]},
+    {"name":"400","members":["400","900","455","559","590","450"]},
+    {"name":"366","members":["366","668","113","118","168","136"]},
+    {"name":"330","members":["335","330","588","880","380","358"]},
+    {"name":"110","members":["110","115","660","566","156","160"]},
+    {"name":"440","members":["445","440","599","990","490","459"]},
+    {"name":"220","members":["220","225","770","577","257","270"]},
+    {"name":"334","members":["339","334","889","488","348","389"]},
+    {"name":"399","members":["399","899","344","448","489","349"]},
+    {"name":"377","members":["778","377","228","223","237","278"]},
+    {"name":"477","members":["779","477","229","224","247","279"]},
+    {"name":"144","members":["446","144","699","199","149","469"]},
+    {"name":"177","members":["177","677","122","226","267","127"]},
+    {"name":"114","members":["119","114","669","466","146","169"]},
+    {"name":"133","members":["336","133","688","188","138","368"]},
+    {"name":"233","members":["337","233","788","288","238","378"]},
+    {"name":"266","members":["266","667","112","117","167","126"]},
+    {"name":"244","members":["447","244","799","299","249","479"]}
+  ];
+  const JODI_GROUPS = {
+    "11":["11","16","61","66"],"12":["12","17","21","26","62","67","71","76"],
+    "13":["13","18","31","36","63","68","81","86"],"14":["14","19","41","46","64","69","91","96"],
+    "15":["10","15","60","65","01","06","51","56"],"22":["22","27","72","77"],
+    "23":["23","28","32","37","73","78","82","87"],"24":["24","29","42","47","74","79","92","97"],
+    "25":["20","25","52","57","70","75","02","07"],"33":["33","38","83","88"],
+    "34":["34","39","43","48","84","89","93","98"],"35":["30","35","53","58","80","85","03","08"],
+    "44":["44","49","94","99"],"45":["40","45","54","59","90","95","04","09"],
+    "55":["00","05","50","55"]
+  };
   const DB_KEY = 'MATKA_CLEAN_PLATFORM_V1';
+  const $ = id => document.getElementById(id);
 
-  // ---------- CORE UTILITIES ----------
   const validPanna = v => { const s = String(v ?? '').trim(); return /^\d{3}$/.test(s) ? s : ''; };
   const pannaAnk = p => validPanna(p) ? ((+p[0] + +p[1] + +p[2]) % 10) : null;
   const digit = v => { if (v === undefined || v === null || v === '') return null; const n = parseInt(v, 10); return Number.isFinite(n) ? (((n % 10) + 10) % 10) : null; };
@@ -340,18 +385,27 @@ body{padding-bottom:82px}
     return m.workingDays.map(Number).includes(new Date(dateMs(k)).getDay());
   };
 
-  // ---------- CANONICAL STORE ----------
   let db = { markets: [], records: [] };
   function loadDb() {
     try {
       const raw = localStorage.getItem(DB_KEY);
       if (raw) {
         const x = JSON.parse(raw);
-        if (x && Array.isArray(x.markets) && Array.isArray(x.records)) db = x;
+        if (x && Array.isArray(x.markets) && Array.isArray(x.records)) { db = x; return; }
+      }
+      const legacy = localStorage.getItem('M_RECORD_FRESH_V1');
+      if (legacy) {
+        const lx = JSON.parse(legacy);
+        if (lx && Array.isArray(lx.markets) && Array.isArray(lx.records)) {
+          db = { markets: lx.markets, records: lx.records };
+          saveDb();
+        }
       }
     } catch (e) { console.error(e); }
   }
-  function saveDb() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+  function saveDb() {
+    try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { console.error(e); }
+  }
 
   function seedMarkets() {
     const list = [
@@ -380,16 +434,13 @@ body{padding-bottom:82px}
     if (!d || !m) throw new Error('Valid Date અને Market જરૂરી છે.');
     const op = validPanna(openPana), cp = validPanna(closePana);
     if (!op && !cp) throw new Error('ઓછામાં ઓછું એક 3-digit Panna જરૂરી છે.');
-
     const key = d + '__' + m.name;
     let rec = db.records.find(r => (r.date + '__' + r.marketName) === key);
     if (!rec) {
       rec = {
         id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
-        date: d, marketName: m.name,
-        openPana: '', openAnk: null, closePana: '', closeAnk: null,
-        jodi: '', total: null, difference: null,
-        openTime: m.openTime || '00:00', closeTime: m.closeTime || ''
+        date: d, marketName: m.name, openPana: '', openAnk: null, closePana: '', closeAnk: null,
+        jodi: '', total: null, difference: null, openTime: m.openTime || '00:00', closeTime: m.closeTime || ''
       };
       db.records.push(rec);
     }
@@ -407,7 +458,6 @@ body{padding-bottom:82px}
     return rec;
   }
 
-  // ---------- STATISTICAL ENGINE (WITH BUCKETED HISTOGRAM) ----------
   const activeMarkets = () => db.markets.filter(m => m.enabled !== false).sort((a,b) => timeMin(a.openTime) - timeMin(b.openTime));
   function orderedRecords(market = 'ALL_MERGED', limit = 'ALL') {
     const map = new Map(activeMarkets().map(m => [m.name, m]));
@@ -427,27 +477,14 @@ body{padding-bottom:82px}
       key: k, occ: [], count: 0, curDelay: n, maxDelay: 0, avgGap: 0,
       buckets: { b0_2: 0, b3_5: 0, b6_10: 0, b11p: 0 }
     }]));
-
-    events.forEach((ev, idx) => {
-      const matched = getItemKeys(ev);
-      matched.forEach(k => {
-        if (stats[k]) { stats[k].occ.push(idx); stats[k].count++; }
-      });
-    });
-
+    events.forEach((ev, idx) => { getItemKeys(ev).forEach(k => { if (stats[k]) { stats[k].occ.push(idx); stats[k].count++; } }); });
     Object.values(stats).forEach(s => {
       const o = s.occ;
       s.curDelay = o.length ? (n - 1 - o[o.length - 1]) : n;
-      const allGaps = o.length ? [o[0]] : [n];
-      const innerGaps = [];
+      const allGaps = o.length ? [o[0]] : [n], innerGaps = [];
       for (let i = 1; i < o.length; i++) {
-        const g = o[i] - o[i-1] - 1;
-        allGaps.push(g);
-        innerGaps.push(g);
-        if (g <= 2) s.buckets.b0_2++;
-        else if (g <= 5) s.buckets.b3_5++;
-        else if (g <= 10) s.buckets.b6_10++;
-        else s.buckets.b11p++;
+        const g = o[i] - o[i-1] - 1; allGaps.push(g); innerGaps.push(g);
+        if (g <= 2) s.buckets.b0_2++; else if (g <= 5) s.buckets.b3_5++; else if (g <= 10) s.buckets.b6_10++; else s.buckets.b11p++;
       }
       if (o.length) allGaps.push(n - 1 - o[o.length - 1]);
       s.maxDelay = Math.max(0, ...allGaps);
@@ -456,16 +493,24 @@ body{padding-bottom:82px}
     return Object.values(stats);
   }
 
-  // ---------- UI RENDERING ----------
-  const $ = id => document.getElementById(id);
   let activeMTab = 'DIGIT';
+  function switchPage(target) {
+    document.querySelectorAll('.bnav button[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === target));
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + target));
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    renderAll();
+  }
 
   function syncDropdowns() {
     const act = activeMarkets();
     const all = db.markets.slice().sort((a,b) => timeMin(a.openTime) - timeMin(b.openTime));
+    const prevLed = $('ledMarket').value, prevF = $('ledFilterMarket').value, prevMat = $('matMarket').value;
     $('ledMarket').innerHTML = all.map(m => `<option value="${m.name}">${m.openTime || '--:--'} • ${m.name}${m.enabled===false?' (OFF)':''}</option>`).join('');
     $('ledFilterMarket').innerHTML = `<option value="ALL">ALL MARKETS</option>` + all.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
     $('matMarket').innerHTML = `<option value="ALL_MERGED">ALL MARKETS (MERGED)</option>` + act.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+    if (all.some(m => m.name === prevLed)) $('ledMarket').value = prevLed;
+    if (all.some(m => m.name === prevF)) $('ledFilterMarket').value = prevF;
+    if (act.some(m => m.name === prevMat)) $('matMarket').value = prevMat;
   }
 
   function renderDashboard() {
@@ -482,21 +527,14 @@ body{padding-bottom:82px}
       <div class="cell hit"><b>${complete}</b><span>COMPLETE JODI</span></div>
       <div class="cell hot"><b>${openOnly}</b><span>OPEN PENDING</span></div>
     `;
-
     $('dashMarketCount').textContent = act.length + ' ACTIVE';
     $('dashTimeline').innerHTML = act.length ? act.map(m => {
       const r = todayRows.find(x => x.marketName === m.name);
       const st = r?.openPana && r?.closePana ? 'COMPLETE' : r?.openPana ? 'OPEN ONLY' : 'PENDING';
       const cls = st === 'COMPLETE' ? 'ok' : st === 'OPEN ONLY' ? 'warn' : '';
       return `<div class="rec-item">
-        <div>
-          <div style="font-size:12px;font-weight:950">${m.name}</div>
-          <div class="sub">OPEN ${m.openTime} • CLOSE ${m.closeTime}</div>
-        </div>
-        <div style="text-align:right">
-          <span class="pill ${cls}">${st}</span>
-          ${r?.jodi ? `<div style="font-size:12px;font-weight:950;margin-top:3px">JODI ${r.jodi}</div>` : ''}
-        </div>
+        <div><div style="font-size:12px;font-weight:950">${m.name}</div><div class="sub">OPEN ${m.openTime} • CLOSE ${m.closeTime}</div></div>
+        <div style="text-align:right"><span class="pill ${cls}">${st}</span>${r?.jodi ? `<div style="font-size:12px;font-weight:950;margin-top:3px">JODI ${r.jodi}</div>` : ''}</div>
       </div>`;
     }).join('') : `<div class="empty">કોઈ માર્કેટ ઉમેરેલ નથી. "+ DEFAULT MARKETS" પર ક્લિક કરો.</div>`;
 
@@ -505,16 +543,11 @@ body{padding-bottom:82px}
     const midnightCnt = act.filter(m => /^0[0-2]:[0-5]\d$/.test(m.closeTime || '')).length;
     $('healthBadge').textContent = dupes ? `⚠ ${dupes} DUPES` : '✓ HEALTHY';
     $('healthBadge').className = dupes ? 'pill err' : 'pill ok';
-    $('dashHealthDetails').innerHTML = `
-      • <b>Duplicate Date+Market Check:</b> ${dupes} duplicates<br>
-      • <b>Open-Only Records:</b> ${openOnly} records waiting for Close Panna<br>
-      • <b>Midnight-Cross Markets:</b> ${midnightCnt} markets configured
-    `;
+    $('dashHealthDetails').innerHTML = `• <b>Duplicate Check:</b> ${dupes}<br>• <b>Open-Only:</b> ${openOnly}<br>• <b>Midnight Markets:</b> ${midnightCnt}`;
   }
 
   function renderLedger() {
-    const fm = $('ledFilterMarket').value || 'ALL';
-    const fs = $('ledFilterStatus').value || 'ALL';
+    const fm = $('ledFilterMarket').value || 'ALL', fs = $('ledFilterStatus').value || 'ALL';
     const list = db.records.filter(r => {
       if (fm !== 'ALL' && r.marketName !== fm) return false;
       const isComp = digit(r.openAnk) !== null && digit(r.closeAnk) !== null;
@@ -528,37 +561,31 @@ body{padding-bottom:82px}
         <div>
           <div style="font-size:12px;font-weight:950">${r.marketName} <span class="sub">• ${r.date}</span></div>
           <div style="font-size:13px;font-weight:950;color:var(--primary);margin-top:2px">
-            ${r.openPana || '---'} <span style="color:#94a3b8">→</span> <span style="color:#be123c">${r.closePana || '---'}</span>
+            ${r.openPana || '---'} → <span style="color:#be123c">${r.closePana || '---'}</span>
             ${r.jodi ? `<span class="pill ok" style="margin-left:5px">J:${r.jodi} • T:${r.total} • D:${r.difference}</span>` : `<span class="pill warn" style="margin-left:5px">OPEN ONLY</span>`}
           </div>
         </div>
         <div style="display:flex;gap:5px">
-          <button class="btn soft" style="padding:6px 9px" data-edit="${r.id}">✏</button>
-          <button class="btn red" style="padding:6px 9px" data-del="${r.id}">🗑</button>
+          <button class="btn soft" type="button" style="padding:6px 9px" data-edit="${r.id}">✏</button>
+          <button class="btn red" type="button" style="padding:6px 9px" data-del="${r.id}">🗑</button>
         </div>
       </div>
     `).join('') : `<div class="empty">કોઈ રેકોર્ડ મળ્યો નથી.</div>`;
 
     $('ledList').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
-      const r = db.records.find(x => x.id === b.dataset.edit);
-      if (!r) return;
-      $('ledMarket').value = r.marketName;
-      $('ledDate').value = r.date;
-      $('ledOpen').value = r.openPana || '';
-      $('ledClose').value = r.closePana || '';
-      updateLedPreview();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const r = db.records.find(x => x.id === b.dataset.edit); if (!r) return;
+      $('ledMarket').value = r.marketName; $('ledDate').value = r.date;
+      $('ledOpen').value = r.openPana || ''; $('ledClose').value = r.closePana || '';
+      updateLedPreview(); window.scrollTo({ top: 0, behavior: 'smooth' });
     });
     $('ledList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
       if (!confirm('આ રેકોર્ડ ડિલીટ કરવો છે?')) return;
-      db.records = db.records.filter(x => x.id !== b.dataset.del);
-      saveDb(); renderAll();
+      db.records = db.records.filter(x => x.id !== b.dataset.del); saveDb(); renderAll();
     });
   }
 
   function updateLedPreview() {
-    const oa = pannaAnk(validPanna($('ledOpen').value));
-    const ca = pannaAnk(validPanna($('ledClose').value));
+    const oa = pannaAnk(validPanna($('ledOpen').value)), ca = pannaAnk(validPanna($('ledClose').value));
     $('ledOpenPrev').textContent = 'OPEN ANK: ' + (oa !== null ? oa : '—');
     const jodi = (oa !== null && ca !== null) ? `${oa}${ca}` : '—';
     const td = (oa !== null && ca !== null) ? `${(oa+ca)%10} / ${(ca-oa+10)%10}` : '—';
@@ -567,318 +594,139 @@ body{padding-bottom:82px}
 
   function histogramHtml(buckets) {
     const maxV = Math.max(1, buckets.b0_2, buckets.b3_5, buckets.b6_10, buckets.b11p);
-    const bar = (lbl, val) => {
-      const h = Math.max(14, Math.round((val / maxV) * 48));
-      return `<div class="hist-col" style="height:${h}px" title="Gap ${lbl}: ${val} hits"><span>${lbl}:${val}</span></div>`;
-    };
-    return `<div class="hist-bar">${bar('0-2', buckets.b0_2)}${bar('3-5', buckets.b3_5)}${bar('6-10', buckets.b6_10)}${bar('11+', buckets.b11p)}</div>`;
+    const bar = (lbl, val) => `<div class="hist-col" style="height:${Math.max(14, Math.round((val/maxV)*48))}px"><span>${lbl}:${val}</span></div>`;
+    return `<div class="hist-bar">${bar('0-2',buckets.b0_2)}${bar('3-5',buckets.b3_5)}${bar('6-10',buckets.b6_10)}${bar('11+',buckets.b11p)}</div>`;
   }
 
   function renderMatrix() {
-    const m = $('matMarket').value || 'ALL_MERGED';
-    const lim = $('matWindow').value || 'ALL';
-    const rows = orderedRecords(m, lim);
-    const box = $('matBody');
+    const m = $('matMarket').value || 'ALL_MERGED', lim = $('matWindow').value || 'ALL';
+    const rows = orderedRecords(m, lim), box = $('matBody');
     if (!rows.length) { box.innerHTML = `<div class="empty">આ પસંદગી માટે ડેટા ઉપલબ્ધ નથી.</div>`; return; }
-
     const digits10 = Array.from({length:10}, (_,i) => String(i));
 
     if (activeMTab === 'DIGIT') {
       const openStats = analyzeSeries(digits10, rows.filter(r => digit(r.openAnk) !== null), r => [String(digit(r.openAnk))]);
       const closeStats = analyzeSeries(digits10, rows.filter(r => digit(r.closeAnk) !== null), r => [String(digit(r.closeAnk))]);
-      const otcEvents = [];
-      rows.forEach(r => { if (digit(r.openAnk)!==null) otcEvents.push(String(digit(r.openAnk))); if (digit(r.closeAnk)!==null) otcEvents.push(String(digit(r.closeAnk))); });
-      const otcStats = analyzeSeries(digits10, otcEvents, d => [d]);
-
-      const aggBuckets = otcStats.reduce((acc, x) => ({
-        b0_2: acc.b0_2 + x.buckets.b0_2, b3_5: acc.b3_5 + x.buckets.b3_5,
-        b6_10: acc.b6_10 + x.buckets.b6_10, b11p: acc.b11p + x.buckets.b11p
-      }), { b0_2:0, b3_5:0, b6_10:0, b11p:0 });
-
-      const block = (title, list) => {
-        const sortedTop = list.slice().sort((a,b) => b.curDelay - a.curDelay).slice(0,3).map(x => x.key);
-        return `<div style="margin-bottom:14px">
-          <div class="sec-title" style="margin-bottom:6px">${title}</div>
-          <div class="mini-grid cols10">${list.map(x => `
-            <div class="cell ${sortedTop.includes(x.key)?'hot':x.curDelay===0?'hit':''}">
-              <b>${x.key}</b>
-              <span>Cur:${x.curDelay} • Max:${x.maxDelay}</span>
-              <span>Hits:${x.count} • Avg:${x.avgGap.toFixed(1)}</span>
-            </div>`).join('')}
-          </div>
-        </div>`;
-      };
-      box.innerHTML = block('OPEN DIGIT GAP MATRIX', openStats) + block('CLOSE DIGIT GAP MATRIX', closeStats) + block('OTC (OPEN + CLOSE) GAP MATRIX', otcStats)
-        + `<div class="sec-title">OVERALL DIGIT GAP DISTRIBUTION HISTOGRAM</div>${histogramHtml(aggBuckets)}`;
+      const otc = []; rows.forEach(r => { if (digit(r.openAnk)!==null) otc.push(String(digit(r.openAnk))); if (digit(r.closeAnk)!==null) otc.push(String(digit(r.closeAnk))); });
+      const otcStats = analyzeSeries(digits10, otc, d => [d]);
+      const agg = otcStats.reduce((a,x)=>({b0_2:a.b0_2+x.buckets.b0_2,b3_5:a.b3_5+x.buckets.b3_5,b6_10:a.b6_10+x.buckets.b6_10,b11p:a.b11p+x.buckets.b11p}),{b0_2:0,b3_5:0,b6_10:0,b11p:0});
+      const blk = (t,l) => { const top = l.slice().sort((a,b)=>b.curDelay-a.curDelay).slice(0,3).map(x=>x.key); return `<div style="margin-bottom:14px"><div class="sec-title" style="margin-bottom:6px">${t}</div><div class="mini-grid cols10">${l.map(x=>`<div class="cell ${top.includes(x.key)?'hot':x.curDelay===0?'hit':''}"><b>${x.key}</b><span>Cur:${x.curDelay} • Max:${x.maxDelay}</span><span>Hits:${x.count} • Avg:${x.avgGap.toFixed(1)}</span></div>`).join('')}</div></div>`; };
+      box.innerHTML = blk('OPEN DIGIT GAP', openStats) + blk('CLOSE DIGIT GAP', closeStats) + blk('OTC GAP', otcStats) + `<div class="sec-title">GAP HISTOGRAM</div>${histogramHtml(agg)}`;
     } else if (activeMTab === 'JODI100') {
-      const comp = rows.filter(r => digit(r.openAnk) !== null && digit(r.closeAnk) !== null);
-      const keys = Array.from({length:100}, (_,i) => String(i).padStart(2,'0'));
-      const list = analyzeSeries(keys, comp, r => [`${digit(r.openAnk)}${digit(r.closeAnk)}`]).sort((a,b) => b.curDelay - a.curDelay);
-      box.innerHTML = `<div class="sec-title" style="margin-bottom:8px">JODI 00–99 (SORTED BY CURRENT GAP • ${comp.length} GAMES)</div>
-        <div class="mini-grid cols10">${list.map((x,i) => `<div class="cell ${i<10?'hot':x.curDelay===0?'hit':''}"><b>${x.key}</b><span>D:${x.curDelay} • M:${x.maxDelay}</span><span>H:${x.count}</span></div>`).join('')}</div>`;
+      const comp = rows.filter(r => digit(r.openAnk)!==null && digit(r.closeAnk)!==null);
+      const list = analyzeSeries(Array.from({length:100},(_,i)=>String(i).padStart(2,'0')), comp, r=>[`${digit(r.openAnk)}${digit(r.closeAnk)}`]).sort((a,b)=>b.curDelay-a.curDelay);
+      box.innerHTML = `<div class="sec-title" style="margin-bottom:8px">JODI 00–99 (${comp.length} GAMES)</div><div class="mini-grid cols10">${list.map((x,i)=>`<div class="cell ${i<10?'hot':x.curDelay===0?'hit':''}"><b>${x.key}</b><span>D:${x.curDelay} • M:${x.maxDelay}</span><span>H:${x.count}</span></div>`).join('')}</div>`;
     } else if (activeMTab === 'FAMJODI') {
-      const comp = rows.filter(r => digit(r.openAnk) !== null && digit(r.closeAnk) !== null);
+      const comp = rows.filter(r => digit(r.openAnk)!==null && digit(r.closeAnk)!==null);
       const keys = Object.keys(JODI_GROUPS);
-      const list = analyzeSeries(keys, comp, r => {
-        const j = `${digit(r.openAnk)}${digit(r.closeAnk)}`;
-        return keys.filter(k => JODI_GROUPS[k].includes(j));
-      }).sort((a,b) => b.curDelay - a.curDelay);
-      box.innerHTML = `<div class="sec-title" style="margin-bottom:8px">15 JODI FAMILIES (GAP & BUCKETS)</div>
-        <div class="grid-3">${list.map((x,i) => `<div class="cell ${i<4?'hot':x.curDelay===0?'hit':''}" style="text-align:left;padding:10px">
-          <b>FAMILY ${x.key} • D:${x.curDelay}</b>
-          <span>Max:${x.maxDelay} • Avg:${x.avgGap.toFixed(1)} • Hits:${x.count}</span>
-          <span style="color:var(--primary);margin-top:4px">${JODI_GROUPS[x.key].join(' · ')}</span>
-        </div>`).join('')}</div>`;
+      const list = analyzeSeries(keys, comp, r => { const j = `${digit(r.openAnk)}${digit(r.closeAnk)}`; return keys.filter(k=>JODI_GROUPS[k].includes(j)); }).sort((a,b)=>b.curDelay-a.curDelay);
+      box.innerHTML = `<div class="sec-title" style="margin-bottom:8px">15 JODI FAMILIES</div><div class="grid-3">${list.map((x,i)=>`<div class="cell ${i<4?'hot':x.curDelay===0?'hit':''}" style="text-align:left;padding:10px"><b>FAMILY ${x.key} • D:${x.curDelay}</b><span>Max:${x.maxDelay} • Hits:${x.count}</span><span style="color:var(--primary);margin-top:4px">${JODI_GROUPS[x.key].join(' · ')}</span></div>`).join('')}</div>`;
     } else if (activeMTab === 'FAMPANNA') {
       const opRows = rows.filter(r => validPanna(r.openPana));
-      const keys = PANNA_GROUPS.map(g => g.name);
-      const gMap = Object.fromEntries(PANNA_GROUPS.map(g => [g.name, g.members]));
-      const list = analyzeSeries(keys, opRows, r => {
-        const p = validPanna(r.openPana);
-        return keys.filter(k => gMap[k].includes(p));
-      }).sort((a,b) => b.count - a.count || b.curDelay - a.curDelay);
-      box.innerHTML = `<div class="sec-title" style="margin-bottom:8px">35 PANNA FAMILIES (SORTED BY HISTORICAL FREQUENCY)</div>
-        <div class="grid-2">${list.map((x,i) => `<div class="cell ${i<10?'hit':''}" style="text-align:left;padding:10px">
-          <b>GROUP #${x.key} • HITS:${x.count} • D:${x.curDelay} (Max:${x.maxDelay})</b>
-          <span style="color:var(--primary);margin-top:4px">${gMap[x.key].join(' · ')}</span>
-        </div>`).join('')}</div>`;
+      const keys = PANNA_GROUPS.map(g=>g.name), gMap = Object.fromEntries(PANNA_GROUPS.map(g=>[g.name,g.members]));
+      const list = analyzeSeries(keys, opRows, r => { const p = validPanna(r.openPana); return keys.filter(k=>gMap[k].includes(p)); }).sort((a,b)=>b.count-a.count||b.curDelay-a.curDelay);
+      box.innerHTML = `<div class="sec-title" style="margin-bottom:8px">35 PANNA FAMILIES</div><div class="grid-2">${list.map((x,i)=>`<div class="cell ${i<10?'hit':''}" style="text-align:left;padding:10px"><b>GROUP #${x.key} • HITS:${x.count} • D:${x.curDelay}</b><span style="color:var(--primary);margin-top:4px">${gMap[x.key].join(' · ')}</span></div>`).join('')}</div>`;
     } else {
-      const comp = rows.filter(r => digit(r.openAnk) !== null && digit(r.closeAnk) !== null);
-      const parKeys = ['OO','OE','EO','EE'];
-      const parStats = analyzeSeries(parKeys, comp, r => [((digit(r.openAnk)%2?'O':'E') + (digit(r.closeAnk)%2?'O':'E'))]);
-      const totStats = analyzeSeries(digits10, comp, r => [String((digit(r.openAnk) + digit(r.closeAnk)) % 10)]);
-      const difStats = analyzeSeries(digits10, comp, r => [String((digit(r.closeAnk) - digit(r.openAnk) + 10) % 10)]);
-      box.innerHTML = `
-        <div class="sec-title" style="margin-bottom:6px">PARITY (ODD/EVEN) GAP MATRIX</div>
-        <div class="grid-4" style="margin-bottom:14px">${parStats.map(x => `<div class="cell"><b>${x.key}</b><span>Cur:${x.curDelay} • Max:${x.maxDelay}</span><span>Hits:${x.count} (${comp.length?((x.count/comp.length)*100).toFixed(1):0}%)</span></div>`).join('')}</div>
-        <div class="sec-title" style="margin-bottom:6px">TOTAL DIGIT (OPEN + CLOSE % 10)</div>
-        <div class="mini-grid cols10" style="margin-bottom:14px">${totStats.map(x => `<div class="cell"><b>${x.key}</b><span>D:${x.curDelay} • M:${x.maxDelay}</span><span>H:${x.count}</span></div>`).join('')}</div>
-        <div class="sec-title" style="margin-bottom:6px">DIFFERENCE DIGIT (CLOSE - OPEN % 10)</div>
-        <div class="mini-grid cols10">${difStats.map(x => `<div class="cell"><b>${x.key}</b><span>D:${x.curDelay} • M:${x.maxDelay}</span><span>H:${x.count}</span></div>`).join('')}</div>
-      `;
+      const comp = rows.filter(r => digit(r.openAnk)!==null && digit(r.closeAnk)!==null);
+      const par = analyzeSeries(['OO','OE','EO','EE'], comp, r=>[((digit(r.openAnk)%2?'O':'E')+(digit(r.closeAnk)%2?'O':'E'))]);
+      const tot = analyzeSeries(digits10, comp, r=>[String((digit(r.openAnk)+digit(r.closeAnk))%10)]);
+      const dif = analyzeSeries(digits10, comp, r=>[String((digit(r.closeAnk)-digit(r.openAnk)+10)%10)]);
+      box.innerHTML = `<div class="sec-title" style="margin-bottom:6px">PARITY</div><div class="grid-4" style="margin-bottom:14px">${par.map(x=>`<div class="cell"><b>${x.key}</b><span>D:${x.curDelay} • M:${x.maxDelay}</span><span>H:${x.count}</span></div>`).join('')}</div><div class="sec-title" style="margin-bottom:6px">TOTAL</div><div class="mini-grid cols10" style="margin-bottom:14px">${tot.map(x=>`<div class="cell"><b>${x.key}</b><span>D:${x.curDelay} • H:${x.count}</span></div>`).join('')}</div><div class="sec-title" style="margin-bottom:6px">DIFFERENCE</div><div class="mini-grid cols10">${dif.map(x=>`<div class="cell"><b>${x.key}</b><span>D:${x.curDelay} • H:${x.count}</span></div>`).join('')}</div>`;
     }
   }
 
-  // ---------- RECONCILE / DIFF ENGINE ----------
   let pendingDiffRows = [];
   $('btnRunDiff').onclick = () => {
-    const lines = $('csvText').value.trim().split(/
-?
-/).filter(Boolean);
+    const lines = $('csvText').value.trim().split(/\r?\n/).filter(Boolean);
     pendingDiffRows = [];
-    if (lines.length < 2) { $('diffReportBox').innerHTML = `<div class="pill err">Header અને ઓછામાં ઓછી 1 data row જરૂરી છે.</div>`; return; }
-
-    let newCnt = 0, modCnt = 0, sameCnt = 0, errCnt = 0;
-    const htmlRows = [];
-    lines.slice(1).forEach((ln, idx) => {
-      const [dRaw, mRaw, opRaw, cpRaw] = ln.split(',').map(s => (s || '').trim());
-      const d = normalizeDate(dRaw);
-      const m = db.markets.find(x => x.name.toLowerCase() === (mRaw || '').toLowerCase());
+    if (lines.length < 2) { $('diffReportBox').innerHTML = `<div class="pill err">Header અને 1 row જરૂરી છે.</div>`; return; }
+    let newCnt=0,modCnt=0,sameCnt=0,errCnt=0;
+    const htmlRows = lines.slice(1).map((ln,idx) => {
+      const [dRaw,mRaw,opRaw,cpRaw] = ln.split(',').map(s=>(s||'').trim());
+      const d = normalizeDate(dRaw), m = db.markets.find(x=>x.name.toLowerCase()===(mRaw||'').toLowerCase());
       const op = validPanna(opRaw), cp = validPanna(cpRaw);
-      if (!d || !m || (!op && !cp)) {
-        errCnt++;
-        htmlRows.push(`<div class="rec-item" style="padding:6px 9px;margin-bottom:4px"><span class="sub" style="color:var(--red)">Row #${idx+2}: Invalid (${dRaw} | ${mRaw})</span><span class="pill err">INVALID</span></div>`);
-        return;
-      }
-      const existing = db.records.find(r => r.date === d && r.marketName === m.name);
-      let status = 'NEW', badge = 'ok', diffDesc = `${op||'---'} → ${cp||'---'}`;
-      if (existing) {
-        const nextOp = op || existing.openPana;
-        const nextCp = cp || existing.closePana;
-        if (nextOp === existing.openPana && nextCp === existing.closePana) {
-          status = 'UNCHANGED'; badge = ''; sameCnt++;
-        } else {
-          status = 'CONFLICT / UPDATE'; badge = 'warn'; modCnt++;
-          diffDesc = `[${existing.openPana||'---'}→${existing.closePana||'---'}] ➔ [${nextOp||'---'}→${nextCp||'---'}]`;
-        }
-      } else {
-        newCnt++;
-      }
-      if (status !== 'UNCHANGED') pendingDiffRows.push({ date: d, marketName: m.name, openPana: op, closePana: cp });
-      htmlRows.push(`<div class="rec-item" style="padding:6px 9px;margin-bottom:4px"><span class="sub" style="color:var(--text)">#${idx+2} • ${d} • ${m.name} • ${diffDesc}</span><span class="pill ${badge}">${status}</span></div>`);
+      if (!d||!m||(!op&&!cp)) { errCnt++; return `<div class="rec-item" style="padding:6px 9px;margin-bottom:4px"><span class="sub" style="color:var(--red)">#${idx+2} Invalid</span><span class="pill err">INVALID</span></div>`; }
+      const ex = db.records.find(r=>r.date===d&&r.marketName===m.name);
+      let status='NEW',badge='ok',desc=`${op||'---'} → ${cp||'---'}`;
+      if (ex) {
+        const nOp=op||ex.openPana, nCp=cp||ex.closePana;
+        if (nOp===ex.openPana&&nCp===ex.closePana){status='UNCHANGED';badge='';sameCnt++;}
+        else {status='CONFLICT/UPDATE';badge='warn';modCnt++;desc=`[${ex.openPana||'---'}→${ex.closePana||'---'}] ➔ [${nOp||'---'}→${nCp||'---'}]`;}
+      } else newCnt++;
+      if (status!=='UNCHANGED') pendingDiffRows.push({date:d,marketName:m.name,openPana:op,closePana:cp});
+      return `<div class="rec-item" style="padding:6px 9px;margin-bottom:4px"><span class="sub" style="color:var(--text)">#${idx+2} • ${d} • ${m.name} • ${desc}</span><span class="pill ${badge}">${status}</span></div>`;
     });
-
-    $('diffReportBox').innerHTML = `
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-        <span class="pill ok">NEW: ${newCnt}</span>
-        <span class="pill warn">MODIFIED: ${modCnt}</span>
-        <span class="pill">UNCHANGED: ${sameCnt}</span>
-        <span class="pill err">INVALID: ${errCnt}</span>
-      </div>
-      ${htmlRows.join('')}
-    `;
+    $('diffReportBox').innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="pill ok">NEW:${newCnt}</span><span class="pill warn">MOD:${modCnt}</span><span class="pill">SAME:${sameCnt}</span><span class="pill err">ERR:${errCnt}</span></div>` + htmlRows.join('');
     $('btnApplyDiff').disabled = pendingDiffRows.length === 0;
   };
-
   $('btnApplyDiff').onclick = () => {
-    if (!pendingDiffRows.length) return;
-    pendingDiffRows.forEach(r => upsertRecord(r));
-    $('diffReportBox').innerHTML = `<div class="pill ok">✓ ${pendingDiffRows.length} records reconciled & saved!</div>`;
-    pendingDiffRows = [];
-    $('btnApplyDiff').disabled = true;
-    renderAll();
+    pendingDiffRows.forEach(upsertRecord); pendingDiffRows = []; $('btnApplyDiff').disabled = true;
+    $('diffReportBox').innerHTML = `<div class="pill ok">✓ Saved!</div>`; renderAll();
   };
 
-  // ---------- READ-ONLY SNAPSHOT ----------
-  $('btnSnapShare').onclick = () => {
-    const m = $('matMarket').value || 'ALL_MERGED';
-    const rows = orderedRecords(m, 'ALL');
-    const comp = rows.filter(r => digit(r.openAnk) !== null && digit(r.closeAnk) !== null);
-    const digits10 = Array.from({length:10}, (_,i) => String(i));
-    const otc = []; rows.forEach(r => { if(digit(r.openAnk)!==null)otc.push(String(digit(r.openAnk))); if(digit(r.closeAnk)!==null)otc.push(String(digit(r.closeAnk))); });
-    const topDigs = analyzeSeries(digits10, otc, d => [d]).sort((a,b) => b.curDelay - a.curDelay).slice(0,4).map(x => `${x.key}(D:${x.curDelay})`).join(', ');
-    const last5 = comp.slice(-5).map(r => `${r.date.slice(5)} ${r.marketName}: ${r.openPana}-${r.jodi}-${r.closePana}`).join('\\n');
-
-    $('snapText').textContent =
-`📊 MATKA CHART SUMMARY (${todayKey()})
-Scope: ${m}
-Total Games: ${rows.length} (Complete: ${comp.length})
-Top Overdue OTC Digits: ${topDigs || 'N/A'}
---- Recent Completed ---
-${last5 || 'No completed records'}`;
-    $('snapModal').classList.add('show');
-  };
-  $('btnCloseSnap').onclick = () => $('snapModal').classList.remove('show');
-  $('btnCopySnap').onclick = async () => {
-    try { await navigator.clipboard.writeText($('snapText').textContent); alert('✓ Summary copied!'); }
-    catch (e) { alert('Copy manually from the box.'); }
-  };
-
-  // ---------- MARKET MODAL & EVENTS ----------
   function renderMktList() {
-    const list = db.markets.slice().sort((a,b) => timeMin(a.openTime) - timeMin(b.openTime));
-    $('mktList').innerHTML = list.map(m => `
-      <div class="rec-item">
-        <div>
-          <div style="font-size:12px;font-weight:950">${m.name} ${m.enabled===false?'<span class="pill err">OFF</span>':'<span class="pill ok">ON</span>'}</div>
-          <div class="sub">${m.openTime} → ${m.closeTime} • ${(m.workingDays||[]).length}/7 days</div>
-        </div>
-        <div style="display:flex;gap:5px">
-          <button class="btn soft" style="padding:6px 9px" data-em="${m.id}">✏</button>
-          <button class="btn red" style="padding:6px 9px" data-dm="${m.id}">🗑</button>
-        </div>
-      </div>
-    `).join('');
-    $('mktList').querySelectorAll('[data-em]').forEach(b => b.onclick = () => {
-      const m = db.markets.find(x => x.id === b.dataset.em);
-      if (!m) return;
-      $('mktEditId').value = m.id; $('mktName').value = m.name;
-      $('mktOpen').value = m.openTime; $('mktClose').value = m.closeTime;
-      $('mktEnabled').checked = m.enabled !== false;
-      document.querySelectorAll('.mktDay').forEach(cb => cb.checked = (m.workingDays||[]).map(Number).includes(Number(cb.value)));
-    });
-    $('mktList').querySelectorAll('[data-dm]').forEach(b => b.onclick = () => {
-      if (!confirm('Delete this market?')) return;
-      db.markets = db.markets.filter(x => x.id !== b.dataset.dm);
-      saveDb(); renderMktList(); renderAll();
-    });
+    const list = db.markets.slice().sort((a,b)=>timeMin(a.openTime)-timeMin(b.openTime));
+    $('mktList').innerHTML = list.map(m=>`<div class="rec-item"><div><div style="font-size:12px;font-weight:950">${m.name} ${m.enabled===false?'<span class="pill err">OFF</span>':'<span class="pill ok">ON</span>'}</div><div class="sub">${m.openTime} → ${m.closeTime}</div></div><div style="display:flex;gap:5px"><button class="btn soft" type="button" style="padding:6px 9px" data-em="${m.id}">✏</button><button class="btn red" type="button" style="padding:6px 9px" data-dm="${m.id}">🗑</button></div></div>`).join('');
+    $('mktList').querySelectorAll('[data-em]').forEach(b=>b.onclick=()=>{const m=db.markets.find(x=>x.id===b.dataset.em);if(!m)return;$('mktEditId').value=m.id;$('mktName').value=m.name;$('mktOpen').value=m.openTime;$('mktClose').value=m.closeTime;$('mktEnabled').checked=m.enabled!==false;document.querySelectorAll('.mktDay').forEach(cb=>cb.checked=(m.workingDays||[]).map(Number).includes(Number(cb.value)));});
+    $('mktList').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{if(!confirm('Delete?'))return;db.markets=db.markets.filter(x=>x.id!==b.dataset.dm);saveDb();renderMktList();renderAll();});
   }
+
+  document.querySelector('.bnav').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-nav]');
+    if (btn) switchPage(btn.dataset.nav);
+  });
+  $('matTabs').addEventListener('click', e => {
+    const tab = e.target.closest('.tab[data-mtab]');
+    if (!tab) return;
+    activeMTab = tab.dataset.mtab;
+    $('matTabs').querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===tab));
+    renderMatrix();
+  });
 
   $('btnOpenMarkets').onclick = () => { renderMktList(); $('mktModal').classList.add('show'); };
   $('btnCloseMktModal').onclick = () => $('mktModal').classList.remove('show');
-  $('btnClearMktForm').onclick = () => { $('mktEditId').value = ''; $('mktName').value = ''; };
+  $('btnClearMktForm').onclick = () => { $('mktEditId').value=''; $('mktName').value=''; };
   $('btnSaveMkt').onclick = () => {
-    const name = $('mktName').value.trim().toUpperCase();
-    if (!name) return alert('Market Name લખો.');
-    const openTime = $('mktOpen').value || '00:00', closeTime = $('mktClose').value || '23:59';
-    const enabled = $('mktEnabled').checked;
-    const workingDays = [...document.querySelectorAll('.mktDay:checked')].map(c => Number(c.value));
+    const name = $('mktName').value.trim().toUpperCase(); if (!name) return alert('Market Name લખો.');
+    const openTime = $('mktOpen').value||'00:00', closeTime = $('mktClose').value||'23:59', enabled = $('mktEnabled').checked;
+    const workingDays = [...document.querySelectorAll('.mktDay:checked')].map(c=>Number(c.value));
     const id = $('mktEditId').value;
-    if (id) {
-      const m = db.markets.find(x => x.id === id);
-      if (m) Object.assign(m, { name, openTime, closeTime, enabled, workingDays });
-    } else {
-      if (db.markets.some(x => x.name === name)) return alert('Market already exists.');
-      db.markets.push({ id: 'm_' + Date.now(), name, openTime, closeTime, enabled, workingDays });
-    }
+    if (id) { const m = db.markets.find(x=>x.id===id); if (m) Object.assign(m,{name,openTime,closeTime,enabled,workingDays}); }
+    else { if (db.markets.some(x=>x.name===name)) return alert('Already exists.'); db.markets.push({id:'m_'+Date.now(),name,openTime,closeTime,enabled,workingDays}); }
     saveDb(); $('btnClearMktForm').click(); renderMktList(); renderAll();
   };
 
-  // Ledger events
+  $('btnSnapShare').onclick = () => {
+    const m = $('matMarket').value||'ALL_MERGED', rows = orderedRecords(m,'ALL');
+    const comp = rows.filter(r=>digit(r.openAnk)!==null&&digit(r.closeAnk)!==null);
+    const otc = []; rows.forEach(r=>{if(digit(r.openAnk)!==null)otc.push(String(digit(r.openAnk)));if(digit(r.closeAnk)!==null)otc.push(String(digit(r.closeAnk)));});
+    const topDigs = analyzeSeries(Array.from({length:10},(_,i)=>String(i)),otc,d=>[d]).sort((a,b)=>b.curDelay-a.curDelay).slice(0,4).map(x=>`${x.key}(D:${x.curDelay})`).join(', ');
+    $('snapText').textContent = `📊 MATKA SNAPSHOT (${todayKey()})\nScope: ${m} | Games: ${rows.length} (Complete: ${comp.length})\nTop OTC Gap: ${topDigs||'N/A'}`;
+    $('snapModal').classList.add('show');
+  };
+  $('btnCloseSnap').onclick = () => $('snapModal').classList.remove('show');
+  $('btnCopySnap').onclick = async () => { try{await navigator.clipboard.writeText($('snapText').textContent);alert('✓ Copied!');}catch(_){alert('Copy manually.');} };
+
   $('ledOpen').oninput = e => { e.target.value = e.target.value.replace(/\D/g,'').slice(0,3); updateLedPreview(); };
   $('ledClose').oninput = e => { e.target.value = e.target.value.replace(/\D/g,'').slice(0,3); updateLedPreview(); };
-  $('btnSaveOpen').onclick = () => {
-    try {
-      const r = upsertRecord({ date: $('ledDate').value, marketName: $('ledMarket').value, openPana: $('ledOpen').value });
-      $('ledOpen').value = ''; updateLedPreview();
-      $('ledMsg').textContent = `✓ OPEN SAVED: ${r.marketName} (${r.date}) → ${r.openPana}`;
-      $('ledMsg').style.color = 'var(--green)'; renderAll();
-    } catch (e) { $('ledMsg').textContent = '✕ ' + e.message; $('ledMsg').style.color = 'var(--red)'; }
-  };
-  $('btnSaveClose').onclick = () => {
-    try {
-      const r = upsertRecord({ date: $('ledDate').value, marketName: $('ledMarket').value, closePana: $('ledClose').value });
-      $('ledClose').value = ''; updateLedPreview();
-      $('ledMsg').textContent = `✓ CLOSE SAVED: ${r.marketName} (${r.date}) → ${r.closePana}`;
-      $('ledMsg').style.color = 'var(--green)'; renderAll();
-    } catch (e) { $('ledMsg').textContent = '✕ ' + e.message; $('ledMsg').style.color = 'var(--red)'; }
-  };
+  $('btnSaveOpen').onclick = () => { try{const r=upsertRecord({date:$('ledDate').value,marketName:$('ledMarket').value,openPana:$('ledOpen').value});$('ledOpen').value='';updateLedPreview();$('ledMsg').textContent=`✓ OPEN SAVED: ${r.marketName} → ${r.openPana}`;$('ledMsg').style.color='var(--green)';renderAll();}catch(e){$('ledMsg').textContent='✕ '+e.message;$('ledMsg').style.color='var(--red)';} };
+  $('btnSaveClose').onclick = () => { try{const r=upsertRecord({date:$('ledDate').value,marketName:$('ledMarket').value,closePana:$('ledClose').value});$('ledClose').value='';updateLedPreview();$('ledMsg').textContent=`✓ CLOSE SAVED: ${r.marketName} → ${r.closePana}`;$('ledMsg').style.color='var(--green)';renderAll();}catch(e){$('ledMsg').textContent='✕ '+e.message;$('ledMsg').style.color='var(--red)';} };
 
-  // Navigation & Filters
-  document.querySelectorAll('[data-nav]').forEach(btn => btn.onclick = () => {
-    const t = btn.dataset.nav;
-    document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b === btn));
-    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + t));
-    renderAll();
-  });
-  $('matTabs').querySelectorAll('.tab').forEach(t => t.onclick = () => {
-    activeMTab = t.dataset.mtab;
-    $('matTabs').querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
-    renderMatrix();
-  });
-  $('matMarket').onchange = renderMatrix;
-  $('matWindow').onchange = renderMatrix;
-  $('ledFilterMarket').onchange = renderLedger;
-  $('ledFilterStatus').onchange = renderLedger;
-  $('btnSeedMarkets').onclick = () => { const n = seedMarkets(); renderAll(); alert(n ? `✓ ${n} markets added.` : 'Default markets already exist.'); };
+  $('matMarket').onchange = renderMatrix; $('matWindow').onchange = renderMatrix;
+  $('ledFilterMarket').onchange = renderLedger; $('ledFilterStatus').onchange = renderLedger;
+  $('btnSeedMarkets').onclick = () => { const n = seedMarkets(); renderAll(); alert(n?`✓ ${n} markets added.`:'Already seeded.'); };
 
-  // CSV / JSON Export & Import
-  const exportJson = () => {
-    const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), ...db }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Matka-Platform-Backup-' + todayKey() + '.json'; a.click();
-  };
-  $('btnExportJson').onclick = exportJson;
-  $('btnQuickBackup').onclick = exportJson;
+  const exportJson = () => { const b=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),...db},null,2)],{type:'application/json'}); const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Matka-Backup-'+todayKey()+'.json';a.click(); };
+  $('btnExportJson').onclick = exportJson; $('btnQuickBackup').onclick = exportJson;
   $('btnImportJson').onclick = () => $('jsonFileInput').click();
-  $('jsonFileInput').onchange = async e => {
-    const f = e.target.files?.[0]; if (!f) return;
-    try {
-      const data = JSON.parse(await f.text());
-      if (!Array.isArray(data.markets) || !Array.isArray(data.records)) throw new Error('Invalid JSON');
-      db = { markets: data.markets, records: data.records }; saveDb(); renderAll(); alert('✓ Backup restored!');
-    } catch (err) { alert('ERROR: ' + err.message); }
-    e.target.value = '';
-  };
-  $('btnExportCsv').onclick = () => {
-    const rows = ['Date,Market,OpenPanna,OpenAnk,ClosePanna,CloseAnk,Jodi,Total,Difference'];
-    orderedRecords('ALL_MERGED', 'ALL').forEach(r => {
-      rows.push([r.date, r.marketName, r.openPana, r.openAnk??'', r.closePana, r.closeAnk??'', r.jodi, r.total??'', r.difference??''].join(','));
-    });
-    const blob = new Blob([rows.join('\\n')], { type: 'text/csv' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'matka-records-' + todayKey() + '.csv'; a.click();
-  };
-  $('btnCsvTpl').onclick = () => {
-    const blob = new Blob(['Date,Market,OpenPanna,ClosePanna
-2026-12-21,KALYAN,128,340
-'], { type: 'text/csv' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'template.csv'; a.click();
-  };
+  $('jsonFileInput').onchange = async e => { const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.markets)||!Array.isArray(d.records))throw new Error('Invalid JSON');db={markets:d.markets,records:d.records};saveDb();renderAll();alert('✓ Restored!');}catch(err){alert('ERROR: '+err.message);}e.target.value=''; };
+  $('btnExportCsv').onclick = () => { const rows=['Date,Market,OpenPanna,OpenAnk,ClosePanna,CloseAnk,Jodi,Total,Difference'];orderedRecords('ALL_MERGED','ALL').forEach(r=>rows.push([r.date,r.marketName,r.openPana,r.openAnk??'',r.closePana,r.closeAnk??'',r.jodi,r.total??'',r.difference??''].join(',')));const b=new Blob([rows.join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='matka-'+todayKey()+'.csv';a.click(); };
+  $('btnCsvTpl').onclick = () => { const b=new Blob(['Date,Market,OpenPanna,ClosePanna\n2026-12-21,KALYAN,128,340\n'],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='template.csv';a.click(); };
   $('btnCsvFilePick').onclick = () => $('csvFileInput').click();
-  $('csvFileInput').onchange = async e => {
-    const f = e.target.files?.[0]; if (!f) return;
-    $('csvText').value = await f.text(); $('btnRunDiff').click(); e.target.value = '';
-  };
-  $('btnClearDb').onclick = () => {
-    if (!confirm('બધો ડેટા ડિલીટ કરવો છે?')) return;
-    db = { markets: [], records: [] }; saveDb(); renderAll();
-  };
+  $('csvFileInput').onchange = async e => { const f=e.target.files?.[0];if(!f)return;$('csvText').value=await f.text();$('btnRunDiff').click();e.target.value=''; };
+  $('btnClearDb').onclick = () => { if(!confirm('બધો ડેટા ડિલીટ કરવો છે?'))return;db={markets:[],records:[]};saveDb();renderAll(); };
 
-  function renderAll() {
-    syncDropdowns();
-    renderDashboard();
-    renderLedger();
-    renderMatrix();
-  }
+  function renderAll() { syncDropdowns(); renderDashboard(); renderLedger(); renderMatrix(); }
 
   try {
     loadDb();
@@ -886,8 +734,8 @@ ${last5 || 'No completed records'}`;
     $('ledDate').value = todayKey();
     renderAll();
   } catch (err) {
-    console.error('Init error:', err);
-    $('dashHealthDetails').innerHTML = '<span style="color:#dc2626;font-weight:900">Init Error: ' + String(err.message || err) + '</span>';
+    console.error(err);
+    $('dashHealthDetails').innerHTML = '<span style="color:#dc2626;font-weight:900">Error: ' + String(err.message||err) + '</span>';
   }
 })();
 </script>
