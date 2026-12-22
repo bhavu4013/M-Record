@@ -51,9 +51,6 @@ body{padding-bottom:84px}
 .tab{border:1px solid var(--border);background:#fff;color:#475569;border-radius:10px;padding:8px 11px;font-size:10px;font-weight:900;white-space:nowrap;cursor:pointer}
 .tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
 .rec-item{border:1px solid var(--border);border-radius:12px;padding:10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.hist-bar{display:flex;gap:4px;align-items:flex-end;height:54px;margin-top:8px}
-.hist-col{flex:1;background:var(--primary-soft);border:1px solid #c7d2fe;border-radius:6px 6px 0 0;min-height:14px;display:flex;align-items:flex-end;justify-content:center}
-.hist-col span{font-size:8px;font-weight:950;color:var(--primary);padding-bottom:2px}
 .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff}
 table{width:100%;border-collapse:collapse;font-size:11px}
 th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
@@ -66,9 +63,6 @@ th{background:#f8fafc;font-size:10px;font-weight:950;color:#334155}
 .d-tag{font-size:8px;font-weight:900;color:var(--muted);margin-top:4px}
 .cond-box{border:1.5px solid #c7d2fe;background:var(--primary-soft);border-radius:14px;padding:12px}
 .cond-big{font-size:20px;font-weight:950;color:#312e81;margin:4px 0}
-.close-box{border:1.5px solid #10b981;background:var(--green-soft);border-radius:14px;padding:12px}
-.c-card{background:#fff;border:1.5px solid #6ee7b7;border-radius:12px;padding:9px 6px;text-align:center}
-.c-num{font-size:22px;font-weight:950;color:#065f46}
 .pf-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .pf-chip{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:950;border:1px solid}
 .pf-p{background:#dcfce7;border-color:#86efac;color:#15803d}
@@ -315,6 +309,7 @@ th{background:#f8fafc;font-size:10px;font-weight:950;color:#334155}
 (function(){
   const PANNA_GROUPS = [{"name": "222", "members": ["777", "222", "227", "277"]}, {"name": "444", "members": ["444", "999", "499", "449"]}, {"name": "666", "members": ["111", "666", "166", "116"]}, {"name": "888", "members": ["888", "333", "338", "388"]}, {"name": "000", "members": ["555", "000", "500", "550"]}, {"name": "123", "members": ["128", "123", "678", "178", "236", "367", "137", "268"]}, {"name": "345", "members": ["345", "890", "390", "340", "480", "458", "589", "359"]}, {"name": "567", "members": ["157", "567", "120", "260", "670", "170", "256", "125"]}, {"name": "789", "members": ["789", "234", "248", "478", "239", "289", "347", "379"]}, {"name": "456", "members": ["456", "145", "140", "190", "690", "460", "159", "569"]}, {"name": "470", "members": ["470", "240", "290", "790", "245", "259", "579", "457"]}, {"name": "246", "members": ["246", "269", "129", "124", "147", "179", "679", "467"]}, {"name": "369", "members": ["346", "369", "148", "134", "139", "189", "689", "468"]}, {"name": "130", "members": ["130", "180", "680", "360", "356", "568", "158", "135"]}, {"name": "230", "members": ["230", "280", "780", "370", "258", "235", "357", "578"]}, {"name": "100", "members": ["100", "600", "155", "556", "560", "150"]}, {"name": "200", "members": ["200", "700", "255", "557", "570", "250"]}, {"name": "300", "members": ["300", "800", "355", "558", "580", "350"]}, {"name": "400", "members": ["400", "900", "455", "559", "590", "450"]}, {"name": "366", "members": ["366", "668", "113", "118", "168", "136"]}, {"name": "330", "members": ["335", "330", "588", "880", "380", "358"]}, {"name": "110", "members": ["110", "115", "660", "566", "156", "160"]}, {"name": "440", "members": ["445", "440", "599", "990", "490", "459"]}, {"name": "220", "members": ["220", "225", "770", "577", "257", "270"]}, {"name": "334", "members": ["339", "334", "889", "488", "348", "389"]}, {"name": "399", "members": ["399", "899", "344", "448", "489", "349"]}, {"name": "377", "members": ["778", "377", "228", "223", "237", "278"]}, {"name": "477", "members": ["779", "477", "229", "224", "247", "279"]}, {"name": "144", "members": ["446", "144", "699", "199", "149", "469"]}, {"name": "177", "members": ["177", "677", "122", "226", "267", "127"]}, {"name": "114", "members": ["119", "114", "669", "466", "146", "169"]}, {"name": "133", "members": ["336", "133", "688", "188", "138", "368"]}, {"name": "233", "members": ["337", "233", "788", "288", "238", "378"]}, {"name": "266", "members": ["266", "667", "112", "117", "167", "126"]}, {"name": "244", "members": ["447", "244", "799", "299", "249", "479"]}];
   const JODI_GROUPS = {"11": ["11", "16", "61", "66"], "12": ["12", "17", "21", "26", "62", "67", "71", "76"], "13": ["13", "18", "31", "36", "63", "68", "81", "86"], "14": ["14", "19", "41", "46", "64", "69", "91", "96"], "15": ["10", "15", "60", "65", "01", "06", "51", "56"], "22": ["22", "27", "72", "77"], "23": ["23", "28", "32", "37", "73", "78", "82", "87"], "24": ["24", "29", "42", "47", "74", "79", "92", "97"], "25": ["20", "25", "52", "57", "70", "75", "02", "07"], "33": ["33", "38", "83", "88"], "34": ["34", "39", "43", "48", "84", "89", "93", "98"], "35": ["30", "35", "53", "58", "80", "85", "03", "08"], "44": ["44", "49", "94", "99"], "45": ["40", "45", "54", "59", "90", "95", "04", "09"], "55": ["00", "05", "50", "55"]};
+  const DEFAULT_FETCH_URL = "https://script.google.com/macros/s/AKfycbxL_siCB_lu31gzfMcxKHWRclTh0I76-liybBOrKfyDFUX6BxTwwPLQKh9cZC85ugGsog/exec";
   const DB_KEY = 'MATKA_CLEAN_PLATFORM_V1';
   const FETCH_URL_KEY = 'MATKA_AUTO_FETCH_URL_V1';
   const $ = id => document.getElementById(id);
@@ -352,41 +347,6 @@ th{background:#f8fafc;font-size:10px;font-weight:950;color:#334155}
     } catch (e) { console.error(e); }
   }
   function saveDb() { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { console.error(e); } }
-
-  async function syncFromOldIndexedDB(manual = false) {
-    if (!window.indexedDB) { if (manual && $('syncBanner')) $('syncBanner').textContent = 'IndexedDB unavailable.'; return 0; }
-    try {
-      const dbNames = ['MatkaAnalysisLocalDB'];
-      if (typeof indexedDB.databases === 'function') { try { const dbs = await indexedDB.databases(); dbs.forEach(d => { if (d && d.name && !dbNames.includes(d.name)) dbNames.push(d.name); }); } catch (_) {} }
-      let oldMarkets = [], oldRecords = [];
-      for (const dbName of dbNames) {
-        try {
-          const idb = await new Promise((resolve, reject) => { const req = indexedDB.open(dbName); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
-          const storeNames = Array.from(idb.objectStoreNames);
-          const readStore = name => new Promise(resolve => { if (!storeNames.includes(name)) return resolve([]); const tx = idb.transaction(name, 'readonly'); const req = tx.objectStore(name).getAll(); req.onsuccess = () => resolve(req.result || []); req.onerror = () => resolve([]); });
-          const [ms, rs] = await Promise.all([readStore('markets'), readStore('matka_records')]);
-          oldMarkets = oldMarkets.concat(ms); oldRecords = oldRecords.concat(rs); idb.close();
-        } catch (_) {}
-      }
-      let addedM = 0, addedR = 0;
-      oldMarkets.forEach(m => { if (m && m.name && !db.markets.some(x => normName(x.name) === normName(m.name))) { db.markets.push({ id: m.id || ('m_' + Math.random().toString(36).slice(2,9)), name: normName(m.name), openTime: m.openTime || '00:00', closeTime: m.closeTime || '23:59', workingDays: Array.isArray(m.workingDays) ? m.workingDays : [0,1,2,3,4,5,6], enabled: m.enabled !== false }); addedM++; } });
-      const existingKeys = new Set(db.records.map(r => r.date + '__' + normName(r.marketName)));
-      oldRecords.forEach(r => {
-        if (!r || !r.date || !r.marketName) return;
-        const d = normalizeDate(r.date), mUp = normName(r.marketName); if (!d || !mUp) return;
-        if (!db.markets.some(x => normName(x.name) === mUp)) { db.markets.push({ id: 'm_' + Math.random().toString(36).slice(2,9), name: mUp, openTime: r.openTime || '00:00', closeTime: r.closeTime || '23:59', workingDays: [0,1,2,3,4,5,6], enabled: true }); addedM++; }
-        const key = d + '__' + mUp;
-        if (!existingKeys.has(key)) {
-          const op = validPanna(r.openPana), cp = validPanna(r.closePana), oa = op ? pannaAnk(op) : digit(r.openAnk), ca = cp ? pannaAnk(cp) : digit(r.closeAnk);
-          db.records.push({ id: r.id || ('r_' + Math.random().toString(36).slice(2,9)), date: d, marketName: mUp, openPana: op, openAnk: oa, closePana: cp, closeAnk: ca, jodi: (oa!==null&&ca!==null)?`${oa}${ca}`:'', total: (oa!==null&&ca!==null)?((oa+ca)%10):null, difference: (oa!==null&&ca!==null)?((ca-oa+10)%10):null, openTime: r.openTime || '00:00', closeTime: r.closeTime || '' });
-          existingKeys.add(key); addedR++;
-        }
-      });
-      if (addedM || addedR) { saveDb(); if ($('ledFilterMarket')) $('ledFilterMarket').value='ALL'; if ($('ledFilterStatus')) $('ledFilterStatus').value='ALL'; renderAll(); if ($('syncBanner')) $('syncBanner').textContent = `Synced: +${addedM} markets, +${addedR} records`; }
-      else if (manual && $('syncBanner')) $('syncBanner').textContent = `Already synced (${db.records.length} records).`;
-      return addedR;
-    } catch (err) { if (manual && $('syncBanner')) $('syncBanner').textContent = 'Sync Error: ' + (err.message || err); return 0; }
-  }
 
   function seedMarkets() {
     const list = [
@@ -444,7 +404,7 @@ th{background:#f8fafc;font-size:10px;font-weight:950;color:#334155}
     });
   }
   async function fetchSourceData() {
-    const api = ($('fetchUrl')?.value || "https://script.google.com/macros/s/AKfycbxL_siCB_lu31gzfMcxKHWRclTh0I76-liybBOrKfyDFUX6BxTwwPLQKh9cZC85ugGsog/exec").trim();
+    const api = ($('fetchUrl')?.value || DEFAULT_FETCH_URL).trim();
     try { localStorage.setItem(FETCH_URL_KEY, api); } catch (_) {}
     let jsonpErr = '';
     try { const data = await fetchJsonp(api); if (data && data.ok === true && Array.isArray(data.markets)) return data.markets; jsonpErr = data?.error || 'Invalid JSONP'; } catch (e) { jsonpErr = e.message || String(e); }
@@ -518,12 +478,12 @@ th{background:#f8fafc;font-size:10px;font-weight:950;color:#334155}
   }
   function analyzeSeries(keys, events, getItemKeys) {
     const n = events.length;
-    const stats = Object.fromEntries(keys.map(k => [k, { key: k, occ: [], count: 0, curDelay: n, maxDelay: 0, avgGap: Math.max(1, n / Math.max(1, keys.length)), ratio: 0, buckets: { b0_2: 0, b3_5: 0, b6_10: 0, b11p: 0 } }]));
+    const stats = Object.fromEntries(keys.map(k => [k, { key: k, occ: [], count: 0, curDelay: n, maxDelay: 0, avgGap: Math.max(1, n / Math.max(1, keys.length)), ratio: 0 }]));
     events.forEach((ev, idx) => { getItemKeys(ev).forEach(k => { if (stats[k]) { stats[k].occ.push(idx); stats[k].count++; } }); });
     Object.values(stats).forEach(s => {
       const o = s.occ; s.curDelay = o.length ? (n - 1 - o[o.length - 1]) : n;
       const allGaps = o.length ? [o[0]] : [n], innerGaps = [];
-      for (let i = 1; i < o.length; i++) { const g = o[i] - o[i-1] - 1; allGaps.push(g); innerGaps.push(g); if (g <= 2) s.buckets.b0_2++; else if (g <= 5) s.buckets.b3_5++; else if (g <= 10) s.buckets.b6_10++; else s.buckets.b11p++; }
+      for (let i = 1; i < o.length; i++) { const g = o[i] - o[i-1] - 1; allGaps.push(g); innerGaps.push(g); }
       if (o.length) allGaps.push(n - 1 - o[o.length - 1]);
       s.maxDelay = Math.max(0, ...allGaps); s.avgGap = innerGaps.length ? (innerGaps.reduce((a,b) => a+b, 0) / innerGaps.length) : Math.max(1, n / Math.max(1, keys.length)); s.ratio = s.avgGap > 0 ? (s.curDelay / s.avgGap) : 0;
     });
@@ -583,7 +543,7 @@ th{background:#f8fafc;font-size:10px;font-weight:950;color:#334155}
     const pfJodiEv = []; for (let i = 5; i < compGames.length; i++) { const hist = compGames.slice(0, i), actualJ = `${digit(compGames[i].openAnk)}${digit(compGames[i].closeAnk)}`; const predFam = analyzeSeries(famKeys, hist, r => { const j = `${digit(r.openAnk)}${digit(r.closeAnk)}`; return famKeys.filter(k => JODI_GROUPS[k].includes(j)); }).sort((a,b) => b.curDelay - a.curDelay)[0]; pfJodiEv.push({ pass: predFam ? JODI_GROUPS[predFam.key].includes(actualJ) : false, actual: actualJ }); }
     const pfPannaEv = []; for (let i = 5; i < pEvents.length; i++) { const hist = pEvents.slice(0, i), actualP = pEvents[i]; const predGrp = analyzeSeries(pKeys, hist, p => pKeys.filter(k => pMap[k].includes(p))).sort((a,b) => b.count - a.count || b.curDelay - a.curDelay)[0]; pfPannaEv.push({ pass: predGrp ? pMap[predGrp.key].includes(actualP) : false, actual: actualP }); }
     const sumPF = arr => { const list = arr.slice(-30), pass = list.filter(x => x.pass).length, fail = list.length - pass; let curFail = 0, maxFail = 0; list.forEach(x => { if (x.pass) curFail = 0; else { curFail++; if (curFail > maxFail) maxFail = curFail; } }); return { list, pass, fail, curFail, maxFail }; };
-    const pfDig = sumPF(pfDigitEv), pfJod = sumPF(pfJodiEv), pfPan = sumPF(pfPannaEv), curF = pfDig.curFail, maxF = pfDig.maxFail;
+    const pfDig = sumPF(pfDigitEv), pfJod = sumPF(pfJodiEv), pfPan = sumPF(pfPannaEv), curF = pfDig.curFail;
 
     let html = `<section class="card"><div class="row-between" style="margin-bottom:8px"><div class="sec-title">TOP 3 DIGITS (${chosen} • ${mode})</div><span class="pill ok">PARITY: ${overdueParity}</span></div><div class="grid-3">${top3.map((x,i) => `<div class="d-box ${i===0?'top1':''} ${x.key===activeDig.key?'selected':''}" data-pdig="${x.key}"><div class="d-num">${x.key}</div><div class="d-tag">${x.tags.join(' • ')}</div></div>`).join('')}</div></section>`;
     html += `<div class="grid-2"><section class="cond-box"><div class="sec-title">JODI FAMILY (${bestFam.key})</div><div class="cond-big">${(JODI_GROUPS[bestFam.key]||[]).filter(j => j.includes(activeDig.key)).join(' · ')}</div><div class="sub">T${topTot} / D${topDif}</div></section><section class="card"><div class="sec-title">PANNA GROUP #${bestPanna.key}</div><div class="chips">${(pMap[bestPanna.key]||[]).map(p => `<span class="chip ${String(pannaAnk(p))===activeDig.key?'match':''}">${p}</span>`).join('')}</div></section></div>`;
@@ -675,7 +635,6 @@ th{background:#f8fafc;font-size:10px;font-weight:950;color:#334155}
   if ($('ledFilterMarket')) $('ledFilterMarket').onchange = renderLedger;
   if ($('ledFilterStatus')) $('ledFilterStatus').onchange = renderLedger;
   if ($('btnSeedMarkets')) $('btnSeedMarkets').onclick = () => { seedMarkets(); renderAll(); };
-  if ($('btnSyncLegacy')) $('btnSyncLegacy').onclick = () => syncFromOldIndexedDB(true);
   const exportJson = () => { const b = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'matka-backup.json'; a.click(); };
   if ($('btnExportJson')) $('btnExportJson').onclick = exportJson;
   if ($('btnQuickBackup')) $('btnQuickBackup').onclick = exportJson;
@@ -686,12 +645,10 @@ th{background:#f8fafc;font-size:10px;font-weight:950;color:#334155}
   function renderAll() { syncDropdowns(); renderDashboard(); renderPlayPage(); renderLedger(); renderMatrix(); }
 
   loadDb();
-  const savedUrl = localStorage.getItem(FETCH_URL_KEY);
-  if (savedUrl && $('fetchUrl')) $('fetchUrl').value = savedUrl;
+  try { const savedUrl = localStorage.getItem(FETCH_URL_KEY); if (savedUrl && $('fetchUrl')) $('fetchUrl').value = savedUrl; } catch (_) {}
   if (!db.markets.length) seedMarkets();
   if ($('ledDate')) $('ledDate').value = todayKey();
   renderAll();
-  syncFromOldIndexedDB(false);
 })();
 </script>
 </body>
