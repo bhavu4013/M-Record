@@ -3,34 +3,39 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<title>DATA & BACKUP — Matka Platform</title>
+<title>DATA & MARKETS — Matka Platform</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--primary:#4338ca;--primary-soft:#eef2ff;--green:#059669;--green-soft:#ecfdf5;--red:#dc2626;--red-soft:#fef2f2;--warn:#d97706;--warn-soft:#fffbeb}
 *{box-sizing:border-box}
 body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:8px}
 .logo{width:30px;height:30px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px}
 .wrap{max-width:860px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.title{font-size:13px;font-weight:900;color:var(--primary)}
+.title{font-size:12px;font-weight:900;color:var(--primary);text-transform:uppercase}
 .sub{font-size:11px;color:var(--muted)}
 .pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
 .pill.ok{background:var(--green-soft);color:var(--green)}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}
-.btn{border:0;border-radius:9px;padding:8px 12px;font-size:11px;font-weight:800;cursor:pointer;background:var(--primary);color:#fff}
+.pill.off{background:var(--red-soft);color:var(--red)}
+.btn{border:0;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:800;cursor:pointer;background:var(--primary);color:#fff}
 .btn.soft{background:var(--primary-soft);color:var(--primary)}
 .btn.green{background:var(--green);color:#fff}
 .btn.red{background:var(--red);color:#fff}
-.input,.select,.textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:9px 10px;font-size:13px;font-weight:700;background:#fff;color:var(--text)}
+.input,.select,.textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;background:#fff;color:var(--text)}
 .g2{display:grid;grid-template-columns:1fr;gap:8px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(min-width:560px){.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.cell{border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center;background:#f8fafc}
-.cell b{display:block;font-size:16px}
-.cell span{font-size:9px;color:var(--muted);font-weight:800}
+.cell{border:1px solid var(--border);border-radius:10px;padding:8px 5px;text-align:center;background:#f8fafc}
+.cell b{display:block;font-size:15px}
+.cell span{display:block;font-size:9px;color:var(--muted);font-weight:800}
+.cell.hot{border-color:#fb923c;background:var(--warn-soft)}
+.cell.red{border-color:#fca5a5;background:var(--red-soft)}
+.grid10{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+@media(min-width:620px){.grid10{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .item{border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
 table{width:100%;border-collapse:collapse;font-size:11px}
@@ -42,6 +47,10 @@ th{background:#f8fafc;font-weight:900}
 .chip.p{background:#dcfce7;color:#166534}.chip.f{background:#fee2e2;color:#991b1b}
 .cond-box{border:1.5px solid #c7d2fe;background:var(--primary-soft)}
 .cond-big{font-size:19px;font-weight:950;color:#312e81;margin:4px 0}
+.group-lbl{font-size:10px;font-weight:900;color:#475569;text-transform:uppercase;margin-top:6px}
+.toggles{display:flex;gap:6px;flex-wrap:wrap}
+.tgl{border:1px solid var(--border);background:#fff;color:#334155;border-radius:9px;padding:7px 10px;font-size:10px;font-weight:900;cursor:pointer}
+.tgl.active{background:var(--primary);color:#fff;border-color:var(--primary)}
 </style>
 </head>
 <body>
@@ -49,67 +58,99 @@ th{background:#f8fafc;font-weight:900}
   <div class="brand">
     <div class="logo">M</div>
     <div>
-      <div style="font-size:14px;font-weight:900">DATA & BACKUP</div>
-      <div class="sub">CSV Bulk Import & JSON Restore</div>
+      <div style="font-size:14px;font-weight:900">DATA & MARKETS</div>
+      <div class="sub">Add/Edit/Delete/Toggle & CSV Import</div>
     </div>
   </div>
   <div><button class="btn soft" id="btnRestore" type="button">RESTORE JSON</button><input type="file" id="fileRestore" accept=".json" style="display:none"></div>
 </header>
 <div class="wrap">
     <section class="card">
-      <div class="title" style="margin-bottom:8px">BULK CSV IMPORT</div>
-      <textarea id="csvBox" class="textarea" rows="5" placeholder="Date,Market,OpenPanna,ClosePanna&#10;2026-12-23,KALYAN,128,340"></textarea>
+      <div class="title" style="margin-bottom:8px">MARKET REGISTRY</div>
+      <input type="hidden" id="mktId">
+      <div class="g3">
+        <input id="mktName" class="input" placeholder="NAME (e.g. KALYAN)">
+        <input id="mktOpen" type="time" class="input" value="15:45">
+        <input id="mktClose" type="time" class="input" value="17:45">
+      </div>
+      <div class="g2" style="margin-top:8px">
+        <button class="btn green" id="btnSaveMkt" type="button">SAVE MARKET</button>
+        <button class="btn soft" id="btnClearMkt" type="button">CLEAR FORM</button>
+      </div>
+      <div id="mktList" style="margin-top:10px;display:flex;flex-direction:column;gap:6px"></div>
+    </section>
+    <section class="card">
+      <div class="title" style="margin-bottom:8px">CSV IMPORT &amp; EXPORT</div>
+      <textarea id="csvBox" class="textarea" rows="5" placeholder="Date,Market,OpenPanna,ClosePanna&#10;2026-12-25,KALYAN,367,237&#10;2026-12-25,MILAN NIGHT,289-9*-***"></textarea>
       <div class="g2" style="margin-top:8px">
         <button class="btn green" id="btnImportCsv" type="button">IMPORT CSV</button>
         <button class="btn" id="btnExportCsv" type="button">EXPORT CSV</button>
       </div>
-      <div class="sub" id="dataMsg" style="margin-top:6px"></div>
+      <div class="sub" id="msg" style="margin-top:6px"></div>
     </section>
     <section class="card" style="border-color:#fecaca;background:#fef2f2">
-      <div class="row">
-        <div class="title" style="color:var(--red)">RESET DATABASE</div>
-        <button class="btn red" id="btnReset" type="button">RESET ALL</button>
-      </div>
+      <div class="row"><div class="title" style="color:var(--red)">RESET DATABASE</div><button class="btn red" id="btnReset" type="button">RESET ALL</button></div>
     </section>
     </div>
 <script src="storage.js"></script>
 <script src="nav.js"></script>
 <script>
     (function(){
-      const {readDb, writeDb, upsert, seed, today} = MatkaStore;
-      seed();
-      document.getElementById('btnImportCsv').onclick = () => {
-        const lines = (document.getElementById('csvBox').value || '').trim().split(/\r?\n/).filter(Boolean);
-        if (lines.length < 2) return;
-        let cnt = 0;
-        lines.slice(1).forEach(l => {
-          const [dt, m, op, cp] = l.split(',').map(s => (s || '').trim());
-          if (dt && m && upsert(dt, m, op, cp)) cnt++;
+      const {seed, sortedMarkets, saveMarket, toggleMarket, deleteMarket, readDb, writeDb, upsert, validP, normDate, today} = MatkaStore;
+      const msgEl = document.getElementById('msg');
+      function renderMarkets(){
+        const list = sortedMarkets(true);
+        document.getElementById('mktList').innerHTML = list.map(m => {
+          const on = m.enabled !== false;
+          return `<div class="item"><div><b>${m.name}</b> <span class="pill ${on?'ok':'off'}">${on?'ON':'OFF'}</span><div class="sub">${m.openTime} - ${m.closeTime}</div></div><div style="display:flex;gap:4px"><button class="btn soft" data-tgl="${m.id}" type="button">${on?'OFF':'ON'}</button><button class="btn" data-edit="${m.id}" type="button">EDIT</button><button class="btn red" data-del="${m.id}" type="button">DEL</button></div></div>`;
+        }).join('');
+        document.querySelectorAll('[data-tgl]').forEach(b=>b.onclick=()=>{toggleMarket(b.dataset.tgl);renderMarkets();});
+        document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
+          const m = seed().markets.find(x=>x.id===b.dataset.edit); if(!m)return;
+          document.getElementById('mktId').value=m.id; document.getElementById('mktName').value=m.name;
+          document.getElementById('mktOpen').value=m.openTime||'00:00'; document.getElementById('mktClose').value=m.closeTime||'23:59';
         });
-        document.getElementById('dataMsg').textContent = `✓ Imported ${cnt} rows.`;
+        document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!confirm('Delete market?'))return;deleteMarket(b.dataset.del,false);renderMarkets();});
+      }
+      document.getElementById('btnSaveMkt').onclick = () => {
+        try{ saveMarket({id:document.getElementById('mktId').value||'', name:document.getElementById('mktName').value, openTime:document.getElementById('mktOpen').value, closeTime:document.getElementById('mktClose').value, enabled:true});
+          document.getElementById('mktId').value=''; document.getElementById('mktName').value=''; msgEl.textContent='OK • Market saved.'; renderMarkets();
+        }catch(e){ msgEl.textContent='Error: '+e.message; }
+      };
+      document.getElementById('btnClearMkt').onclick = () => { document.getElementById('mktId').value=''; document.getElementById('mktName').value=''; };
+      document.getElementById('btnImportCsv').onclick = () => {
+        const lines = (document.getElementById('csvBox').value||'').trim().split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+        let ok=0, bad=0;
+        lines.forEach((line, idx) => {
+          const sep = line.includes('\t') ? '\t' : ',';
+          const cols = line.split(sep).map(s=>s.trim());
+          if (idx===0 && /date/i.test(cols[0])) return;
+          const dt = normDate(cols[0]), mkt = cols[1];
+          let op = validP(cols[2]), cp = validP(cols[3]), oa = null;
+          const packed = cols.slice(2).join('-');
+          if (!op && packed.includes('-')){
+            const pts = packed.split('-').map(s=>s.trim());
+            op = validP(pts[0]); cp = validP(pts[2]);
+            const jm = (pts[1]||'').match(/^(\d)[*-]?$/); if(jm) oa = +jm[1];
+          }
+          if (!dt || !mkt || (!op && oa===null && !cp)){ bad++; return; }
+          if (upsert(dt, mkt, op, cp, oa)) ok++;
+        });
+        msgEl.textContent = `OK • Imported ${ok} rows (skipped ${bad}).`;
       };
       document.getElementById('btnExportCsv').onclick = () => {
-        const d = readDb();
-        const rows = ['Date,Market,OpenPanna,ClosePanna,Jodi'].concat(d.records.map(r => `${r.date},${r.marketName},${r.openPana},${r.closePana},${r.jodi}`));
-        const b = new Blob([rows.join('\n')], {type:'text/csv'});
-        const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'matka-' + today() + '.csv'; a.click();
+        const rows = ['Date,Market,OpenPanna,ClosePanna,Jodi'].concat(readDb().records.map(r=>`${r.date},${r.marketName},${r.openPana||''},${r.closePana||''},${r.jodi||''}`));
+        const b = new Blob([rows.join('\n')],{type:'text/csv'}); const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download='matka-'+today()+'.csv'; a.click();
       };
       document.getElementById('btnRestore').onclick = () => document.getElementById('fileRestore').click();
       document.getElementById('fileRestore').onchange = async e => {
-        const f = e.target.files[0]; if (!f) return;
-        const j = JSON.parse(await f.text());
-        if (j && Array.isArray(j.markets) && Array.isArray(j.records)){
-          writeDb(j);
-          document.getElementById('dataMsg').textContent = `✓ Restored ${j.records.length} records.`;
-        }
-        e.target.value = '';
+        const f=e.target.files[0]; if(!f)return; const j=JSON.parse(await f.text());
+        const recs = j.records || j.matka_records || [];
+        if (Array.isArray(j.markets)&&Array.isArray(recs)){ writeDb({markets:j.markets,records:recs}); msgEl.textContent=`OK • Restored ${recs.length} records.`; renderMarkets(); }
+        e.target.value='';
       };
-      document.getElementById('btnReset').onclick = () => {
-        if (!confirm('બધો ડેટા ડિલીટ કરવો છે?')) return;
-        writeDb({markets:[], records:[]});
-        seed();
-        document.getElementById('dataMsg').textContent = 'Database reset.';
-      };
+      document.getElementById('btnReset').onclick = () => { if(!confirm('Reset all local data?'))return; writeDb({markets:[],records:[]}); seed(); renderMarkets(); msgEl.textContent='Reset complete.'; };
+      renderMarkets();
     })();
     </script>
 </body>
