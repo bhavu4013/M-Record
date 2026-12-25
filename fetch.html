@@ -22,26 +22,13 @@ body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-famil
 .btn{border:0;border-radius:9px;padding:8px 12px;font-size:11px;font-weight:800;cursor:pointer;background:var(--primary);color:#fff}
 .btn.soft{background:var(--primary-soft);color:var(--primary)}
 .btn.green{background:var(--green);color:#fff}
-.btn.red{background:var(--red);color:#fff}
-.input,.select,.textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:9px 10px;font-size:13px;font-weight:700;background:#fff;color:var(--text)}
-.g2{display:grid;grid-template-columns:1fr;gap:8px}
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media(min-width:560px){.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.cell{border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center;background:#f8fafc}
-.cell b{display:block;font-size:16px}
-.cell span{font-size:9px;color:var(--muted);font-weight:800}
-.item{border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.input{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:9px 10px;font-size:12px;font-weight:700;background:#fff;color:var(--text)}
+.item{border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:700}
 .tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
 table{width:100%;border-collapse:collapse;font-size:11px}
 th,td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
 th{background:#f8fafc;font-weight:900}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.chip{padding:2px 6px;border-radius:5px;font-size:10px;font-weight:900}
-.chip.p{background:#dcfce7;color:#166534}.chip.f{background:#fee2e2;color:#991b1b}
-.cond-box{border:1.5px solid #c7d2fe;background:var(--primary-soft)}
-.cond-big{font-size:19px;font-weight:950;color:#312e81;margin:4px 0}
 </style>
 </head>
 <body>
@@ -50,76 +37,169 @@ th{background:#f8fafc;font-weight:900}
     <div class="logo">M</div>
     <div>
       <div style="font-size:14px;font-weight:900">AUTO FETCH</div>
-      <div class="sub">Apps Script Live Fetch & Merge</div>
+      <div class="sub">JSONP &rarr; Fetch &rarr; Canonical Ledger Merge</div>
     </div>
   </div>
-  <div><div style="display:flex;gap:6px"><button class="btn soft" id="btnTest" type="button">TEST</button><button class="btn green" id="btnFetch" type="button">FETCH NOW</button></div></div>
+  <div style="display:flex;gap:6px">
+    <button class="btn soft" id="btnTest" type="button">TEST</button>
+    <button class="btn green" id="btnFetch" type="button">FETCH NOW</button>
+  </div>
 </header>
+
 <div class="wrap">
-    <section class="card">
-      <label class="sub">APPS SCRIPT URL</label>
-      <input id="fetchUrl" class="input" style="font-size:11px;margin-top:4px">
-      <div class="item" style="margin-top:8px" id="fetchMsg">Tap FETCH NOW to pull latest results.</div>
-    </section>
-    <section class="card">
-      <div class="tbl-wrap"><table><thead><tr><th>MARKET</th><th>DATE</th><th>OPEN</th><th>JODI</th><th>CLOSE</th><th>STATUS</th></tr></thead><tbody id="fetchTbody"></tbody></table></div>
-    </section>
+  <section class="card">
+    <label class="sub">APPS SCRIPT URL</label>
+    <input id="fetchUrl" class="input" style="margin-top:4px">
+    <div class="item" style="margin-top:8px" id="fetchMsg">Ready.</div>
+  </section>
+
+  <section class="card">
+    <div class="row" style="margin-bottom:8px">
+      <div class="title">FETCHED RESULTS</div>
+      <span class="pill" id="fetchCount">0 MARKETS</span>
     </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>MARKET</th><th>DATE</th><th>OPEN</th><th>JODI</th><th>CLOSE</th><th>STATUS</th></tr>
+        </thead>
+        <tbody id="fetchTbody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
 <script src="storage.js"></script>
 <script src="nav.js"></script>
 <script>
-    (function(){
-      const {DEFAULT_URL, URL_KEY, validP, ank, norm, today, shiftDay, upsert, seed} = MatkaStore;
-      seed();
-      const urlEl = document.getElementById('fetchUrl');
-      try { urlEl.value = localStorage.getItem(URL_KEY) || DEFAULT_URL; } catch(_) { urlEl.value = DEFAULT_URL; }
+(function(){
+  const {DEFAULT_URL, URL_KEY, validP, ank, dig, norm, today, upsert, seed} = MatkaStore;
+  seed();
 
-      async function runFetch(testOnly){
-        const api = (urlEl.value || DEFAULT_URL).trim();
-        try { localStorage.setItem(URL_KEY, api); } catch(_){}
-        document.getElementById('fetchMsg').textContent = testOnly ? 'Testing...' : 'Fetching...';
+  const urlEl = document.getElementById('fetchUrl');
+  try { urlEl.value = localStorage.getItem(URL_KEY) || DEFAULT_URL; }
+  catch (_) { urlEl.value = DEFAULT_URL; }
+
+  function loadPayload(api){
+    return new Promise((resolve, reject) => {
+      const cb = '__mf_cb_' + Date.now() + '_' + Math.floor(Math.random() * 99999);
+      const s = document.createElement('script');
+      let done = false;
+
+      const finish = (fn, v) => {
+        if (done) return;
+        done = true;
+        try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+        fn(v);
+      };
+
+      window[cb] = j => finish(resolve, j);
+      s.onerror = async () => {
         try {
-          const data = await new Promise((res, rej) => {
-            const cb = '__cb_' + Date.now() + '_' + Math.floor(Math.random()*9999);
-            const s = document.createElement('script');
-            let done = false;
-            const fin = (fn, v) => { if (done) return; done = true; delete window[cb]; s.remove(); fn(v); };
-            window[cb] = j => fin(res, j);
-            s.onerror = () => fin(rej, new Error('JSONP failed'));
-            setTimeout(() => fin(rej, new Error('Timeout')), 18000);
-            s.src = api + (api.includes('?') ? '&' : '?') + 'action=fetch&callback=' + cb + '&_=' + Date.now();
-            document.head.appendChild(s);
-          });
-          if (!data || !Array.isArray(data.markets)) throw new Error('Invalid response');
-          const rows = []; let saved = 0;
-          data.markets.forEach(x => {
-            const name = norm(x.market || x.marketName || x.name); if (!name) return;
-            let open = String(x.openPanna || x.openPana || x.open || '').trim();
-            let jodi = String(x.jodi || '').trim();
-            let close = String(x.closePanna || x.closePana || x.close || '').trim();
-            const packed = [open, close, jodi].find(v => /^\d{3}\s*-\s*\d?\*?/.test(v) || v.includes('-'));
-            if (packed && !validP(open)){
-              const pts = packed.split('-').map(s => s.trim());
-              open = validP(pts[0]); jodi = pts[1] || jodi; close = validP(pts[2]);
-            }
-            const op = validP(open), cp = validP(close);
-            let oa = op ? ank(op) : null;
-            if (!op && jodi){ const jm = jodi.match(/^(\d)[*-]?$/); if (jm) oa = +jm[1]; }
-            const now = new Date(), dt = (name === 'MAIN BAZAR' && now.getHours() < 6) ? shiftDay(today(), -1) : today();
-            if (!testOnly && (op || oa !== null || cp)){ upsert(dt, name, op, cp, oa); saved++; }
-            rows.push({name, dt, open: op || (oa!==null?`(${oa})`:'--'), jodi: jodi||'--', close: cp||'--', st: op&&cp?'SAVED':(op||oa!==null)?'OPEN ONLY':'PENDING'});
-          });
-          document.getElementById('fetchTbody').innerHTML = rows.map(r =>
-            `<tr><td><b>${r.name}</b></td><td class="mono">${r.dt}</td><td class="mono">${r.open}</td><td class="mono">${r.jodi}</td><td class="mono">${r.close}</td><td><span class="pill ${r.st==='SAVED'?'ok':'warn'}">${r.st}</span></td></tr>`
-          ).join('');
-          document.getElementById('fetchMsg').textContent = testOnly ? `Detected ${rows.length} markets.` : `✓ Merged ${saved} records into Ledger.`;
-        } catch(e){
-          document.getElementById('fetchMsg').textContent = 'Error: ' + e.message;
+          const r = await fetch(api + (api.includes('?') ? '&' : '?') + 'action=fetch&_=' + Date.now(), { cache: 'no-store', redirect: 'follow' });
+          const txt = await r.text();
+          const m = txt.match(/^[a-zA-Z0-9_$.]+\(([\s\S]*)\)\s*;?$/);
+          finish(resolve, JSON.parse(m ? m[1] : txt));
+        } catch (err) {
+          finish(reject, new Error('JSONP & Fetch failed: ' + (err.message || err)));
         }
+      };
+
+      setTimeout(() => finish(reject, new Error('Request timeout')), 18000);
+      s.src = api + (api.includes('?') ? '&' : '?') + 'action=fetch&callback=' + encodeURIComponent(cb) + '&_=' + Date.now();
+      document.head.appendChild(s);
+    });
+  }
+
+  function parsePayload(data){
+    const baseDate = data && data.date ? String(data.date).trim() : today();
+    const list = Array.isArray(data?.markets) ? data.markets : [];
+
+    return list.map(x => {
+      const market = norm(x.market || x.marketName || x.name);
+      let openPana = validP(x.openPanna || x.openPana || x.open);
+      let closePana = validP(x.closePanna || x.closePana || x.close);
+      let jodi = String(x.jodi || '').trim();
+      const rawRes = String(x.result || '').trim();
+
+      if (rawRes) {
+        const parts = rawRes.split('-').map(s => s.trim());
+        if (!openPana && parts[0]) openPana = validP(parts[0]);
+        if (!jodi && parts[1]) jodi = parts[1];
+        if (!closePana && parts[2]) closePana = validP(parts[2]);
       }
-      document.getElementById('btnTest').onclick = () => runFetch(true);
-      document.getElementById('btnFetch').onclick = () => runFetch(false);
-    })();
-    </script>
+
+      let openAnk = (x.openAnk !== undefined && x.openAnk !== null && x.openAnk !== '')
+        ? dig(x.openAnk)
+        : (openPana ? ank(openPana) : null);
+
+      if (openAnk === null && jodi) {
+        const m = jodi.match(/^(\d)[*-]?$/);
+        if (m) openAnk = Number(m[1]);
+      }
+
+      const isComplete = Boolean(openPana && closePana && x.complete !== false);
+      return {
+        market,
+        date: baseDate,
+        openPana,
+        openAnk,
+        jodi: isComplete ? jodi : (openAnk !== null ? `${openAnk}*` : ''),
+        closePana: isComplete ? closePana : '',
+        status: isComplete ? 'SAVED' : ((openPana || openAnk !== null) ? 'OPEN ONLY' : 'PENDING')
+      };
+    }).filter(r => r.market);
+  }
+
+  async function runFetch(testOnly){
+    const api = (urlEl.value || DEFAULT_URL).trim();
+    try { localStorage.setItem(URL_KEY, api); } catch (_) {}
+
+    const msgEl = document.getElementById('fetchMsg');
+    const tbody = document.getElementById('fetchTbody');
+    const countEl = document.getElementById('fetchCount');
+    msgEl.textContent = testOnly ? 'Testing source...' : 'Fetching & merging...';
+
+    try {
+      const data = await loadPayload(api);
+      if (!data || data.ok !== true || !Array.isArray(data.markets)) {
+        throw new Error(data?.error || 'Invalid payload');
+      }
+
+      const rows = parsePayload(data);
+      let saved = 0;
+      if (!testOnly) {
+        rows.forEach(r => {
+          if (!r.openPana && r.openAnk === null && !r.closePana) return;
+          upsert(r.date, r.market, r.openPana, r.closePana, r.openAnk);
+          saved++;
+        });
+      }
+
+      countEl.textContent = rows.length + ' MARKETS';
+      tbody.innerHTML = rows.map(r =>
+        `<tr>
+          <td><b>${r.market}</b></td>
+          <td class="mono">${r.date}</td>
+          <td class="mono">${r.openPana || (r.openAnk !== null ? `(${r.openAnk})` : '--')}</td>
+          <td class="mono">${r.jodi || '--'}</td>
+          <td class="mono">${r.closePana || '--'}</td>
+          <td><span class="pill ${r.status === 'SAVED' ? 'ok' : 'warn'}">${r.status}</span></td>
+        </tr>`
+      ).join('');
+
+      msgEl.textContent = testOnly
+        ? `OK • ${rows.length} markets detected (${data.date || today()}).`
+        : `OK • Merged ${saved} records into Ledger (${data.date || today()}).`;
+    } catch (e) {
+      msgEl.textContent = 'Error: ' + (e.message || e);
+    }
+  }
+
+  document.getElementById('btnTest').onclick = () => runFetch(true);
+  document.getElementById('btnFetch').onclick = () => runFetch(false);
+})();
+</script>
 </body>
 </html>
