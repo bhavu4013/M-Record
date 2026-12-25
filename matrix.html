@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>GAP MATRIX — Matka Platform</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--primary:#4338ca;--primary-soft:#eef2ff;--green:#059669;--green-soft:#ecfdf5;--red:#dc2626;--red-soft:#fef2f2;--warn:#d97706;--warn-soft:#fffbeb}
+*{box-sizing:border-box}
+body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:8px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px}
+.wrap{max-width:860px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.title{font-size:13px;font-weight:900;color:var(--primary)}
+.sub{font-size:11px;color:var(--muted)}
+.pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
+.pill.ok{background:var(--green-soft);color:var(--green)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.btn{border:0;border-radius:9px;padding:8px 12px;font-size:11px;font-weight:800;cursor:pointer;background:var(--primary);color:#fff}
+.btn.soft{background:var(--primary-soft);color:var(--primary)}
+.btn.green{background:var(--green);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+.input,.select,.textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:9px 10px;font-size:13px;font-weight:700;background:#fff;color:var(--text)}
+.g2{display:grid;grid-template-columns:1fr;gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:560px){.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cell{border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center;background:#f8fafc}
+.cell b{display:block;font-size:16px}
+.cell span{font-size:9px;color:var(--muted);font-weight:800}
+.item{border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{background:#f8fafc;font-weight:900}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{padding:2px 6px;border-radius:5px;font-size:10px;font-weight:900}
+.chip.p{background:#dcfce7;color:#166534}.chip.f{background:#fee2e2;color:#991b1b}
+.cond-box{border:1.5px solid #c7d2fe;background:var(--primary-soft)}
+.cond-big{font-size:19px;font-weight:950;color:#312e81;margin:4px 0}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">M</div>
+    <div>
+      <div style="font-size:14px;font-weight:900">GAP MATRIX</div>
+      <div class="sub">Digit Delay & Hit Frequency</div>
+    </div>
+  </div>
+  <div><select id="matMarket" class="select" style="width:auto;padding:5px 8px;font-size:11px"></select></div>
+</header>
+<div class="wrap">
+    <section class="card">
+      <div class="title" style="margin-bottom:8px">OTC DIGIT GAP (0–9)</div>
+      <div class="g4" style="grid-template-columns:repeat(5,minmax(0,1fr))" id="otcGrid"></div>
+    </section>
+    <section class="card">
+      <div class="title" style="margin-bottom:8px">OPEN DIGIT GAP (0–9)</div>
+      <div class="g4" style="grid-template-columns:repeat(5,minmax(0,1fr))" id="openGrid"></div>
+    </section>
+    <section class="card">
+      <div class="title" style="margin-bottom:8px">CLOSE DIGIT GAP (0–9)</div>
+      <div class="g4" style="grid-template-columns:repeat(5,minmax(0,1fr))" id="closeGrid"></div>
+    </section>
+    </div>
+<script src="storage.js"></script>
+<script src="nav.js"></script>
+<script>
+    (function(){
+      const {seed, sortedRecords, seriesStats, dig, toMin} = MatkaStore;
+      const d = seed();
+      const mkts = d.markets.slice().sort((a,b) => toMin(a.openTime) - toMin(b.openTime));
+      const sel = document.getElementById('matMarket');
+      sel.innerHTML = '<option value="ALL_MERGED">ALL MERGED</option>' + mkts.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+      const d10 = Array.from({length:10}, (_,i) => String(i));
+
+      function render(){
+        const rows = sortedRecords(sel.value || 'ALL_MERGED', 500);
+        const opEv = rows.filter(r => dig(r.openAnk) !== null).map(r => String(dig(r.openAnk)));
+        const clEv = rows.filter(r => dig(r.closeAnk) !== null).map(r => String(dig(r.closeAnk)));
+        const otcEv = []; rows.forEach(r => { if (dig(r.openAnk)!==null) otcEv.push(String(dig(r.openAnk))); if (dig(r.closeAnk)!==null) otcEv.push(String(dig(r.closeAnk))); });
+        const box = arr => seriesStats(d10, arr, x => [x]).map(x => `<div class="cell"><b>${x.key}</b><span>D:${x.curDelay} H:${x.count}</span></div>`).join('');
+        document.getElementById('otcGrid').innerHTML = box(otcEv);
+        document.getElementById('openGrid').innerHTML = box(opEv);
+        document.getElementById('closeGrid').innerHTML = box(clEv);
+      }
+      sel.onchange = render;
+      render();
+    })();
+    </script>
+</body>
+</html>
