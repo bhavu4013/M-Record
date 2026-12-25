@@ -8,29 +8,34 @@
 :root{--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--primary:#4338ca;--primary-soft:#eef2ff;--green:#059669;--green-soft:#ecfdf5;--red:#dc2626;--red-soft:#fef2f2;--warn:#d97706;--warn-soft:#fffbeb}
 *{box-sizing:border-box}
 body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:8px}
 .logo{width:30px;height:30px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px}
 .wrap{max-width:860px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.title{font-size:13px;font-weight:900;color:var(--primary)}
+.title{font-size:12px;font-weight:900;color:var(--primary);text-transform:uppercase}
 .sub{font-size:11px;color:var(--muted)}
 .pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
 .pill.ok{background:var(--green-soft);color:var(--green)}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}
-.btn{border:0;border-radius:9px;padding:8px 12px;font-size:11px;font-weight:800;cursor:pointer;background:var(--primary);color:#fff}
+.pill.off{background:var(--red-soft);color:var(--red)}
+.btn{border:0;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:800;cursor:pointer;background:var(--primary);color:#fff}
 .btn.soft{background:var(--primary-soft);color:var(--primary)}
 .btn.green{background:var(--green);color:#fff}
 .btn.red{background:var(--red);color:#fff}
-.input,.select,.textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:9px 10px;font-size:13px;font-weight:700;background:#fff;color:var(--text)}
+.input,.select,.textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;background:#fff;color:var(--text)}
 .g2{display:grid;grid-template-columns:1fr;gap:8px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(min-width:560px){.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.cell{border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center;background:#f8fafc}
-.cell b{display:block;font-size:16px}
-.cell span{font-size:9px;color:var(--muted);font-weight:800}
+.cell{border:1px solid var(--border);border-radius:10px;padding:8px 5px;text-align:center;background:#f8fafc}
+.cell b{display:block;font-size:15px}
+.cell span{display:block;font-size:9px;color:var(--muted);font-weight:800}
+.cell.hot{border-color:#fb923c;background:var(--warn-soft)}
+.cell.red{border-color:#fca5a5;background:var(--red-soft)}
+.grid10{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+@media(min-width:620px){.grid10{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .item{border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
 table{width:100%;border-collapse:collapse;font-size:11px}
@@ -42,6 +47,10 @@ th{background:#f8fafc;font-weight:900}
 .chip.p{background:#dcfce7;color:#166534}.chip.f{background:#fee2e2;color:#991b1b}
 .cond-box{border:1.5px solid #c7d2fe;background:var(--primary-soft)}
 .cond-big{font-size:19px;font-weight:950;color:#312e81;margin:4px 0}
+.group-lbl{font-size:10px;font-weight:900;color:#475569;text-transform:uppercase;margin-top:6px}
+.toggles{display:flex;gap:6px;flex-wrap:wrap}
+.tgl{border:1px solid var(--border);background:#fff;color:#334155;border-radius:9px;padding:7px 10px;font-size:10px;font-weight:900;cursor:pointer}
+.tgl.active{background:var(--primary);color:#fff;border-color:var(--primary)}
 </style>
 </head>
 <body>
@@ -50,7 +59,7 @@ th{background:#f8fafc;font-weight:900}
     <div class="logo">M</div>
     <div>
       <div style="font-size:14px;font-weight:900">RESULT LEDGER</div>
-      <div class="sub">Canonical Open & Close Entry</div>
+      <div class="sub">Timing-Sorted Canonical Ledger</div>
     </div>
   </div>
   <div><span class="pill" id="recCount">0</span></div>
@@ -62,14 +71,8 @@ th{background:#f8fafc;font-weight:900}
         <input id="ledDate" type="date" class="input">
       </div>
       <div class="g2" style="margin-top:8px">
-        <div>
-          <input id="ledOpen" inputmode="numeric" maxlength="3" placeholder="OPEN PANNA (123)" class="input">
-          <button class="btn" id="btnSaveOpen" type="button" style="width:100%;margin-top:6px">SAVE OPEN</button>
-        </div>
-        <div>
-          <input id="ledClose" inputmode="numeric" maxlength="3" placeholder="CLOSE PANNA (456)" class="input">
-          <button class="btn red" id="btnSaveClose" type="button" style="width:100%;margin-top:6px">SAVE CLOSE</button>
-        </div>
+        <div><input id="ledOpen" inputmode="numeric" maxlength="3" placeholder="OPEN PANNA (123)" class="input"><button class="btn" id="btnSaveOpen" type="button" style="width:100%;margin-top:6px">SAVE OPEN</button></div>
+        <div><input id="ledClose" inputmode="numeric" maxlength="3" placeholder="CLOSE PANNA (456)" class="input"><button class="btn red" id="btnSaveClose" type="button" style="width:100%;margin-top:6px">SAVE CLOSE</button></div>
       </div>
       <div class="sub" id="ledMsg" style="margin-top:6px"></div>
     </section>
@@ -77,9 +80,7 @@ th{background:#f8fafc;font-weight:900}
       <div class="row" style="margin-bottom:8px">
         <div class="title">RECORDS</div>
         <select id="ledFilter" class="select" style="width:auto;padding:5px 8px;font-size:11px">
-          <option value="ALL">ALL</option>
-          <option value="OPEN_ONLY">OPEN ONLY</option>
-          <option value="COMPLETE">COMPLETE</option>
+          <option value="ALL">ALL</option><option value="OPEN_ONLY">OPEN ONLY</option><option value="COMPLETE">COMPLETE</option>
         </select>
       </div>
       <div id="ledList" style="display:flex;flex-direction:column;gap:6px"></div>
@@ -89,43 +90,24 @@ th{background:#f8fafc;font-weight:900}
 <script src="nav.js"></script>
 <script>
     (function(){
-      const {seed, readDb, writeDb, upsert, dig, today, norm, toMin} = MatkaStore;
-      const d = seed();
-      const mkts = d.markets.slice().sort((a,b) => toMin(a.openTime) - toMin(b.openTime));
-      document.getElementById('ledMarket').innerHTML = mkts.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+      const {sortedMarkets, readDb, writeDb, upsert, dig, today} = MatkaStore;
+      const mkts = sortedMarkets(true);
+      document.getElementById('ledMarket').innerHTML = mkts.map(m => `<option value="${m.name}">${m.openTime} • ${m.name}${m.enabled===false?' (OFF)':''}</option>`).join('');
       document.getElementById('ledDate').value = today();
-
       function render(){
-        const cur = readDb();
-        const flt = document.getElementById('ledFilter').value;
+        const cur = readDb(), flt = document.getElementById('ledFilter').value;
         const rows = cur.records.filter(r => {
-          const isC = dig(r.openAnk) !== null && dig(r.closeAnk) !== null;
-          if (flt === 'COMPLETE') return isC;
-          if (flt === 'OPEN_ONLY') return !isC;
-          return true;
+          const isC = dig(r.openAnk)!==null && dig(r.closeAnk)!==null;
+          if (flt==='COMPLETE') return isC; if (flt==='OPEN_ONLY') return !isC; return true;
         }).slice().reverse().slice(0, 60);
         document.getElementById('recCount').textContent = cur.records.length + ' TOTAL';
-        document.getElementById('ledList').innerHTML = rows.length ? rows.map(r =>
-          `<div class="item"><div><b>${r.marketName}</b> <span class="sub">${r.date}</span><div class="sub" style="color:var(--primary)">${r.openPana||'---'} → ${r.closePana||'---'} ${r.jodi?`(J:${r.jodi})`:'(OPEN ONLY)'}</div></div><button class="btn red" type="button" data-del="${r.id}">DEL</button></div>`
-        ).join('') : '<div class="sub">No records.</div>';
+        document.getElementById('ledList').innerHTML = rows.length ? rows.map(r => `<div class="item"><div><b>${r.marketName}</b> <span class="sub">${r.date}</span><div class="sub" style="color:var(--primary)">${r.openPana||'---'} → ${r.closePana||'---'} ${r.jodi?`(J:${r.jodi})`:'(OPEN ONLY)'}</div></div><button class="btn red" type="button" data-del="${r.id}">DEL</button></div>`).join('') : '<div class="sub">No records.</div>';
         document.getElementById('ledList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-          const nd = readDb();
-          nd.records = nd.records.filter(x => x.id !== b.dataset.del);
-          writeDb(nd); render();
+          const nd = readDb(); nd.records = nd.records.filter(x => x.id !== b.dataset.del); writeDb(nd); render();
         });
       }
-      document.getElementById('btnSaveOpen').onclick = () => {
-        upsert(document.getElementById('ledDate').value || today(), document.getElementById('ledMarket').value, document.getElementById('ledOpen').value, '');
-        document.getElementById('ledOpen').value = '';
-        document.getElementById('ledMsg').textContent = '✓ OPEN saved.';
-        render();
-      };
-      document.getElementById('btnSaveClose').onclick = () => {
-        upsert(document.getElementById('ledDate').value || today(), document.getElementById('ledMarket').value, '', document.getElementById('ledClose').value);
-        document.getElementById('ledClose').value = '';
-        document.getElementById('ledMsg').textContent = '✓ CLOSE saved.';
-        render();
-      };
+      document.getElementById('btnSaveOpen').onclick = () => { upsert(document.getElementById('ledDate').value||today(), document.getElementById('ledMarket').value, document.getElementById('ledOpen').value, ''); document.getElementById('ledOpen').value=''; document.getElementById('ledMsg').textContent='✓ OPEN saved.'; render(); };
+      document.getElementById('btnSaveClose').onclick = () => { upsert(document.getElementById('ledDate').value||today(), document.getElementById('ledMarket').value, '', document.getElementById('ledClose').value); document.getElementById('ledClose').value=''; document.getElementById('ledMsg').textContent='✓ CLOSE saved.'; render(); };
       document.getElementById('ledFilter').onchange = render;
       render();
     })();
