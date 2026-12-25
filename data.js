@@ -15,4 +15,4 @@
     return `<a href="${p.id}" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:9px;font-size:9px;font-weight:800;color:${active?'#4338ca':'#64748b'};background:${active?'#eef2ff':'transparent'}"><span style="font-size:15px">${p.icon}</span><span>${p.label}</span></a>`;
   }).join('');
   document.body.appendChild(nav);
-})();
+})(); 
