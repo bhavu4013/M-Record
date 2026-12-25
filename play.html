@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>SMART PLAY — Matka Platform</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--primary:#4338ca;--primary-soft:#eef2ff;--green:#059669;--green-soft:#ecfdf5;--red:#dc2626;--red-soft:#fef2f2;--warn:#d97706;--warn-soft:#fffbeb}
+*{box-sizing:border-box}
+body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:8px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px}
+.wrap{max-width:860px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.title{font-size:13px;font-weight:900;color:var(--primary)}
+.sub{font-size:11px;color:var(--muted)}
+.pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
+.pill.ok{background:var(--green-soft);color:var(--green)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.btn{border:0;border-radius:9px;padding:8px 12px;font-size:11px;font-weight:800;cursor:pointer;background:var(--primary);color:#fff}
+.btn.soft{background:var(--primary-soft);color:var(--primary)}
+.btn.green{background:var(--green);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+.input,.select,.textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:9px 10px;font-size:13px;font-weight:700;background:#fff;color:var(--text)}
+.g2{display:grid;grid-template-columns:1fr;gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:560px){.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cell{border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center;background:#f8fafc}
+.cell b{display:block;font-size:16px}
+.cell span{font-size:9px;color:var(--muted);font-weight:800}
+.item{border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{background:#f8fafc;font-weight:900}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{padding:2px 6px;border-radius:5px;font-size:10px;font-weight:900}
+.chip.p{background:#dcfce7;color:#166534}.chip.f{background:#fee2e2;color:#991b1b}
+.cond-box{border:1.5px solid #c7d2fe;background:var(--primary-soft)}
+.cond-big{font-size:19px;font-weight:950;color:#312e81;margin:4px 0}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">M</div>
+    <div>
+      <div style="font-size:14px;font-weight:900">SMART PLAY</div>
+      <div class="sub">Top Logical Conditions & Loss-Recovery</div>
+    </div>
+  </div>
+  <div><span class="pill" id="playBadge">N=0</span></div>
+</header>
+<div class="wrap">
+    <section class="card">
+      <div class="g2">
+        <select id="playMarket" class="select"></select>
+        <select id="playMode" class="select">
+          <option value="AUTO">AUTO (OPEN/CLOSE)</option>
+          <option value="OPEN">OPEN ONLY</option>
+          <option value="CLOSE">CLOSE ONLY</option>
+          <option value="OTC">OTC (OPEN + CLOSE)</option>
+        </select>
+      </div>
+      <div class="g4" style="margin-top:8px">
+        <div><label class="sub">BANKROLL (₹)</label><input id="brBank" type="number" class="input" value="5000"></div>
+        <div><label class="sub">PROFIT/HIT (₹)</label><input id="brProfit" type="number" class="input" value="100"></div>
+        <div><label class="sub">PAYOUT</label><select id="brRate" class="select"><option value="9.5" selected>ANK 9.5x</option><option value="9">ANK 9.0x</option><option value="90">JODI 90x</option><option value="140">PANNA 140x</option></select></div>
+        <div><label class="sub">PICKS</label><select id="brPicks" class="select"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="6">6</option></select></div>
+      </div>
+    </section>
+    <div id="playOutput" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+<script src="storage.js"></script>
+<script src="nav.js"></script>
+<script>
+    (function(){
+      const {seed, sortedRecords, seriesStats, dig, ank, validP, norm, today, toMin, PANNA_GROUPS, JODI_GROUPS} = MatkaStore;
+      const d = seed();
+      const mkts = d.markets.slice().sort((a,b) => toMin(a.openTime) - toMin(b.openTime));
+      const sel = document.getElementById('playMarket');
+      sel.innerHTML = '<option value="ALL_MERGED">ALL MERGED</option>' + mkts.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+
+      let selDig = null;
+      function bankrollPlan(bank, profit, rate, picks){
+        const edge = rate - picks;
+        if (edge <= 0) return [];
+        const out = []; let loss = 0;
+        for (let s = 1; s <= 7; s++){
+          const raw = (loss + profit) / edge, unit = raw <= 50 ? 5 : 10;
+          const stake = Math.max(unit, Math.ceil(raw / unit) * unit), total = stake * picks, cum = loss + total, net = Math.round(stake * rate - cum);
+          out.push({s, stake, total, cum, net, ok: cum <= bank});
+          loss = cum;
+        }
+        return out;
+      }
+
+      function render(){
+        const pm = sel.value || 'ALL_MERGED';
+        const pRows = sortedRecords(pm, 350);
+        const todayRec = pRows.filter(r => r.date === today() && dig(r.openAnk) !== null && dig(r.closeAnk) === null).at(-1) || null;
+        let mode = document.getElementById('playMode').value;
+        if (mode === 'AUTO') mode = (pm === 'ALL_MERGED') ? 'OTC' : (todayRec ? 'CLOSE' : 'OPEN');
+
+        const ev = [];
+        pRows.forEach(r => {
+          if (mode === 'OPEN' && dig(r.openAnk) !== null) ev.push(String(dig(r.openAnk)));
+          else if (mode === 'CLOSE' && dig(r.closeAnk) !== null) ev.push(String(dig(r.closeAnk)));
+          else if (mode === 'OTC'){
+            if (dig(r.openAnk) !== null) ev.push(String(dig(r.openAnk)));
+            if (dig(r.closeAnk) !== null) ev.push(String(dig(r.closeAnk)));
+          }
+        });
+        document.getElementById('playBadge').textContent = `${pm} • ${mode} (N=${ev.length})`;
+        if (!ev.length){
+          document.getElementById('playOutput').innerHTML = '<div class="card sub">No data yet. Fetch or add records in Ledger.</div>';
+          return;
+        }
+
+        const d10 = Array.from({length:10}, (_,i) => String(i));
+        const oddCnt = ev.filter(x => Number(x) % 2 === 1).length;
+        const duePar = oddCnt <= (ev.length - oddCnt) ? 'ODD' : 'EVEN';
+        const dStats = seriesStats(d10, ev, x => [x]).map(s => {
+          const isO = Number(s.key) % 2 === 1;
+          const parB = (isO && duePar === 'ODD') || (!isO && duePar === 'EVEN') ? 12 : 0;
+          return {...s, score: s.ratio * 40 + s.curDelay * 2.5 + parB};
+        }).sort((a,b) => b.score - a.score || b.curDelay - a.curDelay);
+
+        const top3 = dStats.slice(0, 3);
+        if (!selDig || !top3.some(x => x.key === selDig)) selDig = top3[0].key;
+
+        const compRows = pRows.filter(r => dig(r.openAnk) !== null && dig(r.closeAnk) !== null);
+        const fKeys = Object.keys(JODI_GROUPS);
+        const fStats = seriesStats(fKeys, compRows, r => fKeys.filter(k => JODI_GROUPS[k].includes(String(dig(r.openAnk))+String(dig(r.closeAnk)))));
+        const fMatch = fStats.filter(f => JODI_GROUPS[f.key].some(j => j.includes(selDig)));
+        const bestF = (fMatch.length ? fMatch : fStats).sort((a,b) => b.curDelay - a.curDelay)[0] || {key:'11', curDelay:0};
+
+        const pSide = mode === 'CLOSE' ? 'closePana' : 'openPana';
+        const pEv = pRows.map(r => validP(r[pSide])).filter(Boolean);
+        const pKeys = PANNA_GROUPS.map(g => g.name), pMap = Object.fromEntries(PANNA_GROUPS.map(g => [g.name, g.members]));
+        const pStats = seriesStats(pKeys, pEv, p => pKeys.filter(k => pMap[k].includes(p))).sort((a,b) => b.count - a.count);
+        const bestP = pStats[0] || {key:'123', count:0};
+
+        const pf = (arr, pred) => {
+          const sliceArr = arr.slice(-60);
+          const out = [];
+          for (let i = 5; i < sliceArr.length; i++){ out.push(pred(sliceArr.slice(0, i), sliceArr[i])); }
+          const l = out.slice(-30), p = l.filter(Boolean).length, f = l.length - p;
+          let cf = 0, mf = 0;
+          l.forEach(x => { if (x) cf = 0; else { cf++; if (cf > mf) mf = cf; } });
+          return {l, p, f, cf, mf};
+        };
+        const pfD = pf(ev, (h, act) => seriesStats(d10, h, x => [x]).sort((a,b) => (b.ratio*40+b.curDelay*2.5)-(a.ratio*40+a.curDelay*2.5)).slice(0,3).some(x => x.key === act));
+        const pfJ = pf(compRows, (h, act) => {
+          const top = seriesStats(fKeys, h, r => fKeys.filter(k => JODI_GROUPS[k].includes(String(dig(r.openAnk))+String(dig(r.closeAnk))))).sort((a,b) => b.curDelay - a.curDelay)[0];
+          return top ? JODI_GROUPS[top.key].includes(String(dig(act.openAnk))+String(dig(act.closeAnk))) : false;
+        });
+        const pfP = pf(pEv, (h, act) => {
+          const top = seriesStats(pKeys, h, p => pKeys.filter(k => pMap[k].includes(p))).sort((a,b) => b.count - a.count)[0];
+          return top ? pMap[top.key].includes(act) : false;
+        });
+
+        const plan = bankrollPlan(Math.max(100, +document.getElementById('brBank').value || 5000), Math.max(10, +document.getElementById('brProfit').value || 100), +document.getElementById('brRate').value || 9.5, +document.getElementById('brPicks').value || 3);
+        const stepNow = Math.min(7, pfD.cf + 1);
+
+        let html = `<section class="card"><div class="row" style="margin-bottom:8px"><div class="title">TOP 3 DIGITS</div><span class="pill ok">PARITY DUE: ${duePar}</span></div><div class="g3">${top3.map(x => `<div class="cell" style="cursor:pointer;${x.key===selDig?'border-color:var(--primary);background:var(--primary-soft)':''}" data-dig="${x.key}"><b>${x.key}</b><span>D:${x.curDelay} R:${x.ratio.toFixed(1)}x</span></div>`).join('')}</div></section>`;
+        html += `<section class="card cond-box"><div class="title">JODI FAMILY #${bestF.key} (D:${bestF.curDelay})</div><div class="cond-big">${(JODI_GROUPS[bestF.key]||[]).filter(j => j.includes(selDig)).join(' · ')}</div><div class="sub">Full: ${(JODI_GROUPS[bestF.key]||[]).join(', ')}</div><div class="title" style="margin-top:8px">PANNA GROUP #${bestP.key} (HITS:${bestP.count})</div><div class="sub">${(pMap[bestP.key]||[]).join(' · ')}</div></section>`;
+        const pfBlock = (lbl, o) => o.l.length ? `<div style="margin-top:6px"><div class="row"><b style="font-size:11px">${lbl}</b><span class="pill">P:${o.p} F:${o.f} Max:${o.mf} Cur:${o.cf}</span></div><div class="chips">${o.l.map(x => `<span class="chip ${x?'p':'f'}">${x?'P':'F'}</span>`).join('')}</div></div>` : '';
+        html += `<section class="card"><div class="title">LAST 30 WALK-FORWARD</div>${pfBlock('DIGIT', pfD)}${pfBlock('JODI', pfJ)}${pfBlock('PANNA', pfP)}</section>`;
+        if (plan.length){
+          html += `<section class="card"><div class="row" style="margin-bottom:6px"><div class="title">STEP ${stepNow} LOSS-RECOVERY PLAN</div><span class="pill ok">NEXT: ₹${plan[stepNow-1]?.stake||0}/pick</span></div><div class="tbl-wrap"><table><thead><tr><th>STEP</th><th>STAKE</th><th>TOTAL</th><th>CUM LOSS</th><th>NET PROFIT</th><th>OK</th></tr></thead><tbody>${plan.map(s => `<tr style="${s.s===stepNow?'background:#eef2ff;font-weight:900':''}"><td>#${s.s}</td><td class="mono">₹${s.stake}</td><td class="mono">₹${s.total}</td><td class="mono">₹${s.cum}</td><td class="mono" style="color:var(--green)">+₹${s.net}</td><td>${s.ok?'OK':'OVER'}</td></tr>`).join('')}</tbody></table></div></section>`;
+        }
+        const outEl = document.getElementById('playOutput');
+        outEl.innerHTML = html;
+        outEl.querySelectorAll('[data-dig]').forEach(el => el.onclick = () => { selDig = el.dataset.dig; render(); });
+      }
+
+      ['playMarket','playMode','brBank','brProfit','brRate','brPicks'].forEach(id => {
+        document.getElementById(id).addEventListener('change', render);
+        document.getElementById(id).addEventListener('input', render);
+      });
+      render();
+    })();
+    </script>
+</body>
+</html>
