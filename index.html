@@ -8,29 +8,34 @@
 :root{--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--primary:#4338ca;--primary-soft:#eef2ff;--green:#059669;--green-soft:#ecfdf5;--red:#dc2626;--red-soft:#fef2f2;--warn:#d97706;--warn-soft:#fffbeb}
 *{box-sizing:border-box}
 body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:8px}
 .logo{width:30px;height:30px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px}
 .wrap{max-width:860px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.title{font-size:13px;font-weight:900;color:var(--primary)}
+.title{font-size:12px;font-weight:900;color:var(--primary);text-transform:uppercase}
 .sub{font-size:11px;color:var(--muted)}
 .pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
 .pill.ok{background:var(--green-soft);color:var(--green)}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}
-.btn{border:0;border-radius:9px;padding:8px 12px;font-size:11px;font-weight:800;cursor:pointer;background:var(--primary);color:#fff}
+.pill.off{background:var(--red-soft);color:var(--red)}
+.btn{border:0;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:800;cursor:pointer;background:var(--primary);color:#fff}
 .btn.soft{background:var(--primary-soft);color:var(--primary)}
 .btn.green{background:var(--green);color:#fff}
 .btn.red{background:var(--red);color:#fff}
-.input,.select,.textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:9px 10px;font-size:13px;font-weight:700;background:#fff;color:var(--text)}
+.input,.select,.textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;background:#fff;color:var(--text)}
 .g2{display:grid;grid-template-columns:1fr;gap:8px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(min-width:560px){.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.cell{border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center;background:#f8fafc}
-.cell b{display:block;font-size:16px}
-.cell span{font-size:9px;color:var(--muted);font-weight:800}
+.cell{border:1px solid var(--border);border-radius:10px;padding:8px 5px;text-align:center;background:#f8fafc}
+.cell b{display:block;font-size:15px}
+.cell span{display:block;font-size:9px;color:var(--muted);font-weight:800}
+.cell.hot{border-color:#fb923c;background:var(--warn-soft)}
+.cell.red{border-color:#fca5a5;background:var(--red-soft)}
+.grid10{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+@media(min-width:620px){.grid10{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .item{border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
 table{width:100%;border-collapse:collapse;font-size:11px}
@@ -42,6 +47,10 @@ th{background:#f8fafc;font-weight:900}
 .chip.p{background:#dcfce7;color:#166534}.chip.f{background:#fee2e2;color:#991b1b}
 .cond-box{border:1.5px solid #c7d2fe;background:var(--primary-soft)}
 .cond-big{font-size:19px;font-weight:950;color:#312e81;margin:4px 0}
+.group-lbl{font-size:10px;font-weight:900;color:#475569;text-transform:uppercase;margin-top:6px}
+.toggles{display:flex;gap:6px;flex-wrap:wrap}
+.tgl{border:1px solid var(--border);background:#fff;color:#334155;border-radius:9px;padding:7px 10px;font-size:10px;font-weight:900;cursor:pointer}
+.tgl.active{background:var(--primary);color:#fff;border-color:var(--primary)}
 </style>
 </head>
 <body>
@@ -50,7 +59,7 @@ th{background:#f8fafc;font-weight:900}
     <div class="logo">M</div>
     <div>
       <div style="font-size:14px;font-weight:900">MATKA HOME</div>
-      <div class="sub">Fast Schedule & Overview</div>
+      <div class="sub">Timing-Sorted Schedule & Overview</div>
     </div>
   </div>
   <div><button class="btn soft" id="btnBackup" type="button">BACKUP JSON</button></div>
@@ -64,7 +73,7 @@ th{background:#f8fafc;font-weight:900}
       <div class="g4" id="kpis"></div>
     </section>
     <section class="card">
-      <div class="row" style="margin-bottom:8px"><div class="title">TODAY'S SCHEDULE</div><span class="pill" id="mktCount">0</span></div>
+      <div class="row" style="margin-bottom:8px"><div class="title">TODAY'S SCHEDULE (TIMING ORDER)</div><span class="pill" id="mktCount">0</span></div>
       <div id="todayList" style="display:flex;flex-direction:column;gap:6px"></div>
     </section>
     </div>
@@ -72,22 +81,24 @@ th{background:#f8fafc;font-weight:900}
 <script src="nav.js"></script>
 <script>
     (function(){
-      const {seed, readDb, dig, today, norm, toMin} = MatkaStore;
+      const {seed, sortedMarkets, readDb, dig, today, norm} = MatkaStore;
       function render(){
         const d = seed();
-        const mkts = d.markets.slice().sort((a,b) => toMin(a.openTime) - toMin(b.openTime));
+        const mkts = sortedMarkets(true);
+        const active = mkts.filter(m => m.enabled !== false).length;
         const comp = d.records.filter(r => dig(r.openAnk)!==null && dig(r.closeAnk)!==null).length;
         const openOnly = d.records.filter(r => dig(r.openAnk)!==null && dig(r.closeAnk)===null).length;
         document.getElementById('kpis').innerHTML =
-          `<div class="cell"><b>${mkts.length}</b><span>MARKETS</span></div>`+
+          `<div class="cell"><b>${active}/${mkts.length}</b><span>ACTIVE MKTS</span></div>`+
           `<div class="cell"><b>${d.records.length}</b><span>RECORDS</span></div>`+
           `<div class="cell"><b>${comp}</b><span>COMPLETE</span></div>`+
           `<div class="cell"><b>${openOnly}</b><span>OPEN ONLY</span></div>`;
         document.getElementById('mktCount').textContent = mkts.length + ' MARKETS';
         document.getElementById('todayList').innerHTML = mkts.map(m => {
+          const on = m.enabled !== false;
           const r = d.records.find(x => x.date===today() && norm(x.marketName)===norm(m.name));
-          const st = r?.openPana&&r?.closePana ? 'COMPLETE' : r?.openPana ? 'OPEN ONLY' : 'PENDING';
-          return `<div class="item"><div><b>${m.name}</b><div class="sub">${m.openTime} - ${m.closeTime}</div></div><span class="pill ${st==='COMPLETE'?'ok':st==='OPEN ONLY'?'warn':''}">${st}</span></div>`;
+          const st = !on ? 'OFF' : (r?.openPana&&r?.closePana ? 'COMPLETE' : r?.openPana ? 'OPEN ONLY' : 'PENDING');
+          return `<div class="item"><div><b>${m.name}</b> <span class="pill ${on?'ok':'off'}">${on?'ON':'OFF'}</span><div class="sub">${m.openTime} - ${m.closeTime}</div></div><span class="pill ${st==='COMPLETE'?'ok':st==='OPEN ONLY'?'warn':st==='OFF'?'off':''}">${st}</span></div>`;
         }).join('');
       }
       document.getElementById('btnSeed').onclick = () => { seed(); render(); };
