@@ -24,8 +24,6 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 .tgl{border:1px solid var(--border);background:#fff;color:#334155;border-radius:9px;padding:7px 11px;font-size:10.5px;font-weight:900;cursor:pointer}
 .tgl.active{background:var(--primary);color:#fff;border-color:var(--primary)}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-
-/* Horizontal 3-4-3 group strip */
 .group-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 @media(max-width:600px){.group-strip{gap:6px}}
 .grp-pill{border:1.5px solid var(--border);border-radius:12px;padding:9px 8px;background:#f8fafc;cursor:pointer;text-align:left}
@@ -36,10 +34,8 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 .grp-top-row{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10px;font-weight:950}
 .grp-digits{font-size:14px;font-weight:950;letter-spacing:1.5px;margin-top:4px;color:#0f172a}
 .grp-meta{font-size:9px;font-weight:800;color:#334155;margin-top:4px;display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
-
-/* All 10 digits in 2 rows (12345 / 67890) */
 .all10-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
-.a10-cell{border:1.5px solid var(--border);border-radius:10px;padding:8px 4px;text-align:center;background:#fff;transition:opacity .15s,transform .15s}
+.a10-cell{border:1.5px solid var(--border);border-radius:10px;padding:8px 4px;text-align:center;background:#fff}
 .a10-cell.t-top{border-color:#059669;background:#ecfdf5}
 .a10-cell.t-mid{border-color:#f59e0b;background:#fffbeb}
 .a10-cell.t-recent{border-color:#94a3b8;background:#f1f5f9}
@@ -47,12 +43,8 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 .a10-cell.dimmed{opacity:.22;filter:grayscale(.6)}
 .a10-cell b{display:block;font-size:16px;font-weight:950}
 .a10-cell span{display:block;font-size:9px;font-weight:800;color:#475569;margin-top:1px}
-
-/* Arrow IN/OUT badges */
 .arrow-in{display:inline-block;font-size:11px;font-weight:950;color:#059669;margin-left:3px}
 .arrow-out{display:inline-block;font-size:11px;font-weight:950;color:#dc2626;margin-left:3px}
-
-/* Last 10 T / M / R colored strip */
 .tmr-box{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:10px;background:#f8fafc}
 .tmr-row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:6px}
 .tmr-cell{border-radius:8px;padding:6px 2px;text-align:center;font-weight:950;border:1px solid transparent}
@@ -80,11 +72,11 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
   <div style="display:flex;gap:6px;flex-wrap:wrap">
     <select id="matMarket" class="select"></select>
     <select id="matWindow" class="select">
-      <option value="ALL" selected>ALL HISTORY</option>
-      <option value="200">LAST 200</option>
+      <option value="200" selected>LAST 200</option>
       <option value="100">LAST 100</option>
       <option value="50">LAST 50</option>
       <option value="10">LAST 10</option>
+      <option value="ALL">ALL HISTORY</option>
     </select>
   </div>
 </header>
@@ -103,7 +95,6 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       <span class="pill" id="samplePill">N = 0</span>
     </div>
   </section>
-
   <div id="matrixBody"></div>
 </div>
 
@@ -111,7 +102,13 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 <script src="nav.js"></script>
 <script>
 (function(){
-  const {sortedMarkets, sortedRecords, dig, RED_JODIS, DOUBLE_JODIS} = MatkaStore;
+  const body = document.getElementById('matrixBody');
+  if (!window.MatkaStore) {
+    body.innerHTML = '<section class="card"><div class="sub">storage.js not loaded. Check file path.</div></section>';
+    return;
+  }
+
+  const {sortedMarkets, sortedRecords, dig, RED_JODIS, DOUBLE_JODIS} = window.MatkaStore;
   const mSel = document.getElementById('matMarket');
   const wSel = document.getElementById('matWindow');
   mSel.innerHTML = '<option value="ALL_MERGED">ALL MERGED (ACTIVE)</option>' +
@@ -119,35 +116,19 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 
   let view = 'OTC';
   const selectedGroupByKey = {};
+  const D10 = ['0','1','2','3','4','5','6','7','8','9'];
 
-  function calcDigitMaxDelay(values, key){
-    const n = values.length;
-    let maxGap = 0, run = 0;
-    for (let i = 0; i < n; i++){
-      if (String(values[i]) === String(key)) {
-        if (run > maxGap) maxGap = run;
-        run = 0;
-      } else {
-        run++;
-      }
-    }
-    if (run > maxGap) maxGap = run;
-    return maxGap;
-  }
-
-  function rankDigitsAt(values){
-    const n = values.length;
-    const d10 = ['0','1','2','3','4','5','6','7','8','9'];
-    const lastIdx = new Map();
-    values.forEach((v, i) => {
-      if (v !== null && v !== undefined && v !== '') lastIdx.set(String(v), i);
-    });
-    const items = d10.map(k => {
-      const has = lastIdx.has(k);
-      const delay = has ? (n - 1 - lastIdx.get(k)) : n;
-      const count = values.filter(v => String(v) === k).length;
-      const maxDelay = calcDigitMaxDelay(values, k);
-      return { key: k, delay, maxDelay, count, seen: has };
+  function rankFromLastIdx(lastIdx, countArr, n){
+    const items = D10.map(k => {
+      const idx = Number(k);
+      const has = lastIdx[idx] !== -1;
+      return {
+        key: k,
+        delay: has ? (n - 1 - lastIdx[idx]) : n,
+        maxDelay: countArr._max[idx],
+        count: countArr[idx],
+        seen: has
+      };
     });
     items.sort((a, b) => (b.delay - a.delay) || (Number(a.key) - Number(b.key)));
     const tierMap = new Map();
@@ -157,45 +138,64 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     return { items, tierMap, top3: items.slice(0, 3), mid4: items.slice(3, 7), bot3: items.slice(7, 10) };
   }
 
-  // Point-in-time group delay & max delay:
-  // At every draw i, classify values[i] by its tier BEFORE draw i (T / M / R).
-  // When values[n-1] came from tier T (or M or R), that tier's delay resets to 0!
-  function calcTierHistoryStats(values){
+  function buildSeriesState(values){
     const n = values.length;
-    const stats = {
-      T: { delay: 0, maxDelay: 0, reset: false, lastHitDraw: -1 },
-      M: { delay: 0, maxDelay: 0, reset: false, lastHitDraw: -1 },
-      R: { delay: 0, maxDelay: 0, reset: false, lastHitDraw: -1 }
+    const lastIdx = Array(10).fill(-1);
+    const counts = Array(10).fill(0);
+    const runs = Array(10).fill(0);
+    const maxD = Array(10).fill(0);
+    const tierStats = {
+      T: { delay: 0, maxDelay: 0, run: 0, reset: false },
+      M: { delay: 0, maxDelay: 0, run: 0, reset: false },
+      R: { delay: 0, maxDelay: 0, run: 0, reset: false }
     };
-    if (!n) return stats;
-
-    const runs = { T: 0, M: 0, R: 0 };
     const hitTiers = [];
+    let prevTierMap = new Map();
+    let curTierMap = new Map();
 
     for (let i = 0; i < n; i++){
-      const hist = values.slice(0, i);
-      const rAt = rankDigitsAt(hist);
-      const hitTier = rAt.tierMap.get(String(values[i])) || 'M';
+      const v = Number(values[i]);
+      const hitTier = i === 0 ? 'M' : (curTierMap.get(String(v)) || 'M');
       hitTiers.push(hitTier);
 
-      ['T', 'M', 'R'].forEach(t => {
+      ['T','M','R'].forEach(t => {
         if (t === hitTier) {
-          if (runs[t] > stats[t].maxDelay) stats[t].maxDelay = runs[t];
-          runs[t] = 0;
-          stats[t].lastHitDraw = i;
+          if (tierStats[t].run > tierStats[t].maxDelay) tierStats[t].maxDelay = tierStats[t].run;
+          tierStats[t].run = 0;
         } else {
-          runs[t]++;
+          tierStats[t].run++;
         }
       });
+
+      for (let d = 0; d < 10; d++){
+        if (d === v) {
+          if (runs[d] > maxD[d]) maxD[d] = runs[d];
+          runs[d] = 0;
+          lastIdx[d] = i;
+          counts[d]++;
+        } else {
+          runs[d]++;
+        }
+      }
+
+      if (i === n - 2) prevTierMap = new Map(curTierMap);
+      const countMeta = counts.slice();
+      countMeta._max = maxD.slice();
+      const ranked = rankFromLastIdx(lastIdx, countMeta, i + 1);
+      curTierMap = ranked.tierMap;
+      if (i === n - 1){
+        ['T','M','R'].forEach(t => {
+          if (tierStats[t].run > tierStats[t].maxDelay) tierStats[t].maxDelay = tierStats[t].run;
+          tierStats[t].delay = tierStats[t].run;
+          tierStats[t].reset = hitTier === t;
+        });
+        return { n, ranked, prevTierMap, tierStats, hitTiers };
+      }
     }
 
-    ['T', 'M', 'R'].forEach(t => {
-      if (runs[t] > stats[t].maxDelay) stats[t].maxDelay = runs[t];
-      stats[t].delay = runs[t];
-      stats[t].reset = (hitTiers[n - 1] === t);
-    });
-
-    return { stats, hitTiers };
+    const emptyMeta = Array(10).fill(0);
+    emptyMeta._max = Array(10).fill(0);
+    return { n: 0, ranked: rankFromLastIdx(lastIdx, emptyMeta, 0), prevTierMap, tierStats, hitTiers: [] };
   }
 
   function arrowOnPrev(prevTier, curTier, posTier){
@@ -207,37 +207,36 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
   }
 
   function compute343(values, streamKey){
-    const n = values.length;
-    const cur = rankDigitsAt(values);
-    const prev = n > 1 ? rankDigitsAt(values.slice(0, -1)) : { tierMap: new Map() };
+    const { n, ranked, prevTierMap, tierStats, hitTiers } = buildSeriesState(values);
     const latestVal = n ? String(values[n - 1]) : '--';
-    const { stats: tierStats, hitTiers } = calcTierHistoryStats(values);
 
     const outFromTier = { T: [], M: [], R: [] };
-    cur.items.forEach(x => {
-      const curTier = cur.tierMap.get(x.key) || 'M';
-      const prevTier = prev.tierMap.get(x.key);
+    ranked.items.forEach(x => {
+      const curTier = ranked.tierMap.get(x.key) || 'M';
+      const prevTier = prevTierMap.get(x.key);
       if (prevTier && prevTier !== curTier) outFromTier[prevTier].push(x.key);
     });
 
-    const byKey = new Map(cur.items.map(x => [x.key, x]));
+    const byKey = new Map(ranked.items.map(x => [x.key, x]));
     const seqKeys = ['1','2','3','4','5','6','7','8','9','0'];
     const seqItems = seqKeys.map(k => {
-      const x = byKey.get(k) || { key: k, delay: n, maxDelay: n, count: 0, seen: false };
-      const tier = cur.tierMap.get(k) || 'M';
-      const prevTier = prev.tierMap.get(k) || tier;
-      const arrow = arrowOnPrev(prevTier, tier, tier);
-      return { ...x, tier, prevTier, arrow };
+      const x = byKey.get(k) || { key: k, delay: n, maxDelay: n, count: 0 };
+      const tier = ranked.tierMap.get(k) || 'M';
+      const prevTier = prevTierMap.get(k) || tier;
+      return { ...x, tier, prevTier, arrow: arrowOnPrev(prevTier, tier, tier) };
     });
 
-    const top3 = cur.top3.map(x => ({ ...x, tier: 'T', prevTier: prev.tierMap.get(x.key) || 'T', arrow: arrowOnPrev(prev.tierMap.get(x.key) || 'T', 'T', 'T') }));
-    const mid4 = cur.mid4.map(x => ({ ...x, tier: 'M', prevTier: prev.tierMap.get(x.key) || 'M', arrow: arrowOnPrev(prev.tierMap.get(x.key) || 'M', 'M', 'M') }));
-    const bot3 = cur.bot3.map(x => ({ ...x, tier: 'R', prevTier: prev.tierMap.get(x.key) || 'R', arrow: arrowOnPrev(prev.tierMap.get(x.key) || 'R', 'R', 'R') }));
+    const mapGroup = (arr, code) => arr.map(x => ({
+      ...x,
+      tier: code,
+      prevTier: prevTierMap.get(x.key) || code,
+      arrow: arrowOnPrev(prevTierMap.get(x.key) || code, code, code)
+    }));
 
     const groups = [
-      { id: 'TOP', code: 'T', label: 'TOP', cls: 'top', items: top3, ...tierStats.T, outList: outFromTier.T },
-      { id: 'MID', code: 'M', label: 'MID', cls: 'mid', items: mid4, ...tierStats.M, outList: outFromTier.M },
-      { id: 'RECENT', code: 'R', label: 'RECENT', cls: 'bot', items: bot3, ...tierStats.R, outList: outFromTier.R }
+      { id: 'TOP', code: 'T', label: 'TOP', cls: 'top', items: mapGroup(ranked.top3, 'T'), ...tierStats.T, outList: outFromTier.T },
+      { id: 'MID', code: 'M', label: 'MID', cls: 'mid', items: mapGroup(ranked.mid4, 'M'), ...tierStats.M, outList: outFromTier.M },
+      { id: 'RECENT', code: 'R', label: 'RECENT', cls: 'bot', items: mapGroup(ranked.bot3, 'R'), ...tierStats.R, outList: outFromTier.R }
     ];
 
     groups.forEach(g => {
@@ -249,18 +248,10 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 
     const last10Slice = values.slice(-10);
     const last10Codes = hitTiers.slice(-10);
-    const tmr10 = last10Slice.map((val, i) => ({
-      dig: String(val),
-      code: last10Codes[i] || 'M'
-    }));
+    const tmr10 = last10Slice.map((val, i) => ({ dig: String(val), code: last10Codes[i] || 'M' }));
 
     if (!selectedGroupByKey[streamKey]) selectedGroupByKey[streamKey] = 'ALL';
-
-    return {
-      n, streamKey, seqItems, groups,
-      activeGroupId: selectedGroupByKey[streamKey],
-      latestVal, tmr10
-    };
+    return { n, streamKey, seqItems, groups, activeGroupId: selectedGroupByKey[streamKey], latestVal, tmr10 };
   }
 
   function renderStreamCard(title, subLabel, res){
@@ -280,7 +271,6 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
             <button class="tgl ${!activeGrp?'active':''}" data-pick-grp="ALL" type="button" style="padding:4px 8px;font-size:9.5px">ALL 10</button>
           </div>
         </div>
-
         <div class="group-strip">
           ${res.groups.map(g => `
             <div class="grp-pill ${g.cls} ${activeGrp && g.id === activeGrp.id ? 'active' : ''}" data-pick-grp="${g.id}">
@@ -289,14 +279,10 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
                 <span class="pill">${g.reset ? 'RESET 0' : 'D:' + g.delay}</span>
               </div>
               <div class="grp-digits mono">${g.items.map(x=>x.key).join(' ')}</div>
-              <div class="grp-meta">
-                <span>D:<b>${g.delay}</b></span>
-                <span>MAX:<b>${g.maxDelay}</b></span>
-              </div>
+              <div class="grp-meta"><span>D:<b>${g.delay}</b></span><span>MAX:<b>${g.maxDelay}</b></span></div>
             </div>
           `).join('')}
         </div>
-
         <div style="margin-top:10px">
           <div class="row">
             <span class="title" style="font-size:11px">ALL 10 DIGITS (12345 / 67890)${activeGrp ? ` • FILTER: ${activeGrp.label}` : ''}</span>
@@ -305,89 +291,70 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
           <div class="all10-grid">
             ${res.seqItems.map(x => {
               const inSel = !activeSet || activeSet.has(x.key);
-              return `
-                <div class="a10-cell ${tierCls(x.tier)} ${activeSet && inSel ? 'selected-grp' : ''} ${!inSel ? 'dimmed' : ''}">
-                  <b>${x.key}${x.arrow}</b>
-                  <span>${x.tier} • D:${x.delay}</span>
-                  <span>MAX:${x.maxDelay}</span>
-                </div>
-              `;
+              return `<div class="a10-cell ${tierCls(x.tier)} ${activeSet && inSel ? 'selected-grp' : ''} ${!inSel ? 'dimmed' : ''}"><b>${x.key}${x.arrow}</b><span>${x.tier} • D:${x.delay}</span><span>MAX:${x.maxDelay}</span></div>`;
             }).join('')}
           </div>
         </div>
-
         <div class="tmr-box">
-          <div class="row">
-            <span class="title" style="font-size:11px">LAST 10 SOURCE (T / M / R)</span>
-            <span class="sub">Old → New</span>
-          </div>
-          <div class="tmr-row">
-            ${res.tmr10.length ? res.tmr10.map(t => `
-              <div class="tmr-cell ${t.code}">
-                <span class="ltr">${t.code}</span>
-                <span class="dig mono">${t.dig}</span>
-              </div>
-            `).join('') : '<div class="sub">No draws</div>'}
-          </div>
+          <div class="row"><span class="title" style="font-size:11px">LAST 10 SOURCE (T / M / R)</span><span class="sub">Old → New</span></div>
+          <div class="tmr-row">${res.tmr10.length ? res.tmr10.map(t => `<div class="tmr-cell ${t.code}"><span class="ltr">${t.code}</span><span class="dig mono">${t.dig}</span></div>`).join('') : '<div class="sub">No draws</div>'}</div>
         </div>
       </section>`;
   }
 
   function render(){
-    const mkt = mSel.value || 'ALL_MERGED';
-    const lim = wSel.value === 'ALL' ? 0 : Number(wSel.value);
-    const rows = sortedRecords(mkt, lim);
-    const comp = rows.filter(r => dig(r.openAnk) !== null && dig(r.closeAnk) !== null);
+    try {
+      const mkt = mSel.value || 'ALL_MERGED';
+      const lim = wSel.value === 'ALL' ? 0 : Number(wSel.value);
+      const rows = sortedRecords(mkt, lim);
+      const comp = rows.filter(r => dig(r.openAnk) !== null && dig(r.closeAnk) !== null);
 
-    const openSeq = rows.filter(r => dig(r.openAnk) !== null).map(r => String(dig(r.openAnk)));
-    const closeSeq = rows.filter(r => dig(r.closeAnk) !== null).map(r => String(dig(r.closeAnk)));
-    const otcSeq = [];
-    rows.forEach(r => {
-      if (dig(r.openAnk) !== null) otcSeq.push(String(dig(r.openAnk)));
-      if (dig(r.closeAnk) !== null) otcSeq.push(String(dig(r.closeAnk)));
-    });
-    const totalSeq = comp.map(r => String((dig(r.openAnk) + dig(r.closeAnk)) % 10));
-    const diffSeq = comp.map(r => String((dig(r.closeAnk) - dig(r.openAnk) + 10) % 10));
-
-    document.getElementById('samplePill').textContent = `${mkt} • Games:${rows.length} (Comp:${comp.length})`;
-
-    const body = document.getElementById('matrixBody');
-    if (view === 'OTC') {
-      body.innerHTML = renderStreamCard('OTC DIGIT', 'Open + Close stream', compute343(otcSeq, 'OTC'));
-    } else if (view === 'OPEN') {
-      body.innerHTML = renderStreamCard('OPEN DIGIT', 'Open Ank stream', compute343(openSeq, 'OPEN'));
-    } else if (view === 'CLOSE') {
-      body.innerHTML = renderStreamCard('CLOSE DIGIT', 'Close Ank stream', compute343(closeSeq, 'CLOSE'));
-    } else if (view === 'TOTAL') {
-      body.innerHTML = renderStreamCard('JODI TOTAL', '(Open + Close) % 10', compute343(totalSeq, 'TOTAL'));
-    } else if (view === 'DIFF') {
-      body.innerHTML = renderStreamCard('JODI DIFF', '(Close - Open + 10) % 10', compute343(diffSeq, 'DIFF'));
-    } else {
-      const all20 = [...RED_JODIS, ...DOUBLE_JODIS];
-      const jSeq = comp.map(r => String(dig(r.openAnk)) + String(dig(r.closeAnk)));
-      const lastIdx = new Map();
-      jSeq.forEach((j, i) => lastIdx.set(j, i));
-      const nJ = jSeq.length;
-      const redItems = RED_JODIS.map(k => ({k, d: lastIdx.has(k)?nJ-1-lastIdx.get(k):nJ, c: jSeq.filter(x=>x===k).length})).sort((a,b)=>b.d-a.d||a.k.localeCompare(b.k));
-      const dblItems = DOUBLE_JODIS.map(k => ({k, d: lastIdx.has(k)?nJ-1-lastIdx.get(k):nJ, c: jSeq.filter(x=>x===k).length})).sort((a,b)=>b.d-a.d||a.k.localeCompare(b.k));
-      const anyRedLast = [...jSeq].reverse().findIndex(j => all20.includes(j));
-      const redGap = anyRedLast === -1 ? nJ : anyRedLast;
-      body.innerHTML = `
-        <section class="card">
-          <div class="row" style="margin-bottom:8px"><div class="title" style="color:var(--red)">RED JODI DELAY</div><span class="pill red">ANY RED GAP: ${redGap}</span></div>
-          <div class="title" style="margin-bottom:6px">CUT / DIFF-5 (05..94)</div>
-          <div class="grid-row">${redItems.map(x=>`<div class="cell red"><b>${x.k}</b><span>D:${x.d}</span><span>H:${x.c}</span></div>`).join('')}</div>
-          <div class="title" style="margin:12px 0 6px">DOUBLE / DIFF-0 (00..99)</div>
-          <div class="grid-row">${dblItems.map(x=>`<div class="cell"><b>${x.k}</b><span>D:${x.d}</span><span>H:${x.c}</span></div>`).join('')}</div>
-        </section>`;
-    }
-
-    document.querySelectorAll('[data-stream]').forEach(card => {
-      const sk = card.dataset.stream;
-      card.querySelectorAll('[data-pick-grp]').forEach(btn => {
-        btn.onclick = () => { selectedGroupByKey[sk] = btn.dataset.pickGrp; render(); };
+      const openSeq = rows.filter(r => dig(r.openAnk) !== null).map(r => String(dig(r.openAnk)));
+      const closeSeq = rows.filter(r => dig(r.closeAnk) !== null).map(r => String(dig(r.closeAnk)));
+      const otcSeq = [];
+      rows.forEach(r => {
+        if (dig(r.openAnk) !== null) otcSeq.push(String(dig(r.openAnk)));
+        if (dig(r.closeAnk) !== null) otcSeq.push(String(dig(r.closeAnk)));
       });
-    });
+      const totalSeq = comp.map(r => String((dig(r.openAnk) + dig(r.closeAnk)) % 10));
+      const diffSeq = comp.map(r => String((dig(r.closeAnk) - dig(r.openAnk) + 10) % 10));
+
+      document.getElementById('samplePill').textContent = `${mkt} • Games:${rows.length} (Comp:${comp.length})`;
+
+      if (view === 'OTC') body.innerHTML = renderStreamCard('OTC DIGIT', 'Open + Close stream', compute343(otcSeq, 'OTC'));
+      else if (view === 'OPEN') body.innerHTML = renderStreamCard('OPEN DIGIT', 'Open Ank stream', compute343(openSeq, 'OPEN'));
+      else if (view === 'CLOSE') body.innerHTML = renderStreamCard('CLOSE DIGIT', 'Close Ank stream', compute343(closeSeq, 'CLOSE'));
+      else if (view === 'TOTAL') body.innerHTML = renderStreamCard('JODI TOTAL', '(Open + Close) % 10', compute343(totalSeq, 'TOTAL'));
+      else if (view === 'DIFF') body.innerHTML = renderStreamCard('JODI DIFF', '(Close - Open + 10) % 10', compute343(diffSeq, 'DIFF'));
+      else {
+        const all20 = [...RED_JODIS, ...DOUBLE_JODIS];
+        const jSeq = comp.map(r => String(dig(r.openAnk)) + String(dig(r.closeAnk)));
+        const lastIdx = new Map();
+        jSeq.forEach((j, i) => lastIdx.set(j, i));
+        const nJ = jSeq.length;
+        const redItems = RED_JODIS.map(k => ({k, d: lastIdx.has(k)?nJ-1-lastIdx.get(k):nJ, c: jSeq.filter(x=>x===k).length})).sort((a,b)=>b.d-a.d||a.k.localeCompare(b.k));
+        const dblItems = DOUBLE_JODIS.map(k => ({k, d: lastIdx.has(k)?nJ-1-lastIdx.get(k):nJ, c: jSeq.filter(x=>x===k).length})).sort((a,b)=>b.d-a.d||a.k.localeCompare(b.k));
+        const anyRedLast = [...jSeq].reverse().findIndex(j => all20.includes(j));
+        const redGap = anyRedLast === -1 ? nJ : anyRedLast;
+        body.innerHTML = `
+          <section class="card">
+            <div class="row" style="margin-bottom:8px"><div class="title" style="color:var(--red)">RED JODI DELAY</div><span class="pill red">ANY RED GAP: ${redGap}</span></div>
+            <div class="title" style="margin-bottom:6px">CUT / DIFF-5 (05..94)</div>
+            <div class="grid-row">${redItems.map(x=>`<div class="cell red"><b>${x.k}</b><span>D:${x.d}</span><span>H:${x.c}</span></div>`).join('')}</div>
+            <div class="title" style="margin:12px 0 6px">DOUBLE / DIFF-0 (00..99)</div>
+            <div class="grid-row">${dblItems.map(x=>`<div class="cell"><b>${x.k}</b><span>D:${x.d}</span><span>H:${x.c}</span></div>`).join('')}</div>
+          </section>`;
+      }
+
+      body.querySelectorAll('[data-stream]').forEach(card => {
+        const sk = card.dataset.stream;
+        card.querySelectorAll('[data-pick-grp]').forEach(btn => {
+          btn.onclick = () => { selectedGroupByKey[sk] = btn.dataset.pickGrp; render(); };
+        });
+      });
+    } catch (err) {
+      body.innerHTML = `<section class="card"><div class="sub" style="color:var(--red)">Matrix Error: ${err.message || err}</div></section>`;
+    }
   }
 
   document.querySelectorAll('.tgl[data-v]').forEach(b => b.onclick = () => {
