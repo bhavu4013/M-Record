@@ -56,6 +56,14 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 .d-chip b{display:block;font-size:16px;font-weight:950;color:#0f172a}
 .d-chip span{display:block;font-size:8.5px;font-weight:800;color:#64748b}
 
+
+.sh-flag{display:inline-block;padding:1px 5px;border-radius:5px;font-size:8.5px;font-weight:950;margin-left:4px;vertical-align:middle}
+.sh-up{background:#dcfce7;color:#166534}
+.sh-dn{background:#fee2e2;color:#991b1b}
+.sh-eq{background:#e2e8f0;color:#334155}
+.sh-hit{background:#fef3c7;color:#92400e}
+.d-shift{display:inline-block;font-size:8.5px;font-weight:900;margin-top:2px;padding:1px 4px;border-radius:4px}
+
 </style>
 </head>
 <body>
@@ -119,22 +127,47 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     return lastPos === -1 ? n : (n - 1 - lastPos);
   }
 
-  function compute343(values, streamKey){
+  function rankDigitsAt(values){
     const n = values.length;
     const d10 = ['0','1','2','3','4','5','6','7','8','9'];
     const lastIdx = new Map();
     values.forEach((v, i) => {
       if (v !== null && v !== undefined && v !== '') lastIdx.set(String(v), i);
     });
-
     const items = d10.map(k => {
       const has = lastIdx.has(k);
       const delay = has ? (n - 1 - lastIdx.get(k)) : n;
       const count = values.filter(v => String(v) === k).length;
       return { key: k, delay, count, seen: has };
     });
-
     items.sort((a, b) => (b.delay - a.delay) || (Number(a.key) - Number(b.key)));
+    const tierMap = new Map();
+    items.slice(0, 3).forEach(x => tierMap.set(x.key, 'TOP'));
+    items.slice(3, 7).forEach(x => tierMap.set(x.key, 'MID'));
+    items.slice(7, 10).forEach(x => tierMap.set(x.key, 'RECENT'));
+    return { items, tierMap, top3: items.slice(0, 3), mid4: items.slice(3, 7), bot3: items.slice(7, 10) };
+  }
+
+  function shiftMeta(prevTier, curTier, delay){
+    if (delay === 0) return { code: 'HIT', label: 'HIT 0', cls: 'sh-hit' };
+    const order = { TOP: 0, MID: 1, RECENT: 2 };
+    if (!prevTier || order[curTier] === order[prevTier]) return { code: 'EQ', label: '= SAME', cls: 'sh-eq' };
+    if (order[curTier] < order[prevTier]) return { code: 'UP', label: '↑ ' + curTier, cls: 'sh-up' };
+    return { code: 'DN', label: '↓ ' + curTier, cls: 'sh-dn' };
+  }
+
+  function compute343(values, streamKey){
+    const n = values.length;
+    const cur = rankDigitsAt(values);
+    const prev = n > 1 ? rankDigitsAt(values.slice(0, -1)) : { tierMap: new Map() };
+    const latestVal = n ? String(values[n - 1]) : '--';
+
+    const items = cur.items.map(x => {
+      const curTier = cur.tierMap.get(x.key) || 'MID';
+      const prevTier = prev.tierMap.get(x.key) || curTier;
+      const sh = shiftMeta(prevTier, curTier, x.delay);
+      return { ...x, tier: curTier, prevTier, shift: sh };
+    });
 
     const top3 = items.slice(0, 3);
     const mid4 = items.slice(3, 7);
@@ -145,6 +178,17 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       { id: 'MID', label: 'MID (4)', cls: 'mid', items: mid4, delay: calcGroupDelay(values, mid4.map(x=>x.key)) },
       { id: 'RECENT', label: 'RECENT (3)', cls: 'bot', items: bot3, delay: calcGroupDelay(values, bot3.map(x=>x.key)) }
     ];
+
+    // Tag each group with whether it was hit in latest draw and net shift count
+    groups.forEach(g => {
+      const hitInLatest = g.items.some(x => x.key === latestVal);
+      const upCnt = g.items.filter(x => x.shift.code === 'UP').length;
+      const dnCnt = g.items.filter(x => x.shift.code === 'DN').length;
+      if (hitInLatest) g.shift = { label: 'HIT→0', cls: 'sh-hit' };
+      else if (upCnt > dnCnt) g.shift = { label: `↑${upCnt} SHIFT`, cls: 'sh-up' };
+      else if (dnCnt > upCnt) g.shift = { label: `↓${dnCnt} SHIFT`, cls: 'sh-dn' };
+      else g.shift = { label: '= SAME', cls: 'sh-eq' };
+    });
 
     if (!selectedGroupByKey[streamKey]) selectedGroupByKey[streamKey] = 'TOP';
 
@@ -157,7 +201,7 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       bot3,
       groups,
       activeGroupId: selectedGroupByKey[streamKey],
-      latestVal: n ? String(values[n - 1]) : '--'
+      latestVal
     };
   }
 
@@ -170,6 +214,7 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       <div class="d-chip">
         <b>${x.key}</b>
         <span>D:${x.delay} • H:${x.count}</span>
+        <span class="d-shift ${x.shift.cls}">${x.shift.label}</span>
       </div>
     `).join('');
 
@@ -180,7 +225,7 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
             <div class="title">${title}</div>
             <div class="sub">${subLabel} • Latest (D=0): <b>${res.latestVal}</b> • Draws: <b>${res.n}</b></div>
           </div>
-          <span class="pill ok">GRP DELAY: ${activeGrp.delay}</span>
+          <span class="pill ok">GRP DELAY: ${activeGrp.delay} <span class="sh-flag ${activeGrp.shift.cls}">${activeGrp.shift.label}</span></span>
         </div>
 
         <div class="group-strip">
@@ -191,15 +236,15 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
                 <span class="pill">D:${g.delay}</span>
               </div>
               <div class="grp-digits mono">${g.items.map(x=>x.key).join(' ')}</div>
-              <div class="grp-delay">Group Delay: <b>${g.delay}</b></div>
+              <div class="grp-delay">Delay: <b>${g.delay}</b> <span class="sh-flag ${g.shift.cls}">${g.shift.label}</span></div>
             </div>
           `).join('')}
         </div>
 
         <div class="two-line-box">
           <div class="row">
-            <span class="title" style="font-size:11px">${activeGrp.label} DIGITS (GROUP DELAY: ${activeGrp.delay})</span>
-            <span class="sub">Click TOP / MID / RECENT above</span>
+            <span class="title" style="font-size:11px">${activeGrp.label} DIGITS (DELAY: ${activeGrp.delay}) <span class="sh-flag ${activeGrp.shift.cls}">${activeGrp.shift.label}</span></span>
+            <span class="sub">Prev-draw tier shift</span>
           </div>
           <div class="two-line-digits">${chipRow(line1)}</div>
           <div class="two-line-digits">${chipRow(line2)}</div>
