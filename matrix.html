@@ -23,12 +23,10 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 .toggles{display:flex;gap:6px;flex-wrap:wrap}
 .tgl{border:1px solid var(--border);background:#fff;color:#334155;border-radius:9px;padding:7px 11px;font-size:10.5px;font-weight:900;cursor:pointer}
 .tgl.active{background:var(--primary);color:#fff;border-color:var(--primary)}
-.g2{display:grid;grid-template-columns:1fr;gap:10px}
-@media(min-width:680px){.g2{grid-template-columns:1fr 1fr}}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 
 /* Horizontal 3-4-3 group strip */
-.group-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.group-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 @media(max-width:600px){.group-strip{gap:6px}}
 .grp-pill{border:1.5px solid var(--border);border-radius:12px;padding:9px 8px;background:#f8fafc;cursor:pointer;text-align:left}
 .grp-pill.active{outline:2.5px solid var(--primary);border-color:var(--primary);background:#eef2ff}
@@ -37,30 +35,25 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 .grp-pill.bot{border-color:#64748b;background:#f1f5f9}
 .grp-top-row{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10px;font-weight:950}
 .grp-digits{font-size:14px;font-weight:950;letter-spacing:1.5px;margin-top:4px;color:#0f172a}
-
-/* Selected group digits (2 rows) */
-.two-line-box{border:1.5px solid #c7d2fe;background:#fff;border-radius:12px;padding:10px 12px;margin-top:8px}
-.two-line-digits{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:42px;align-items:center}
-.d-chip{border:1px solid #cbd5e1;border-radius:9px;padding:6px 10px;background:#f8fafc;text-align:center;min-width:64px}
-.d-chip b{display:block;font-size:16px;font-weight:950;color:#0f172a}
-.d-chip span{display:block;font-size:8.5px;font-weight:800;color:#475569;margin-top:1px}
+.grp-meta{font-size:9px;font-weight:800;color:#334155;margin-top:4px;display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
 
 /* All 10 digits in 2 rows (12345 / 67890) */
 .all10-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
-.a10-cell{border:1.5px solid var(--border);border-radius:10px;padding:7px 4px;text-align:center;background:#fff}
+.a10-cell{border:1.5px solid var(--border);border-radius:10px;padding:8px 4px;text-align:center;background:#fff;transition:opacity .15s,transform .15s}
 .a10-cell.t-top{border-color:#059669;background:#ecfdf5}
 .a10-cell.t-mid{border-color:#f59e0b;background:#fffbeb}
 .a10-cell.t-recent{border-color:#94a3b8;background:#f1f5f9}
+.a10-cell.selected-grp{outline:2.5px solid var(--primary)}
+.a10-cell.dimmed{opacity:.22;filter:grayscale(.6)}
 .a10-cell b{display:block;font-size:16px;font-weight:950}
 .a10-cell span{display:block;font-size:9px;font-weight:800;color:#475569;margin-top:1px}
 
 /* Arrow IN/OUT badges */
 .arrow-in{display:inline-block;font-size:11px;font-weight:950;color:#059669;margin-left:3px}
 .arrow-out{display:inline-block;font-size:11px;font-weight:950;color:#dc2626;margin-left:3px}
-.arrow-eq{display:inline-block;font-size:10px;font-weight:900;color:#64748b;margin-left:3px}
 
 /* Last 10 T / M / R colored strip */
-.tmr-box{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:8px;background:#f8fafc}
+.tmr-box{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:10px;background:#f8fafc}
 .tmr-row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:6px}
 .tmr-cell{border-radius:8px;padding:6px 2px;text-align:center;font-weight:950;border:1px solid transparent}
 .tmr-cell.T{background:#dcfce7;color:#166534;border-color:#86efac}
@@ -127,14 +120,30 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
   let view = 'OTC';
   const selectedGroupByKey = {};
 
-  function calcGroupDelay(values, memberKeys){
+  // Proper Group Reset / Delay & Max Delay:
+  // A group's current delay is 0 if the latest draw hit ANY digit in that group;
+  // otherwise it counts draws elapsed since the last hit of that group.
+  // Group maxDelay tracks the longest consecutive non-hit streak across the series.
+  function calcGroupStats(values, memberKeys){
     const n = values.length;
     const set = new Set(memberKeys.map(String));
-    let lastPos = -1;
-    for (let i = n - 1; i >= 0; i--){
-      if (set.has(String(values[i]))) { lastPos = i; break; }
+    let curRun = 0;
+    let maxGap = 0;
+    let lastHitIdx = -1;
+
+    for (let i = 0; i < n; i++){
+      if (set.has(String(values[i]))) {
+        if (curRun > maxGap) maxGap = curRun;
+        curRun = 0;
+        lastHitIdx = i;
+      } else {
+        curRun++;
+      }
     }
-    return lastPos === -1 ? n : (n - 1 - lastPos);
+    if (curRun > maxGap) maxGap = curRun;
+
+    const delay = n === 0 ? 0 : (lastHitIdx === n - 1 ? 0 : (lastHitIdx === -1 ? n : (n - 1 - lastHitIdx)));
+    return { delay, maxDelay: maxGap, reset: lastHitIdx === n - 1 };
   }
 
   function calcDigitMaxDelay(values, key){
@@ -174,7 +183,6 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     return { items, tierMap, top3: items.slice(0, 3), mid4: items.slice(3, 7), bot3: items.slice(7, 10) };
   }
 
-  // Place IN/OUT arrow on the position from which the digit shifted (prevTier)
   function arrowOnPrev(prevTier, curTier, posTier){
     const rank = { T: 0, M: 1, R: 2 };
     if (!prevTier || prevTier !== posTier || rank[curTier] === rank[prevTier]) return '';
@@ -189,14 +197,11 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     const prev = n > 1 ? rankDigitsAt(values.slice(0, -1)) : { tierMap: new Map() };
     const latestVal = n ? String(values[n - 1]) : '--';
 
-    // Map each previous-tier position to any digit that shifted OUT of it
     const outFromTier = { T: [], M: [], R: [] };
     cur.items.forEach(x => {
       const curTier = cur.tierMap.get(x.key) || 'M';
       const prevTier = prev.tierMap.get(x.key);
-      if (prevTier && prevTier !== curTier) {
-        outFromTier[prevTier].push({ key: x.key, to: curTier });
-      }
+      if (prevTier && prevTier !== curTier) outFromTier[prevTier].push(x.key);
     });
 
     const byKey = new Map(cur.items.map(x => [x.key, x]));
@@ -213,17 +218,18 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     const mid4 = cur.mid4.map(x => ({ ...x, tier: 'M', prevTier: prev.tierMap.get(x.key) || 'M', arrow: arrowOnPrev(prev.tierMap.get(x.key) || 'M', 'M', 'M') }));
     const bot3 = cur.bot3.map(x => ({ ...x, tier: 'R', prevTier: prev.tierMap.get(x.key) || 'R', arrow: arrowOnPrev(prev.tierMap.get(x.key) || 'R', 'R', 'R') }));
 
+    const topStats = calcGroupStats(values, top3.map(x=>x.key));
+    const midStats = calcGroupStats(values, mid4.map(x=>x.key));
+    const botStats = calcGroupStats(values, bot3.map(x=>x.key));
+
     const groups = [
-      { id: 'TOP', code: 'T', label: 'TOP', cls: 'top', items: top3, delay: calcGroupDelay(values, top3.map(x=>x.key)), outList: outFromTier.T },
-      { id: 'MID', code: 'M', label: 'MID', cls: 'mid', items: mid4, delay: calcGroupDelay(values, mid4.map(x=>x.key)), outList: outFromTier.M },
-      { id: 'RECENT', code: 'R', label: 'RECENT', cls: 'bot', items: bot3, delay: calcGroupDelay(values, bot3.map(x=>x.key)), outList: outFromTier.R }
+      { id: 'TOP', code: 'T', label: 'TOP', cls: 'top', items: top3, ...topStats, outList: outFromTier.T },
+      { id: 'MID', code: 'M', label: 'MID', cls: 'mid', items: mid4, ...midStats, outList: outFromTier.M },
+      { id: 'RECENT', code: 'R', label: 'RECENT', cls: 'bot', items: bot3, ...botStats, outList: outFromTier.R }
     ];
 
-    // Group arrow on the position/group from which digits moved out
     groups.forEach(g => {
-      const hitInLatest = g.items.some(x => x.key === latestVal);
-      if (hitInLatest) { g.arrowHtml = `<span class="arrow-out">↓</span>`; return; }
-      if (g.outList.length) { g.arrowHtml = `<span class="arrow-out">↓</span>`; return; }
+      if (g.reset || g.outList.length) { g.arrowHtml = `<span class="arrow-out">↓</span>`; return; }
       const rank = { T: 0, M: 1, R: 2 };
       const incoming = g.items.filter(x => x.prevTier && rank[g.code] < rank[x.prevTier]).length;
       g.arrowHtml = incoming > 0 ? `<span class="arrow-in">↑</span>` : '';
@@ -238,7 +244,7 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       return { dig: String(val), code };
     });
 
-    if (!selectedGroupByKey[streamKey]) selectedGroupByKey[streamKey] = 'TOP';
+    if (!selectedGroupByKey[streamKey]) selectedGroupByKey[streamKey] = 'ALL';
 
     return {
       n, streamKey, seqItems, groups,
@@ -248,18 +254,8 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
   }
 
   function renderStreamCard(title, subLabel, res){
-    const activeGrp = res.groups.find(g => g.id === res.activeGroupId) || res.groups[0];
-    const line1 = activeGrp.items.slice(0, 2);
-    const line2 = activeGrp.items.slice(2);
-
-    const chipRow = arr => arr.map(x => `
-      <div class="d-chip">
-        <b>${x.key}${x.arrow}</b>
-        <span>D:${x.delay}</span>
-        <span>MAX:${x.maxDelay}</span>
-      </div>
-    `).join('');
-
+    const activeGrp = res.groups.find(g => g.id === res.activeGroupId) || null;
+    const activeSet = activeGrp ? new Set(activeGrp.items.map(x => x.key)) : null;
     const tierCls = c => c === 'T' ? 't-top' : (c === 'M' ? 't-mid' : 't-recent');
 
     return `
@@ -269,40 +265,44 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
             <div class="title">${title}</div>
             <div class="sub">${subLabel} • Latest: <b>${res.latestVal}</b> • Draws: <b>${res.n}</b></div>
           </div>
-          <span class="pill ok">D:${activeGrp.delay}${activeGrp.arrowHtml}</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            ${activeGrp ? `<span class="pill ok">${activeGrp.label} D:${activeGrp.delay} • MAX:${activeGrp.maxDelay}</span>` : ''}
+            <button class="tgl ${!activeGrp?'active':''}" data-pick-grp="ALL" type="button" style="padding:4px 8px;font-size:9.5px">ALL 10</button>
+          </div>
         </div>
 
         <div class="group-strip">
           ${res.groups.map(g => `
-            <div class="grp-pill ${g.cls} ${g.id === activeGrp.id ? 'active' : ''}" data-pick-grp="${g.id}">
+            <div class="grp-pill ${g.cls} ${activeGrp && g.id === activeGrp.id ? 'active' : ''}" data-pick-grp="${g.id}">
               <div class="grp-top-row">
                 <span>${g.label}${g.arrowHtml}</span>
-                <span class="pill">D:${g.delay}</span>
+                <span class="pill">${g.reset ? 'RESET 0' : 'D:' + g.delay}</span>
               </div>
               <div class="grp-digits mono">${g.items.map(x=>x.key).join(' ')}</div>
+              <div class="grp-meta">
+                <span>D:<b>${g.delay}</b></span>
+                <span>MAX:<b>${g.maxDelay}</b></span>
+              </div>
             </div>
           `).join('')}
         </div>
 
-        <div class="two-line-box">
-          <div class="row">
-            <span class="title" style="font-size:11px">${activeGrp.label} DIGITS${activeGrp.arrowHtml}</span>
-            <span class="sub">D + MAX</span>
-          </div>
-          <div class="two-line-digits">${chipRow(line1)}</div>
-          <div class="two-line-digits">${chipRow(line2)}</div>
-        </div>
-
         <div style="margin-top:10px">
-          <div class="row"><span class="title" style="font-size:11px">ALL 10 DIGITS (12345 / 67890)</span><span class="sub">T / M / R</span></div>
+          <div class="row">
+            <span class="title" style="font-size:11px">ALL 10 DIGITS (12345 / 67890)${activeGrp ? ` • FILTER: ${activeGrp.label}` : ''}</span>
+            <span class="sub">T / M / R</span>
+          </div>
           <div class="all10-grid">
-            ${res.seqItems.map(x => `
-              <div class="a10-cell ${tierCls(x.tier)}">
-                <b>${x.key}${x.arrow}</b>
-                <span>${x.tier} • D:${x.delay}</span>
-                <span>MAX:${x.maxDelay}</span>
-              </div>
-            `).join('')}
+            ${res.seqItems.map(x => {
+              const inSel = !activeSet || activeSet.has(x.key);
+              return `
+                <div class="a10-cell ${tierCls(x.tier)} ${activeSet && inSel ? 'selected-grp' : ''} ${!inSel ? 'dimmed' : ''}">
+                  <b>${x.key}${x.arrow}</b>
+                  <span>${x.tier} • D:${x.delay}</span>
+                  <span>MAX:${x.maxDelay}</span>
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
 
