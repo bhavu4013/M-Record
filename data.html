@@ -18,16 +18,23 @@ body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-famil
 .sub{font-size:11px;color:var(--muted)}
 .pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
 .pill.ok{background:var(--green-soft);color:var(--green)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
 .pill.off{background:var(--red-soft);color:var(--red)}
 .btn{border:0;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:800;cursor:pointer;background:var(--primary);color:#fff}
 .btn.soft{background:var(--primary-soft);color:var(--primary)}
 .btn.green{background:var(--green);color:#fff}
 .btn.red{background:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .input,.textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;background:#fff;color:var(--text)}
 .g2{display:grid;grid-template-columns:1fr;gap:8px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media(min-width:560px){.g2{grid-template-columns:1fr 1fr}}
 .item{border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin-top:8px;max-height:260px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{background:#f8fafc;font-weight:900;position:sticky;top:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 </style>
 </head>
 <body>
@@ -36,7 +43,7 @@ body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-famil
     <div class="logo">M</div>
     <div>
       <div style="font-size:14px;font-weight:900">DATA &amp; MARKETS</div>
-      <div class="sub">Add/Edit/Delete/Toggle &amp; CSV File Import</div>
+      <div class="sub">Market Registry &amp; Smart CSV Verify/Import</div>
     </div>
   </div>
   <div style="display:flex;gap:6px">
@@ -63,18 +70,23 @@ body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-famil
 
   <section class="card">
     <div class="row" style="margin-bottom:8px">
-      <div class="title">CSV IMPORT &amp; EXPORT</div>
+      <div class="title">SMART CSV VERIFY &amp; IMPORT</div>
       <div style="display:flex;gap:6px">
         <button class="btn soft" id="btnUploadCsv" type="button">UPLOAD CSV</button>
         <input type="file" id="fileCsv" accept=".csv,.tsv,.txt,text/csv,text/plain" style="display:none">
       </div>
     </div>
+    <div class="sub" style="margin-bottom:6px">
+      Auto-detects column headers (<b>Date, Market, OpenPanna, ClosePanna</b> OR <b>Market, Date, ...</b> OR packed <b>289-9*-***</b>).
+    </div>
     <textarea id="csvBox" class="textarea" rows="5" placeholder="Date,Market,OpenPanna,ClosePanna&#10;2026-12-25,KALYAN,367,237&#10;2026-12-25,MILAN NIGHT,289-9*-***"></textarea>
-    <div class="g2" style="margin-top:8px">
-      <button class="btn green" id="btnImportCsv" type="button">IMPORT CSV</button>
+    <div class="g3" style="margin-top:8px">
+      <button class="btn soft" id="btnPreviewCsv" type="button">1. VERIFY / PREVIEW</button>
+      <button class="btn green" id="btnImportCsv" type="button">2. IMPORT ALL VALID</button>
       <button class="btn" id="btnExportCsv" type="button">EXPORT CSV</button>
     </div>
-    <div class="sub" id="msg" style="margin-top:6px"></div>
+    <div class="sub" id="msg" style="margin-top:8px;font-weight:800"></div>
+    <div id="previewBox"></div>
   </section>
 
   <section class="card" style="border-color:#fecaca;background:#fef2f2">
@@ -89,9 +101,10 @@ body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-famil
 <script src="nav.js"></script>
 <script>
 (function(){
-  const {seed, sortedMarkets, saveMarket, toggleMarket, deleteMarket, readDb, writeDb, upsert, validP, normDate, today} = MatkaStore;
+  const {seed, sortedMarkets, saveMarket, toggleMarket, deleteMarket, readDb, writeDb, upsert, validP, ank, dig, norm, normDate, today} = MatkaStore;
   const msgEl = document.getElementById('msg');
   const csvBox = document.getElementById('csvBox');
+  const previewBox = document.getElementById('previewBox');
   const fileCsvEl = document.getElementById('fileCsv');
   const fileRestoreEl = document.getElementById('fileRestore');
 
@@ -144,36 +157,186 @@ body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-famil
     document.getElementById('mktName').value = '';
   };
 
+  function splitCsvLine(line, sep){
+    const out = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++){
+      const ch = line[i];
+      if (ch === '"') { inQ = !inQ; continue; }
+      if (ch === sep && !inQ) { out.push(cur.trim()); cur = ''; continue; }
+      cur += ch;
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function detectColumns(firstCols){
+    const low = firstCols.map(c => c.toLowerCase().replace(/[^a-z0-9]/g, ''));
+    const idx = names => low.findIndex(h => names.includes(h));
+    const dateIdx = idx(['date', 'dt', 'marketdate', 'gamedate', 'tarikh']);
+    const mktIdx = idx(['market', 'marketname', 'bazar', 'game', 'name']);
+    const openIdx = idx(['openpanna', 'openpana', 'open', 'op', 'openpanel']);
+    const closeIdx = idx(['closepanna', 'closepana', 'close', 'cp', 'closepanel']);
+    const openAnkIdx = idx(['openank', 'oa', 'opendigit']);
+    const closeAnkIdx = idx(['closeank', 'ca', 'closedigit']);
+    const jodiIdx = idx(['jodi', 'pair', 'result']);
+    const hasHeader = dateIdx !== -1 || mktIdx !== -1 || openIdx !== -1;
+    return { hasHeader, dateIdx, mktIdx, openIdx, closeIdx, openAnkIdx, closeAnkIdx, jodiIdx };
+  }
+
+  function parseCsvText(rawText){
+    const clean = String(rawText || '').replace(/^\uFEFF/, '').trim();
+    const lines = clean.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    if (!lines.length) return { rows: [], detectedMap: 'Empty' };
+
+    const sample = lines[0];
+    const sep = sample.includes('\t') ? '\t' : (sample.includes(';') && !sample.includes(',') ? ';' : ',');
+    const firstCols = splitCsvLine(lines[0], sep);
+    const map = detectColumns(firstCols);
+    const startIdx = map.hasHeader ? 1 : 0;
+
+    const existing = new Map(readDb().records.map(r => [`${r.date}__${norm(r.marketName)}`, r]));
+    const rows = [];
+
+    for (let i = startIdx; i < lines.length; i++){
+      const cols = splitCsvLine(lines[i], sep);
+      if (!cols.length || cols.every(c => !c)) continue;
+
+      let rawDate = '', rawMkt = '', rawOpen = '', rawClose = '', rawJodi = '', rawOa = '', rawCa = '';
+      if (map.hasHeader){
+        rawDate = map.dateIdx >= 0 ? (cols[map.dateIdx] || '') : '';
+        rawMkt = map.mktIdx >= 0 ? (cols[map.mktIdx] || '') : '';
+        rawOpen = map.openIdx >= 0 ? (cols[map.openIdx] || '') : '';
+        rawClose = map.closeIdx >= 0 ? (cols[map.closeIdx] || '') : '';
+        rawOa = map.openAnkIdx >= 0 ? (cols[map.openAnkIdx] || '') : '';
+        rawCa = map.closeAnkIdx >= 0 ? (cols[map.closeAnkIdx] || '') : '';
+        rawJodi = map.jodiIdx >= 0 ? (cols[map.jodiIdx] || '') : '';
+      } else {
+        // Auto-detect whether col[0] is Date or col[1] is Date
+        if (normDate(cols[0])) {
+          rawDate = cols[0]; rawMkt = cols[1] || ''; rawOpen = cols[2] || ''; rawClose = cols[3] || '';
+        } else if (normDate(cols[1])) {
+          rawMkt = cols[0] || ''; rawDate = cols[1]; rawOpen = cols[2] || ''; rawClose = cols[3] || '';
+        } else {
+          rawDate = cols[0] || ''; rawMkt = cols[1] || ''; rawOpen = cols[2] || ''; rawClose = cols[3] || '';
+        }
+      }
+
+      // If rawDate and rawMkt were swapped even with header, auto-correct!
+      if (!normDate(rawDate) && normDate(rawMkt)) {
+        const tmp = rawDate; rawDate = rawMkt; rawMkt = tmp;
+      }
+
+      const dt = normDate(rawDate);
+      const mkt = norm(rawMkt);
+      let op = validP(rawOpen);
+      let cp = validP(rawClose);
+      let oa = rawOa !== '' ? dig(rawOa) : (op ? ank(op) : null);
+      let ca = rawCa !== '' ? dig(rawCa) : (cp ? ank(cp) : null);
+
+      // Handle packed strings like "289-9*-***" or "246-28-125" in any remaining column
+      const packedCandidate = [rawOpen, rawClose, rawJodi, ...cols.slice(2)].find(v => /^\d{3}\s*-\s*\d?\*?/.test(String(v||'')) || String(v||'').includes('-'));
+      if (!op && packedCandidate){
+        const pts = String(packedCandidate).split('-').map(s => s.trim());
+        if (!op && pts[0]) op = validP(pts[0]);
+        if (!cp && pts[2]) cp = validP(pts[2]);
+        if (pts[1]){
+          const jm2 = pts[1].match(/^(\d)(\d)$/);
+          const jm1 = pts[1].match(/^(\d)[*-]?$/);
+          if (jm2){ if (oa === null) oa = +jm2[1]; if (ca === null) ca = +jm2[2]; }
+          else if (jm1 && oa === null) { oa = +jm1[1]; }
+        }
+      }
+
+      // Extract from 2-digit Jodi if anks are still missing
+      if (rawJodi && /^\d{2}$/.test(rawJodi.trim())){
+        if (oa === null) oa = +rawJodi.trim()[0];
+        if (ca === null) ca = +rawJodi.trim()[1];
+      }
+
+      if (op && oa === null) oa = ank(op);
+      if (cp && ca === null) ca = ank(cp);
+
+      const valid = Boolean(dt && mkt && (op || oa !== null || cp || ca !== null));
+      let reason = '';
+      if (!dt) reason = `Bad Date (${rawDate || 'empty'})`;
+      else if (!mkt) reason = 'Missing Market';
+      else if (!op && oa === null && !cp && ca === null) reason = `No valid Panna/Ank (${rawOpen}|${rawClose})`;
+
+      let state = 'INVALID';
+      if (valid){
+        const ex = existing.get(`${dt}__${mkt}`);
+        if (!ex) state = 'NEW';
+        else if ((op && ex.openPana !== op) || (cp && ex.closePana !== cp)) state = 'UPDATE';
+        else state = 'SAME';
+      }
+
+      rows.push({ lineNo: i + 1, dt, mkt, op, cp, oa, ca, valid, state, reason });
+    }
+
+    const modeDesc = map.hasHeader ? `Header (${firstCols.join(' | ')})` : 'No-Header Auto-Order';
+    return { rows, detectedMap: modeDesc };
+  }
+
+  function renderPreview(autoImport = false){
+    const { rows, detectedMap } = parseCsvText(csvBox.value);
+    if (!rows.length){
+      msgEl.textContent = 'No CSV rows found.';
+      previewBox.innerHTML = '';
+      return;
+    }
+
+    let imported = 0;
+    if (autoImport){
+      rows.forEach(r => {
+        if (!r.valid) return;
+        if (upsert(r.dt, r.mkt, r.op, r.cp, r.oa, r.ca)) imported++;
+      });
+    }
+
+    const validCnt = rows.filter(r => r.valid).length;
+    const newCnt = rows.filter(r => r.state === 'NEW').length;
+    const updCnt = rows.filter(r => r.state === 'UPDATE').length;
+    const badCnt = rows.filter(r => !r.valid).length;
+
+    msgEl.textContent = autoImport
+      ? `✓ Imported ${imported} records (${newCnt} new, ${updCnt} updated, ${badCnt} skipped) • Mode: ${detectedMap}`
+      : `Preview: ${validCnt} valid (${newCnt} new, ${updCnt} update, ${badCnt} invalid) • Mode: ${detectedMap}`;
+
+    const showRows = rows.slice(0, 40);
+    previewBox.innerHTML = `
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>DATE</th><th>MARKET</th><th>OPEN</th><th>CLOSE</th><th>STATUS</th></tr></thead>
+          <tbody>
+            ${showRows.map(r => `
+              <tr>
+                <td>${r.lineNo}</td>
+                <td class="mono">${r.dt || '--'}</td>
+                <td><b>${r.mkt || '--'}</b></td>
+                <td class="mono">${r.op || (r.oa !== null ? '('+r.oa+')' : '--')}</td>
+                <td class="mono">${r.cp || (r.ca !== null ? '('+r.ca+')' : '--')}</td>
+                <td><span class="pill ${r.state==='NEW'?'ok':r.state==='UPDATE'?'warn':r.state==='SAME'?'':'off'}">${r.valid ? r.state : r.reason}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      ${rows.length > 40 ? `<div class="sub" style="margin-top:4px">Showing first 40 of ${rows.length} rows.</div>` : ''}
+    `;
+  }
+
   document.getElementById('btnUploadCsv').onclick = () => fileCsvEl.click();
   fileCsvEl.onchange = async e => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
     csvBox.value = await f.text();
-    msgEl.textContent = `Loaded ${f.name} — click IMPORT CSV to merge.`;
+    renderPreview(false);
     e.target.value = '';
   };
 
-  document.getElementById('btnImportCsv').onclick = () => {
-    const lines = (csvBox.value || '').trim().split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    let ok = 0, bad = 0;
-    lines.forEach((line, idx) => {
-      const sep = line.includes('\t') ? '\t' : ',';
-      const cols = line.split(sep).map(s => s.trim());
-      if (idx === 0 && /date/i.test(cols[0])) return;
-      const dt = normDate(cols[0]), mkt = cols[1];
-      let op = validP(cols[2]), cp = validP(cols[3]), oa = null;
-      const packed = cols.slice(2).join('-');
-      if (!op && packed.includes('-')){
-        const pts = packed.split('-').map(s => s.trim());
-        op = validP(pts[0]); cp = validP(pts[2]);
-        const jm = (pts[1] || '').match(/^(\d)[*-]?$/);
-        if (jm) oa = +jm[1];
-      }
-      if (!dt || !mkt || (!op && oa === null && !cp)){ bad++; return; }
-      if (upsert(dt, mkt, op, cp, oa)) ok++;
-    });
-    msgEl.textContent = `OK • Imported ${ok} rows (skipped ${bad}).`;
-  };
+  document.getElementById('btnPreviewCsv').onclick = () => renderPreview(false);
+  document.getElementById('btnImportCsv').onclick = () => renderPreview(true);
 
   document.getElementById('btnExportCsv').onclick = () => {
     const rows = ['Date,Market,OpenPanna,ClosePanna,Jodi'].concat(
@@ -202,6 +365,7 @@ body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-famil
     writeDb({markets:[], records:[]});
     seed();
     renderMarkets();
+    previewBox.innerHTML = '';
     msgEl.textContent = 'Reset complete.';
   };
 
