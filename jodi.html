@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>JODI LAB — Matka Platform</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--primary:#4338ca;--primary-soft:#eef2ff;--green:#059669;--green-soft:#ecfdf5;--red:#dc2626;--red-soft:#fef2f2;--warn:#d97706;--warn-soft:#fffbeb}
+*{box-sizing:border-box}
+body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px}
+.wrap{max-width:860px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.title{font-size:12px;font-weight:900;color:var(--primary);text-transform:uppercase}
+.sub{font-size:11px;color:var(--muted)}
+.pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
+.pill.ok{background:var(--green-soft);color:var(--green)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.off,.pill.red{background:var(--red-soft);color:var(--red)}
+.btn{border:0;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:800;cursor:pointer;background:var(--primary);color:#fff}
+.btn.soft{background:var(--primary-soft);color:var(--primary)}
+.btn.green{background:var(--green);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+.input,.select,.textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;background:#fff;color:var(--text)}
+.g2{display:grid;grid-template-columns:1fr;gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:560px){.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cell,.tile{border:1px solid var(--border);border-radius:10px;padding:8px 5px;text-align:center;background:#f8fafc}
+.cell b,.tile b{display:block;font-size:15px}
+.cell span,.tile span{display:block;font-size:9px;color:var(--muted);font-weight:800}
+.cell.hot,.tile.mid{border-color:#cbd5e1;background:#f8fafc}
+.tile.top{border-color:#059669;background:#ecfdf5}
+.tile.recent{opacity:.65;background:#f1f5f9}
+.cell.red,.tile.red{border-color:#fca5a5;background:#fef2f2}
+.tile.pick{outline:2px solid #4338ca}
+.grid10{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+@media(min-width:620px){.grid10{grid-template-columns:repeat(10,minmax(0,1fr))}}
+.item{border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{background:#f8fafc;font-weight:900}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{padding:2px 6px;border-radius:5px;font-size:10px;font-weight:900}
+.chip.p{background:#dcfce7;color:#166534}.chip.f{background:#fee2e2;color:#991b1b}
+.hero{border:1.5px solid #4338ca;background:linear-gradient(135deg,#eef2ff,#fff);border-radius:14px;padding:14px}
+.hero-big{font-size:26px;font-weight:950;color:#312e81;margin:4px 0}
+.group-lbl{font-size:10px;font-weight:900;color:#475569;text-transform:uppercase;margin-top:6px}
+.toggles{display:flex;gap:6px;flex-wrap:wrap}
+.tgl{border:1px solid var(--border);background:#fff;color:#334155;border-radius:9px;padding:7px 10px;font-size:10px;font-weight:900;cursor:pointer}
+.tgl.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">M</div>
+    <div>
+      <div style="font-size:14px;font-weight:900">JODI LAB</div>
+      <div class="sub">Top / Mid / Recent Jodi & Red Jodi</div>
+    </div>
+  </div>
+  <div><span class="pill" id="jodiBadge">N=0</span></div>
+</header>
+<div class="wrap">
+    <section class="card">
+      <div class="g2">
+        <select id="jodiMarket" class="select"></select>
+        <select id="jodiFilter" class="select">
+          <option value="ALL">ALL JODIS (00–99)</option>
+          <option value="RED">RED JODI SPECIAL</option>
+          <option value="DOUBLE">DOUBLE JODIS</option>
+          <option value="OPEN_LOCK">LIVE OPEN LOCK (TODAY)</option>
+        </select>
+      </div>
+      <div class="g3" style="margin-top:8px">
+        <div><label class="sub">BANKROLL (₹)</label><input id="jbBank" type="number" class="input" value="5000"></div>
+        <div><label class="sub">PROFIT/HIT (₹)</label><input id="jbProfit" type="number" class="input" value="200"></div>
+        <div><label class="sub">PAYOUT</label><select id="jbRate" class="select"><option value="90" selected>90x</option><option value="95">95x</option></select></div>
+      </div>
+    </section>
+    <div id="jodiOut" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+<script src="storage.js"></script>
+<script src="nav.js"></script>
+<script>
+    (function(){
+      const {sortedMarkets, sortedRecords, seriesStats, dig, today, RED_JODIS, DOUBLE_JODIS, JODI_GROUPS} = MatkaStore;
+      const mSel = document.getElementById('jodiMarket');
+      mSel.innerHTML = '<option value="ALL_MERGED">ALL MERGED (ACTIVE)</option>' + sortedMarkets(false).map(m => `<option value="${m.name}">${m.openTime} • ${m.name}</option>`).join('');
+      let pickedJodi = null;
+
+      function jodiPlan(bank, profit, rate, picks){
+        const edge = rate - picks;
+        if (edge <= 0) return [];
+        const out = []; let loss = 0;
+        for (let s = 1; s <= 6; s++){
+          const raw = (loss + profit) / edge, unit = raw <= 20 ? 5 : 10;
+          const stake = Math.max(unit, Math.ceil(raw / unit) * unit), total = stake * picks, cum = loss + total, net = Math.round(stake * rate - cum);
+          out.push({s, stake, total, cum, net, ok: cum <= bank});
+          loss = cum;
+        }
+        return out;
+      }
+
+      function render(){
+        const mName = mSel.value || 'ALL_MERGED', mode = document.getElementById('jodiFilter').value;
+        const rows = sortedRecords(mName, 400);
+        const comp = rows.filter(r => dig(r.openAnk)!==null && dig(r.closeAnk)!==null);
+        document.getElementById('jodiBadge').textContent = `${mName} • ${comp.length} JODIS`;
+
+        const all100 = Array.from({length:100}, (_,i) => String(i).padStart(2,'0'));
+        const redSet = new Set(RED_JODIS);
+        const stats = seriesStats(all100, comp, r => [String(dig(r.openAnk))+String(dig(r.closeAnk))])
+          .map(s => ({...s, score: s.ratio * 45 + s.curDelay * 2 + (redSet.has(s.key) ? 8 : 0)}))
+          .sort((a,b) => b.score - a.score || b.curDelay - a.curDelay);
+
+        const todayOpen = mName !== 'ALL_MERGED' ? rows.filter(r => r.date===today() && dig(r.openAnk)!==null && dig(r.closeAnk)===null).at(-1) : null;
+        const openLock = todayOpen ? String(dig(todayOpen.openAnk)) : null;
+
+        let pool = stats;
+        if (mode === 'RED') pool = stats.filter(s => redSet.has(s.key));
+        else if (mode === 'DOUBLE') pool = stats.filter(s => DOUBLE_JODIS.includes(s.key));
+        else if (mode === 'OPEN_LOCK' && openLock) pool = stats.filter(s => s.key.startsWith(openLock));
+        if (!pool.length) pool = stats;
+
+        const topPool = pool.slice(0, 6), midPool = pool.slice(6, 18);
+        const recentPool = pool.slice().sort((a,b) => a.curDelay - b.curDelay).slice(0, 10);
+        if (!pickedJodi || !pool.some(x => x.key === pickedJodi)) pickedJodi = topPool[0].key;
+        const best = pool.find(x => x.key === pickedJodi) || topPool[0];
+
+        const fKeys = Object.keys(JODI_GROUPS);
+        const famStats = seriesStats(fKeys, comp, r => fKeys.filter(k => JODI_GROUPS[k].includes(String(dig(r.openAnk))+String(dig(r.closeAnk))))).sort((a,b) => b.curDelay - a.curDelay);
+        const bestFam = famStats[0] || {key:'11', curDelay:0};
+
+        const sliceC = comp.slice(-60), pfList = [];
+        for (let i = 5; i < sliceC.length; i++){
+          const hist = sliceC.slice(0, i), actJ = String(dig(sliceC[i].openAnk))+String(dig(sliceC[i].closeAnk));
+          const topF = seriesStats(fKeys, hist, r => fKeys.filter(k => JODI_GROUPS[k].includes(String(dig(r.openAnk))+String(dig(r.closeAnk))))).sort((a,b) => b.curDelay - a.curDelay)[0];
+          pfList.push(topF ? JODI_GROUPS[topF.key].includes(actJ) : false);
+        }
+        const last30 = pfList.slice(-30), pCnt = last30.filter(Boolean).length, fCnt = last30.length - pCnt;
+        let curF = 0, maxF = 0; last30.forEach(x => { if (x) curF = 0; else { curF++; if (curF > maxF) maxF = curF; } });
+
+        const picksCount = mode === 'RED' ? 4 : (mode === 'OPEN_LOCK' && openLock ? 5 : 6);
+        const plan = jodiPlan(Math.max(100, +document.getElementById('jbBank').value || 5000), Math.max(10, +document.getElementById('jbProfit').value || 200), +document.getElementById('jbRate').value || 90, picksCount);
+        const stepNow = Math.min(6, curF + 1);
+        const tileHtml = (list, cls) => list.map(x => `<div class="tile ${cls} ${redSet.has(x.key)?'red':''} ${x.key===best.key?'pick':''}" data-j="${x.key}"><b>${x.key}</b><span>D:${x.curDelay} H:${x.count}</span></div>`).join('');
+
+        let html = `
+          <section class="hero">
+            <div class="row"><div class="title">BEST PLAYABLE JODI</div><span class="pill ${redSet.has(best.key)?'red':'ok'}">${redSet.has(best.key)?'RED JODI':'RATIO '+best.ratio.toFixed(1)+'x'}</span></div>
+            <div class="row"><div class="hero-big">${best.key}${openLock ? ' (OPEN '+openLock+' LOCK)' : ''}</div><div class="sub">Gap <b>${best.curDelay}</b> • Max <b>${best.maxDelay}</b> • Hits <b>${best.count}</b></div></div>
+            <div class="sub">Top Jodi Family: <b>#${bestFam.key}</b> (D:${bestFam.curDelay}) → ${(JODI_GROUPS[bestFam.key]||[]).join(' · ')}</div>
+          </section>
+          <section class="card">
+            <div class="title" style="margin-bottom:6px">TOP PLAYABLE JODIS</div><div class="g3">${tileHtml(topPool, 'top')}</div>
+            <div class="title" style="margin:12px 0 6px;color:#475569">MID WATCHLIST</div><div class="g4">${tileHtml(midPool, 'mid')}</div>
+            <div class="title" style="margin:12px 0 6px;color:#64748b">RECENT (COOL-DOWN)</div><div class="g4">${tileHtml(recentPool, 'recent')}</div>
+          </section>`;
+        if (last30.length){
+          html += `<section class="card"><div class="row"><div class="title">LAST 30 JODI FAMILY PROOF</div><span class="pill">P:${pCnt} F:${fCnt} Max:${maxF} Cur:${curF}</span></div><div class="chips">${last30.map(x=>`<span class="chip ${x?'p':'f'}">${x?'P':'F'}</span>`).join('')}</div></section>`;
+        }
+        if (plan.length){
+          html += `<section class="card"><div class="row" style="margin-bottom:6px"><div class="title">JODI RECOVERY PLAN (STEP ${stepNow} • ${picksCount} PICKS)</div><span class="pill ok">NEXT: ₹${plan[stepNow-1]?.stake||0}/jodi</span></div><div class="tbl-wrap"><table><thead><tr><th>STEP</th><th>STAKE</th><th>TOTAL</th><th>CUM LOSS</th><th>NET PROFIT</th><th>OK</th></tr></thead><tbody>${plan.map(s=>`<tr style="${s.s===stepNow?'background:#eef2ff;font-weight:900':''}"><td>#${s.s}</td><td class="mono">₹${s.stake}</td><td class="mono">₹${s.total}</td><td class="mono">₹${s.cum}</td><td class="mono" style="color:var(--green)">+₹${s.net}</td><td>${s.ok?'OK':'OVER'}</td></tr>`).join('')}</tbody></table></div></section>`;
+        }
+        const out = document.getElementById('jodiOut'); out.innerHTML = html;
+        out.querySelectorAll('[data-j]').forEach(el => el.onclick = () => { pickedJodi = el.dataset.j; render(); });
+      }
+      ['jodiMarket','jodiFilter','jbBank','jbProfit','jbRate'].forEach(id => {
+        document.getElementById(id).addEventListener('change', render);
+        document.getElementById(id).addEventListener('input', render);
+      });
+      render();
+    })();
+    </script>
+</body>
+</html>
