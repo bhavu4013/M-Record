@@ -28,10 +28,27 @@
     return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
   };
   const normDate = v => {
-    const s = String(v || '').trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-    const m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
-    return m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : '';
+    const s = String(v || '').replace(/^\uFEFF/, '').trim().replace(/^["']|["']$/g, '');
+    if (!s) return '';
+    // YYYY-MM-DD or YYYY/MM/DD or YYYY.MM.DD
+    let m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?:[T\s].*)?$/);
+    if (m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+    // DD-MM-YYYY or DD/MM/YYYY or DD.MM.YYYY (or MM/DD/YYYY if second > 12)
+    m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})(?:[T\s].*)?$/);
+    if (m) {
+      let a = parseInt(m[1], 10), b = parseInt(m[2], 10), y = m[3];
+      if (a <= 12 && b > 12) { const tmp = a; a = b; b = tmp; }
+      if (a >= 1 && a <= 31 && b >= 1 && b <= 12) {
+        return `${y}-${String(b).padStart(2,'0')}-${String(a).padStart(2,'0')}`;
+      }
+    }
+    // DD-MMM-YYYY (e.g. 25-Dec-2026)
+    const months = {JAN:'01',FEB:'02',MAR:'03',APR:'04',MAY:'05',JUN:'06',JUL:'07',AUG:'08',SEP:'09',OCT:'10',NOV:'11',DEC:'12'};
+    m = s.match(/^(\d{1,2})[\s\-\/]([A-Za-z]{3})[\s\-\/](\d{4})$/);
+    if (m && months[m[2].toUpperCase()]) {
+      return `${m[3]}-${months[m[2].toUpperCase()]}-${m[1].padStart(2,'0')}`;
+    }
+    return '';
   };
 
   function readDb(){
@@ -107,7 +124,7 @@
     writeDb(d);
   }
 
-  function upsert(date, marketName, openP, closeP, openAnkOv = null){
+  function upsert(date, marketName, openP, closeP, openAnkOv = null, closeAnkOv = null){
     const d = readDb();
     const dt = normDate(date), mName = norm(marketName);
     if (!dt || !mName) return null;
@@ -117,8 +134,10 @@
     let r = d.records.find(x => x.date === dt && norm(x.marketName) === mName);
     if (!r){ r = {id:'r_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), date:dt, marketName:mName, openPana:'', openAnk:null, closePana:'', closeAnk:null, jodi:''}; d.records.push(r); }
     const op = validP(openP), cp = validP(closeP);
-    if (op){ r.openPana = op; r.openAnk = ank(op); } else if (openAnkOv !== null && r.openAnk === null) r.openAnk = dig(openAnkOv);
+    if (op){ r.openPana = op; r.openAnk = ank(op); }
+    else if (openAnkOv !== null && openAnkOv !== undefined && r.openAnk === null) r.openAnk = dig(openAnkOv);
     if (cp){ r.closePana = cp; r.closeAnk = ank(cp); }
+    else if (closeAnkOv !== null && closeAnkOv !== undefined && r.closeAnk === null) r.closeAnk = dig(closeAnkOv);
     if (r.openAnk !== null && r.closeAnk !== null) r.jodi = String(r.openAnk) + String(r.closeAnk);
     writeDb(d);
     return r;
