@@ -3,57 +3,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<title>MATRIX — Matka Platform</title>
+<title>MATRIX — Matka Analytics</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--primary:#4338ca;--primary-soft:#eef2ff;--green:#059669;--green-soft:#ecfdf5;--red:#dc2626;--red-soft:#fef2f2;--warn:#d97706;--warn-soft:#fffbeb}
 *{box-sizing:border-box}
-body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:8px}
 .logo{width:30px;height:30px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px}
-.wrap{max-width:860px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.wrap{max-width:900px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.title{font-size:12px;font-weight:900;color:var(--primary);text-transform:uppercase}
+.title{font-size:12px;font-weight:900;color:var(--primary);text-transform:uppercase;letter-spacing:.3px}
 .sub{font-size:11px;color:var(--muted)}
 .pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
 .pill.ok{background:var(--green-soft);color:var(--green)}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}
-.pill.off,.pill.red{background:var(--red-soft);color:var(--red)}
-.btn{border:0;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:800;cursor:pointer;background:var(--primary);color:#fff}
-.btn.soft{background:var(--primary-soft);color:var(--primary)}
-.btn.green{background:var(--green);color:#fff}
-.btn.red{background:var(--red);color:#fff}
-.input,.select,.textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;background:#fff;color:var(--text)}
+.pill.red{background:var(--red-soft);color:var(--red)}
+.select{border:1px solid #cbd5e1;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;background:#fff;color:var(--text)}
+.group-lbl{font-size:10px;font-weight:900;color:#475569;text-transform:uppercase;margin:8px 0 5px}
+.group-lbl:first-child{margin-top:0}
+.toggles{display:flex;gap:6px;flex-wrap:wrap}
+.tgl{border:1px solid var(--border);background:#fff;color:#334155;border-radius:9px;padding:7px 10px;font-size:10px;font-weight:900;cursor:pointer}
+.tgl.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.tgl.sub-tgl{padding:5px 9px;font-size:9.5px}
+.tgl.sub-tgl.active{background:#0f172a;border-color:#0f172a;color:#fff}
+.grid10{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+@media(min-width:620px){.grid10{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .g2{display:grid;grid-template-columns:1fr;gap:8px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(min-width:560px){.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.cell,.tile{border:1px solid var(--border);border-radius:10px;padding:8px 5px;text-align:center;background:#f8fafc}
-.cell b,.tile b{display:block;font-size:15px}
-.cell span,.tile span{display:block;font-size:9px;color:var(--muted);font-weight:800}
-.cell.hot,.tile.mid{border-color:#cbd5e1;background:#f8fafc}
-.tile.top{border-color:#059669;background:#ecfdf5}
-.tile.recent{opacity:.65;background:#f1f5f9}
-.cell.red,.tile.red{border-color:#fca5a5;background:#fef2f2}
-.tile.pick{outline:2px solid #4338ca}
-.grid10{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-@media(min-width:620px){.grid10{grid-template-columns:repeat(10,minmax(0,1fr))}}
-.item{border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+.cell{border:1px solid var(--border);border-radius:10px;padding:8px 5px;text-align:center;background:#f8fafc}
+.cell b{display:block;font-size:15px}
+.cell span{display:block;font-size:9px;color:var(--muted);font-weight:800;margin-top:1px}
+.cell.top{border-color:#059669;background:var(--green-soft)}
+.cell.mid{border-color:#cbd5e1;background:#f8fafc}
+.cell.recent{opacity:.68;background:#f1f5f9}
+.cell.red{border-color:#fca5a5;background:var(--red-soft)}
+.hero{border:1.5px solid #4338ca;background:linear-gradient(135deg,#eef2ff,#fff);border-radius:14px;padding:12px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin-top:8px}
 table{width:100%;border-collapse:collapse;font-size:11px}
-th,td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th,td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
 th{background:#f8fafc;font-weight:900}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.chip{padding:2px 6px;border-radius:5px;font-size:10px;font-weight:900}
-.chip.p{background:#dcfce7;color:#166534}.chip.f{background:#fee2e2;color:#991b1b}
-.hero{border:1.5px solid #4338ca;background:linear-gradient(135deg,#eef2ff,#fff);border-radius:14px;padding:14px}
-.hero-big{font-size:26px;font-weight:950;color:#312e81;margin:4px 0}
-.group-lbl{font-size:10px;font-weight:900;color:#475569;text-transform:uppercase;margin-top:6px}
-.toggles{display:flex;gap:6px;flex-wrap:wrap}
-.tgl{border:1px solid var(--border);background:#fff;color:#334155;border-radius:9px;padding:7px 10px;font-size:10px;font-weight:900;cursor:pointer}
-.tgl.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.badge-tier{display:inline-block;padding:1px 5px;border-radius:4px;font-size:8px;font-weight:900;margin-top:2px}
+.badge-tier.top{background:#059669;color:#fff}
+.badge-tier.mid{background:#e2e8f0;color:#334155}
+.badge-tier.recent{background:#cbd5e1;color:#475569}
 </style>
 </head>
 <body>
@@ -61,77 +58,445 @@ th{background:#f8fafc;font-weight:900}
   <div class="brand">
     <div class="logo">M</div>
     <div>
-      <div style="font-size:14px;font-weight:900">MATRIX</div>
-      <div class="sub">Grouped Toggles & Red Jodi Special</div>
+      <div style="font-size:14px;font-weight:900">MATKA MATRIX</div>
+      <div class="sub">Accurate Delay, Avg Gap, Hit % &amp; Cut/Red Lab</div>
     </div>
   </div>
-  <div><select id="matMarket" class="select" style="width:auto"></select></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <select id="matMarket" class="select"></select>
+    <select id="matWindow" class="select">
+      <option value="ALL" selected>ALL HISTORY</option>
+      <option value="200">LAST 200 GAMES</option>
+      <option value="100">LAST 100 GAMES</option>
+      <option value="50">LAST 50 GAMES</option>
+    </select>
+  </div>
 </header>
+
 <div class="wrap">
-    <section class="card">
-      <div class="group-lbl">ANK &amp; ARITHMETIC GROUP</div>
-      <div class="toggles">
-        <button class="tgl active" data-v="OTC" type="button">OTC</button>
-        <button class="tgl" data-v="OPEN" type="button">OPEN</button>
-        <button class="tgl" data-v="CLOSE" type="button">CLOSE</button>
-        <button class="tgl" data-v="TOTAL" type="button">TOTAL</button>
-        <button class="tgl" data-v="DIFF" type="button">DIFF</button>
-        <button class="tgl" data-v="ODD_EVEN" type="button">ODD/EVEN</button>
-      </div>
-      <div class="group-lbl">FAMILY &amp; RED JODI GROUP</div>
-      <div class="toggles">
-        <button class="tgl" data-v="FAM_JODI" type="button">FAMILY JODI</button>
-        <button class="tgl" data-v="FAM_PANNA" type="button">FAMILY PANNA</button>
-        <button class="tgl" data-v="RED_JODI" type="button">RED JODI SPECIAL</button>
-      </div>
-    </section>
-    <section class="card" id="matOut"></section>
+  <section class="card">
+    <div class="group-lbl">1. POSITION &amp; ARITHMETIC</div>
+    <div class="toggles" id="grpMain">
+      <button class="tgl active" data-v="OTC" type="button">OTC (OPEN+CLOSE)</button>
+      <button class="tgl" data-v="OPEN" type="button">OPEN ANK</button>
+      <button class="tgl" data-v="CLOSE" type="button">CLOSE ANK</button>
+      <button class="tgl" data-v="TOTAL" type="button">JODI TOTAL</button>
+      <button class="tgl" data-v="DIFF" type="button">JODI DIFF</button>
+      <button class="tgl" data-v="CUT_PAIR" type="button">CUT / MIRROR (±5)</button>
+      <button class="tgl" data-v="ODD_EVEN" type="button">ODD / EVEN</button>
     </div>
+    <div class="group-lbl">2. FAMILY, PANNA &amp; RED JODI</div>
+    <div class="toggles">
+      <button class="tgl" data-v="FAM_JODI" type="button">FAMILY JODI (15)</button>
+      <button class="tgl" data-v="FAM_PANNA" type="button">FAMILY PANNA (35)</button>
+      <button class="tgl" data-v="PANNA_TYPE" type="button">SP / DP / TP</button>
+      <button class="tgl" data-v="RED_JODI" type="button">RED JODI SPECIAL</button>
+    </div>
+  </section>
+
+  <section class="card" id="matSummary"></section>
+  <section class="card" id="matOut"></section>
+</div>
+
 <script src="storage.js"></script>
 <script src="nav.js"></script>
 <script>
-    (function(){
-      const {sortedMarkets, sortedRecords, seriesStats, dig, validP, RED_JODIS, DOUBLE_JODIS, PANNA_GROUPS, JODI_GROUPS} = MatkaStore;
-      const sel = document.getElementById('matMarket');
-      sel.innerHTML = '<option value="ALL_MERGED">ALL MERGED (ACTIVE)</option>' + sortedMarkets(false).map(m => `<option value="${m.name}">${m.openTime} • ${m.name}</option>`).join('');
-      let view = 'OTC';
-      function render(){
-        const rows = sortedRecords(sel.value || 'ALL_MERGED', 600);
-        const comp = rows.filter(r => dig(r.openAnk)!==null && dig(r.closeAnk)!==null);
-        const d10 = Array.from({length:10}, (_,i) => String(i));
-        const out = document.getElementById('matOut');
-        if (!rows.length){ out.innerHTML = '<div class="sub">No records.</div>'; return; }
-        if (view==='OPEN'||view==='CLOSE'||view==='OTC'){
-          const ev = []; rows.forEach(r => { if(view!=='CLOSE'&&dig(r.openAnk)!==null)ev.push(String(dig(r.openAnk))); if(view!=='OPEN'&&dig(r.closeAnk)!==null)ev.push(String(dig(r.closeAnk))); });
-          const st = seriesStats(d10, ev, x=>[x]);
-          out.innerHTML = `<div class="row" style="margin-bottom:8px"><div class="title">${view} GAP</div><span class="pill">N=${ev.length}</span></div><div class="grid10">${st.map(x=>`<div class="cell ${x.curDelay>=8?'hot':''}"><b>${x.key}</b><span>D:${x.curDelay} M:${x.maxDelay}</span><span>H:${x.count}</span></div>`).join('')}</div>`;
-        } else if (view==='TOTAL'||view==='DIFF'){
-          const st = seriesStats(d10, comp, r => [String(view==='TOTAL' ? (dig(r.openAnk)+dig(r.closeAnk))%10 : (dig(r.closeAnk)-dig(r.openAnk)+10)%10)]);
-          out.innerHTML = `<div class="row" style="margin-bottom:8px"><div class="title">${view} GAP</div><span class="pill">N=${comp.length}</span></div><div class="grid10">${st.map(x=>`<div class="cell ${x.curDelay>=8?'hot':''}"><b>${x.key}</b><span>D:${x.curDelay} H:${x.count}</span></div>`).join('')}</div>`;
-        } else if (view==='ODD_EVEN'){
-          const ev = []; rows.forEach(r => { if(dig(r.openAnk)!==null)ev.push(dig(r.openAnk)%2?'ODD':'EVEN'); if(dig(r.closeAnk)!==null)ev.push(dig(r.closeAnk)%2?'ODD':'EVEN'); });
-          const st = seriesStats(['ODD','EVEN'], ev, x=>[x]);
-          out.innerHTML = `<div class="title" style="margin-bottom:8px">ODD / EVEN</div><div class="g2">${st.map(x=>`<div class="cell"><b>${x.key}</b><span>Gap:${x.curDelay} Avg:${x.avgGap.toFixed(1)} H:${x.count}</span></div>`).join('')}</div>`;
-        } else if (view==='FAM_JODI'){
-          const keys = Object.keys(JODI_GROUPS);
-          const st = seriesStats(keys, comp, r => keys.filter(k=>JODI_GROUPS[k].includes(String(dig(r.openAnk))+String(dig(r.closeAnk))))).sort((a,b)=>b.curDelay-a.curDelay);
-          out.innerHTML = `<div class="title" style="margin-bottom:8px">15 JODI FAMILIES</div><div class="g2">${st.map(x=>`<div class="cell" style="text-align:left"><b>FAM ${x.key} • D:${x.curDelay}</b><span>Max:${x.maxDelay} H:${x.count}</span><span>${JODI_GROUPS[x.key].join(' · ')}</span></div>`).join('')}</div>`;
-        } else if (view==='FAM_PANNA'){
-          const pEv = rows.map(r=>validP(r.openPana)).filter(Boolean);
-          const keys = PANNA_GROUPS.map(g=>g.name), map = Object.fromEntries(PANNA_GROUPS.map(g=>[g.name,g.members]));
-          const st = seriesStats(keys, pEv, p=>keys.filter(k=>map[k].includes(p))).sort((a,b)=>b.count-a.count);
-          out.innerHTML = `<div class="title" style="margin-bottom:8px">35 PANNA FAMILIES</div><div class="g2">${st.map(x=>`<div class="cell" style="text-align:left"><b>#${x.key} • H:${x.count} D:${x.curDelay}</b><span>${map[x.key].join(' · ')}</span></div>`).join('')}</div>`;
-        } else {
-          const redSt = seriesStats(RED_JODIS, comp, r=>[String(dig(r.openAnk))+String(dig(r.closeAnk))]).sort((a,b)=>b.curDelay-a.curDelay);
-          const dblSt = seriesStats(DOUBLE_JODIS, comp, r=>[String(dig(r.openAnk))+String(dig(r.closeAnk))]).sort((a,b)=>b.curDelay-a.curDelay);
-          const redHits = redSt.reduce((a,b)=>a+b.count,0), dblHits = dblSt.reduce((a,b)=>a+b.count,0);
-          const pct = comp.length ? ((redHits/comp.length)*100).toFixed(1) : '0.0';
-          out.innerHTML = `<div class="row" style="margin-bottom:8px"><div class="title" style="color:var(--red)">RED JODI SPECIAL (DIFF 5 / CUT ±5)</div><span class="pill">Hit ${pct}% (${redHits}/${comp.length})</span></div><div class="grid10">${redSt.map(x=>`<div class="cell red"><b>${x.key}</b><span>D:${x.curDelay} M:${x.maxDelay}</span><span>H:${x.count}</span></div>`).join('')}</div><div class="title" style="margin:12px 0 8px">DOUBLE JODI (Hits: ${dblHits})</div><div class="grid10">${dblSt.map(x=>`<div class="cell"><b>${x.key}</b><span>D:${x.curDelay} H:${x.count}</span></div>`).join('')}</div>`;
+(function(){
+  const {sortedMarkets, sortedRecords, dig, validP, ank, RED_JODIS, DOUBLE_JODIS, PANNA_GROUPS, JODI_GROUPS} = MatkaStore;
+  const mSel = document.getElementById('matMarket');
+  const wSel = document.getElementById('matWindow');
+  mSel.innerHTML = '<option value="ALL_MERGED">ALL MERGED (ACTIVE)</option>' +
+    sortedMarkets(false).map(m => `<option value="${m.name}">${m.openTime} • ${m.name}</option>`).join('');
+
+  let view = 'OTC';
+  let pannaPos = 'BOTH'; // OPEN | CLOSE | BOTH for FAM_PANNA & PANNA_TYPE
+
+  // Matka-accurate statistical analyzer:
+  // - curDelay = games/events elapsed since last appearance (0 = appeared in very last event)
+  // - maxDelay = maximum consecutive gap across entire window (including leading & trailing gap)
+  // - avgGap = true average interval between appearances: (N - count) / count (when count > 0)
+  // - ratio = curDelay / avgGap (> 1.0 means overdue relative to its own natural cycle)
+  function calcMatrix(keys, events, getKeysFn){
+    const N = events.length;
+    const expectedProb = 1 / Math.max(1, keys.length);
+    const map = Object.fromEntries(keys.map(k => [k, {
+      key: k, occ: [], count: 0, curDelay: N, maxDelay: N, avgGap: N, ratio: 0, hitPct: 0, lastAt: '--'
+    }]));
+
+    events.forEach((ev, idx) => {
+      const matched = new Set(getKeysFn(ev));
+      matched.forEach(k => {
+        if (map[k]) {
+          map[k].occ.push(idx);
+          map[k].count++;
+          if (ev && ev.label) map[k].lastAt = ev.label;
         }
+      });
+    });
+
+    Object.values(map).forEach(s => {
+      const o = s.occ;
+      if (!o.length) {
+        s.curDelay = N;
+        s.maxDelay = N;
+        s.avgGap = N;
+        s.ratio = N > 0 ? 9.9 : 0;
+        s.hitPct = 0;
+        return;
       }
-      document.querySelectorAll('.tgl').forEach(b=>b.onclick=()=>{ view=b.dataset.v; document.querySelectorAll('.tgl').forEach(x=>x.classList.toggle('active',x===b)); render(); });
-      sel.onchange = render; render();
-    })();
-    </script>
+      s.curDelay = N - 1 - o[o.length - 1];
+      let maxG = o[0]; // leading gap before first hit
+      for (let i = 1; i < o.length; i++) {
+        const g = o[i] - o[i - 1] - 1;
+        if (g > maxG) maxG = g;
+      }
+      if (s.curDelay > maxG) maxG = s.curDelay;
+      s.maxDelay = maxG;
+      // True non-hit spacing per occurrence
+      s.avgGap = Math.max(0.5, (N - s.count) / s.count);
+      s.ratio = s.curDelay / s.avgGap;
+      s.hitPct = N > 0 ? (s.count / N) * 100 : 0;
+    });
+
+    // Assign Top / Mid / Recent tiers by overdue score (ratio * 50 + curDelay * 2)
+    const ranked = Object.values(map).slice().sort((a,b) => (b.ratio*50 + b.curDelay*2) - (a.ratio*50 + a.curDelay*2) || b.curDelay - a.curDelay);
+    const topCut = Math.max(1, Math.ceil(keys.length * 0.3));
+    const midCut = Math.max(topCut + 1, Math.ceil(keys.length * 0.7));
+    ranked.forEach((item, idx) => {
+      if (idx < topCut && item.curDelay > 0) item.tier = 'top';
+      else if (idx < midCut && item.curDelay > 0) item.tier = 'mid';
+      else item.tier = 'recent';
+    });
+
+    return { list: Object.values(map), ranked, N, expectedProb };
+  }
+
+  function pannaCategory(p){
+    if (!validP(p)) return '';
+    const a = p[0], b = p[1], c = p[2];
+    if (a === b && b === c) return 'TP';
+    if (a === b || b === c || a === c) return 'DP';
+    return 'SP';
+  }
+
+  function render(){
+    const mkt = mSel.value || 'ALL_MERGED';
+    const winVal = wSel.value || 'ALL';
+    const lim = winVal === 'ALL' ? 0 : Number(winVal);
+    const rows = sortedRecords(mkt, lim);
+    const comp = rows.filter(r => dig(r.openAnk) !== null && dig(r.closeAnk) !== null);
+    const openRows = rows.filter(r => dig(r.openAnk) !== null);
+    const closeRows = rows.filter(r => dig(r.closeAnk) !== null);
+
+    const sumEl = document.getElementById('matSummary');
+    const outEl = document.getElementById('matOut');
+
+    if (!rows.length) {
+      sumEl.innerHTML = `<div class="sub">No records found for <b>${mkt}</b>. Fetch or import data first.</div>`;
+      outEl.innerHTML = '';
+      return;
+    }
+
+    const d10 = Array.from({length:10}, (_,i) => String(i));
+
+    if (view === 'OPEN' || view === 'CLOSE' || view === 'OTC') {
+      const events = [];
+      rows.forEach(r => {
+        if (view !== 'CLOSE' && dig(r.openAnk) !== null) events.push({ val: String(dig(r.openAnk)), label: `${r.date} ${r.marketName} (O)` });
+        if (view !== 'OPEN' && dig(r.closeAnk) !== null) events.push({ val: String(dig(r.closeAnk)), label: `${r.date} ${r.marketName} (C)` });
+      });
+      const res = calcMatrix(d10, events, ev => [ev.val]);
+      const top3 = res.ranked.slice(0, 3);
+      const recent3 = res.list.slice().sort((a,b) => a.curDelay - b.curDelay).slice(0, 3);
+
+      sumEl.innerHTML = `
+        <div class="hero">
+          <div class="row">
+            <div class="title">${view} SUMMARY • ${mkt}</div>
+            <span class="pill ok">TOP DUE: ${top3.map(x => `${x.key} (D:${x.curDelay})`).join(' · ')}</span>
+          </div>
+          <div class="sub" style="margin-top:6px">
+            Sample: <b>${res.N}</b> ${view==='OTC'?'ank positions':'games'} (${openRows.length} Open, ${closeRows.length} Close, ${comp.length} Complete) •
+            Recent Hits: <b>${recent3.map(x => `${x.key}(D:${x.curDelay})`).join(', ')}</b>
+          </div>
+        </div>`;
+
+      outEl.innerHTML = `
+        <div class="row" style="margin-bottom:8px">
+          <div class="title">${view} DIGIT MATRIX (0–9)</div>
+          <span class="pill">GREEN = TOP DUE • DIM = RECENT</span>
+        </div>
+        <div class="grid10">
+          ${res.list.map(x => `
+            <div class="cell ${x.tier}">
+              <b>${x.key}</b>
+              <span>Gap: <b>${x.curDelay}</b></span>
+              <span>Max: ${x.maxDelay}</span>
+              <span>Avg: ${x.avgGap.toFixed(1)}</span>
+              <span>Hit: ${x.count} (${x.hitPct.toFixed(0)}%)</span>
+              <span class="badge-tier ${x.tier}">${x.tier.toUpperCase()}</span>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+    else if (view === 'TOTAL' || view === 'DIFF') {
+      const res = calcMatrix(d10, comp, r => {
+        const o = dig(r.openAnk), c = dig(r.closeAnk);
+        const v = view === 'TOTAL' ? ((o + c) % 10) : ((c - o + 10) % 10);
+        return [String(v)];
+      });
+      const top3 = res.ranked.slice(0, 3);
+      sumEl.innerHTML = `
+        <div class="hero">
+          <div class="row">
+            <div class="title">JODI ${view} (${view==='TOTAL'?'(O+C)%10':'(C-O+10)%10'})</div>
+            <span class="pill ok">TOP DUE: ${top3.map(x => `${view[0]}${x.key} (D:${x.curDelay})`).join(' · ')}</span>
+          </div>
+          <div class="sub" style="margin-top:6px">Calculated strictly on <b>${comp.length}</b> complete Open+Close games.</div>
+        </div>`;
+      outEl.innerHTML = `
+        <div class="grid10">
+          ${res.list.map(x => `
+            <div class="cell ${x.tier}">
+              <b>${x.key}</b>
+              <span>Gap: <b>${x.curDelay}</b></span>
+              <span>Max: ${x.maxDelay}</span>
+              <span>Avg: ${x.avgGap.toFixed(1)}</span>
+              <span>Hit: ${x.count} (${x.hitPct.toFixed(0)}%)</span>
+              <span class="badge-tier ${x.tier}">${x.tier.toUpperCase()}</span>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+    else if (view === 'CUT_PAIR') {
+      // 5 Matka Cut/Mirror Pairs: 0-5, 1-6, 2-7, 3-8, 4-9
+      const pairs = ['0-5', '1-6', '2-7', '3-8', '4-9'];
+      const pairOf = d => { const m = d % 5; return `${m}-${m+5}`; };
+      const otcEvents = [];
+      rows.forEach(r => {
+        if (dig(r.openAnk) !== null) otcEvents.push(dig(r.openAnk));
+        if (dig(r.closeAnk) !== null) otcEvents.push(dig(r.closeAnk));
+      });
+      const res = calcMatrix(pairs, otcEvents, d => [pairOf(d)]);
+      const topP = res.ranked[0];
+      sumEl.innerHTML = `
+        <div class="hero">
+          <div class="row">
+            <div class="title">CUT / MIRROR PAIRS (±5)</div>
+            <span class="pill ok">MOST DUE PAIR: ${topP ? `${topP.key} (Gap:${topP.curDelay})` : '--'}</span>
+          </div>
+          <div class="sub" style="margin-top:6px">Expected probability per pair: <b>20.0%</b> • Sample: <b>${otcEvents.length}</b> OTC positions.</div>
+        </div>`;
+      outEl.innerHTML = `
+        <div class="grid10" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+          ${res.list.map(x => `
+            <div class="cell ${x.tier}">
+              <b>${x.key}</b>
+              <span>Gap: <b>${x.curDelay}</b></span>
+              <span>Max: ${x.maxDelay}</span>
+              <span>Avg: ${x.avgGap.toFixed(1)}</span>
+              <span>Hit: ${x.count} (${x.hitPct.toFixed(1)}%)</span>
+              <span class="badge-tier ${x.tier}">${x.tier.toUpperCase()}</span>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+    else if (view === 'ODD_EVEN') {
+      const otcEv = [];
+      rows.forEach(r => {
+        if (dig(r.openAnk) !== null) otcEv.push(dig(r.openAnk) % 2 ? 'ODD' : 'EVEN');
+        if (dig(r.closeAnk) !== null) otcEv.push(dig(r.closeAnk) % 2 ? 'ODD' : 'EVEN');
+      });
+      const ankRes = calcMatrix(['ODD', 'EVEN'], otcEv, x => [x]);
+      const comboKeys = ['OO', 'OE', 'EO', 'EE'];
+      const comboRes = calcMatrix(comboKeys, comp, r => [
+        (dig(r.openAnk) % 2 ? 'O' : 'E') + (dig(r.closeAnk) % 2 ? 'O' : 'E')
+      ]);
+      sumEl.innerHTML = `
+        <div class="hero">
+          <div class="row">
+            <div class="title">PARITY &amp; JODI ODD/EVEN COMBOS</div>
+            <span class="pill ok">DUE COMBO: ${comboRes.ranked[0]?.key || '--'} (D:${comboRes.ranked[0]?.curDelay ?? 0})</span>
+          </div>
+          <div class="sub" style="margin-top:6px">Single Ank Parity (N=${otcEv.length}) + Complete Jodi Parity Combos (N=${comp.length}, expected 25% each).</div>
+        </div>`;
+      outEl.innerHTML = `
+        <div class="title" style="margin-bottom:6px">SINGLE ANK PARITY (ODD: 1,3,5,7,9 | EVEN: 0,2,4,6,8)</div>
+        <div class="g2" style="margin-bottom:12px">
+          ${ankRes.list.map(x => `<div class="cell ${x.tier}"><b>${x.key}</b><span>Gap:${x.curDelay} • Max:${x.maxDelay} • Avg:${x.avgGap.toFixed(1)} • Hit:${x.count} (${x.hitPct.toFixed(1)}%)</span></div>`).join('')}
+        </div>
+        <div class="title" style="margin-bottom:6px">JODI PARITY COMBINATIONS (OPEN + CLOSE)</div>
+        <div class="g4">
+          ${comboRes.list.map(x => `<div class="cell ${x.tier}"><b>${x.key}</b><span>Gap: <b>${x.curDelay}</b></span><span>Max:${x.maxDelay} Avg:${x.avgGap.toFixed(1)}</span><span>Hit:${x.count} (${x.hitPct.toFixed(1)}%)</span></div>`).join('')}
+        </div>`;
+    }
+    else if (view === 'FAM_JODI') {
+      const keys = Object.keys(JODI_GROUPS);
+      const res = calcMatrix(keys, comp, r => {
+        const j = String(dig(r.openAnk)) + String(dig(r.closeAnk));
+        return keys.filter(k => JODI_GROUPS[k].includes(j));
+      });
+      const sorted = res.ranked;
+      sumEl.innerHTML = `
+        <div class="hero">
+          <div class="row">
+            <div class="title">15 JODI FAMILIES (CUT-GROUP MATRIX)</div>
+            <span class="pill ok">TOP DUE: FAM #${sorted[0]?.key || '--'} (D:${sorted[0]?.curDelay ?? 0})</span>
+          </div>
+          <div class="sub" style="margin-top:6px">Sorted by Overdue Score across <b>${comp.length}</b> complete games.</div>
+        </div>`;
+      outEl.innerHTML = `
+        <div class="g2">
+          ${sorted.map(x => `
+            <div class="cell ${x.tier}" style="text-align:left;padding:10px">
+              <div class="row">
+                <b>FAMILY #${x.key} • Gap: ${x.curDelay}</b>
+                <span class="pill">${x.tier.toUpperCase()} • R:${x.ratio.toFixed(1)}x</span>
+              </div>
+              <span>Max: ${x.maxDelay} • Avg: ${x.avgGap.toFixed(1)} • Hits: ${x.count} (${x.hitPct.toFixed(1)}%)</span>
+              <span style="color:var(--primary);margin-top:4px">${JODI_GROUPS[x.key].join(' · ')}</span>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+    else if (view === 'FAM_PANNA' || view === 'PANNA_TYPE') {
+      const pEvents = [];
+      rows.forEach(r => {
+        if (pannaPos !== 'CLOSE' && validP(r.openPana)) pEvents.push(validP(r.openPana));
+        if (pannaPos !== 'OPEN' && validP(r.closePana)) pEvents.push(validP(r.closePana));
+      });
+      const posBar = `
+        <div class="toggles" style="margin-bottom:10px">
+          <button class="tgl sub-tgl ${pannaPos==='BOTH'?'active':''}" data-ppos="BOTH" type="button">OPEN + CLOSE (${pEvents.length})</button>
+          <button class="tgl sub-tgl ${pannaPos==='OPEN'?'active':''}" data-ppos="OPEN" type="button">OPEN PANNA ONLY</button>
+          <button class="tgl sub-tgl ${pannaPos==='CLOSE'?'active':''}" data-ppos="CLOSE" type="button">CLOSE PANNA ONLY</button>
+        </div>`;
+
+      if (view === 'PANNA_TYPE') {
+        const res = calcMatrix(['SP', 'DP', 'TP'], pEvents, p => [pannaCategory(p)]);
+        sumEl.innerHTML = `
+          <div class="hero">
+            <div class="row">
+              <div class="title">PANNA TYPE DISTRIBUTION (SP / DP / TP)</div>
+              <span class="pill ok">N = ${pEvents.length} PANNAS</span>
+            </div>
+            <div class="sub" style="margin-top:6px">Theoretical Odds: SP ~54.5% (120/220) • DP ~40.9% (90/220) • TP ~4.5% (10/220).</div>
+          </div>`;
+        outEl.innerHTML = posBar + `
+          <div class="g3">
+            ${res.list.map(x => `
+              <div class="cell ${x.tier}">
+                <b>${x.key}</b>
+                <span>Gap: <b>${x.curDelay}</b></span>
+                <span>Max: ${x.maxDelay} • Avg: ${x.avgGap.toFixed(1)}</span>
+                <span>Hits: ${x.count} (${x.hitPct.toFixed(1)}%)</span>
+              </div>
+            `).join('')}
+          </div>`;
+      } else {
+        const keys = PANNA_GROUPS.map(g => g.name);
+        const gMap = Object.fromEntries(PANNA_GROUPS.map(g => [g.name, g.members]));
+        const res = calcMatrix(keys, pEvents, p => keys.filter(k => gMap[k].includes(p)));
+        const sorted = res.ranked;
+        sumEl.innerHTML = `
+          <div class="hero">
+            <div class="row">
+              <div class="title">35 PANNA FAMILIES (220-CHART GROUPS)</div>
+              <span class="pill ok">TOP DUE: #${sorted[0]?.key || '--'} (D:${sorted[0]?.curDelay ?? 0})</span>
+            </div>
+            <div class="sub" style="margin-top:6px">Sorted by Overdue Ratio across <b>${pEvents.length}</b> valid 3-digit pannas.</div>
+          </div>`;
+        outEl.innerHTML = posBar + `
+          <div class="g2">
+            ${sorted.map(x => `
+              <div class="cell ${x.tier}" style="text-align:left;padding:10px">
+                <div class="row">
+                  <b>GRP #${x.key} • Gap: ${x.curDelay}</b>
+                  <span class="pill">${x.tier.toUpperCase()} • Hits: ${x.count}</span>
+                </div>
+                <span>Max: ${x.maxDelay} • Avg: ${x.avgGap.toFixed(1)}</span>
+                <span style="color:var(--primary);margin-top:4px">${gMap[x.key].join(' · ')}</span>
+              </div>
+            `).join('')}
+          </div>`;
+      }
+      outEl.querySelectorAll('[data-ppos]').forEach(b => b.onclick = () => { pannaPos = b.dataset.ppos; render(); });
+    }
+    else if (view === 'RED_JODI') {
+      // Special Red Jodi Analysis:
+      // 1. Combined 20 Red Ghar Jodis (10 Cut/Diff-5: 05,16,27,38,49,50,61,72,83,94 + 10 Double/Diff-0: 00..99)
+      // 2. Separate tracking for Cut-5 Red vs Double Red + live streak since ANY Red Jodi hit
+      const all20Red = [...RED_JODIS, ...DOUBLE_JODIS];
+      const anyRedRes = calcMatrix(['ANY_RED'], comp, r => {
+        const j = String(dig(r.openAnk)) + String(dig(r.closeAnk));
+        return all20Red.includes(j) ? ['ANY_RED'] : [];
+      }).list[0];
+
+      const cutRes = calcMatrix(RED_JODIS, comp, r => [String(dig(r.openAnk)) + String(dig(r.closeAnk))]);
+      const dblRes = calcMatrix(DOUBLE_JODIS, comp, r => [String(dig(r.openAnk)) + String(dig(r.closeAnk))]);
+      const cutHits = cutRes.list.reduce((a,b) => a + b.count, 0);
+      const dblHits = dblRes.list.reduce((a,b) => a + b.count, 0);
+      const totalRedHits = cutHits + dblHits;
+      const pct = comp.length ? ((totalRedHits / comp.length) * 100).toFixed(1) : '0.0';
+      const topCut = cutRes.ranked.slice(0, 3);
+      const topDbl = dblRes.ranked.slice(0, 3);
+
+      sumEl.innerHTML = `
+        <div class="hero" style="border-color:#dc2626;background:linear-gradient(135deg,#fef2f2,#fff)">
+          <div class="row">
+            <div class="title" style="color:var(--red)">RED JODI SPECIAL (20 GHAR • EXPECTED 20.0%)</div>
+            <span class="pill ${anyRedRes.curDelay >= 5 ? 'red' : 'ok'}">CURRENT RED GAP: ${anyRedRes.curDelay} GAMES</span>
+          </div>
+          <div class="sub" style="margin-top:6px">
+            Total Red Hits: <b>${totalRedHits}/${comp.length} (${pct}%)</b> • Max Red Gap: <b>${anyRedRes.maxDelay}</b> • Avg Red Interval: <b>${anyRedRes.avgGap.toFixed(1)}</b><br>
+            Top Cut-5 Due: <b>${topCut.map(x => `${x.key}(D:${x.curDelay})`).join(', ')}</b> •
+            Top Double Due: <b>${topDbl.map(x => `${x.key}(D:${x.curDelay})`).join(', ')}</b>
+          </div>
+        </div>`;
+
+      outEl.innerHTML = `
+        <div class="row" style="margin-bottom:8px">
+          <div class="title" style="color:var(--red)">1. CUT / DIFF-5 RED JODIS (Hits: ${cutHits})</div>
+          <span class="pill red">05 · 16 · 27 · 38 · 49 · 50 · 61 · 72 · 83 · 94</span>
+        </div>
+        <div class="grid10">
+          ${cutRes.ranked.map(x => `
+            <div class="cell red">
+              <b>${x.key}</b>
+              <span>Gap: <b>${x.curDelay}</b></span>
+              <span>Max: ${x.maxDelay}</span>
+              <span>Avg: ${x.avgGap.toFixed(1)}</span>
+              <span>Hit: ${x.count}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="row" style="margin:14px 0 8px">
+          <div class="title">2. DOUBLE / DIFF-0 RED JODIS (Hits: ${dblHits})</div>
+          <span class="pill">00 · 11 · 22 · 33 · 44 · 55 · 66 · 77 · 88 · 99</span>
+        </div>
+        <div class="grid10">
+          ${dblRes.ranked.map(x => `
+            <div class="cell ${x.tier}">
+              <b>${x.key}</b>
+              <span>Gap: <b>${x.curDelay}</b></span>
+              <span>Max: ${x.maxDelay}</span>
+              <span>Avg: ${x.avgGap.toFixed(1)}</span>
+              <span>Hit: ${x.count}</span>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+  }
+
+  document.querySelectorAll('.tgl[data-v]').forEach(b => b.onclick = () => {
+    view = b.dataset.v;
+    document.querySelectorAll('.tgl[data-v]').forEach(x => x.classList.toggle('active', x === b));
+    render();
+  });
+  mSel.onchange = render;
+  wSel.onchange = render;
+  render();
+})();
+</script>
 </body>
 </html>
