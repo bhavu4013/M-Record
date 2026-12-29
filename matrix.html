@@ -37,7 +37,6 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 .grp-pill.bot{border-color:#64748b;background:#f1f5f9}
 .grp-top-row{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10px;font-weight:950}
 .grp-digits{font-size:14px;font-weight:950;letter-spacing:1.5px;margin-top:4px;color:#0f172a}
-.grp-delay{font-size:9.5px;font-weight:800;color:#334155;margin-top:2px}
 
 /* 2-line selected group digits */
 .two-line-box{border:1.5px solid #c7d2fe;background:#fff;border-radius:12px;padding:10px 12px;margin-top:8px}
@@ -46,7 +45,7 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 .d-chip b{display:block;font-size:16px;font-weight:950;color:#0f172a}
 .d-chip span{display:block;font-size:8.5px;font-weight:800;color:#64748b}
 
-/* All 10 digits in 2 rows (5 + 5) */
+/* All 10 digits in 2 rows (12345 / 67890) */
 .all10-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
 .a10-cell{border:1.5px solid var(--border);border-radius:10px;padding:7px 4px;text-align:center;background:#fff}
 .a10-cell.t-top{border-color:#059669;background:#ecfdf5}
@@ -81,8 +80,8 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
   <div class="brand">
     <div class="logo">M</div>
     <div>
-      <div style="font-size:14px;font-weight:900">MATKA MATRIX (3-4-3)</div>
-      <div class="sub">IN/OUT Arrows • All 10 (2 Rows) • Last 10 T/M/R</div>
+      <div style="font-size:14px;font-weight:900">MATKA MATRIX</div>
+      <div class="sub">IN/OUT Arrows • Sequence 12345 / 67890 • Last 10 T/M/R</div>
     </div>
   </div>
   <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -101,10 +100,12 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
   <section class="card">
     <div class="row">
       <div class="toggles">
-        <button class="tgl active" data-v="ANK_SPLIT" type="button">OPEN vs CLOSE (3-4-3)</button>
-        <button class="tgl" data-v="TD_SPLIT" type="button">TOTAL vs DIFF (3-4-3)</button>
-        <button class="tgl" data-v="ALL_FOUR" type="button">ALL 4 SIDE-BY-SIDE</button>
-        <button class="tgl" data-v="RED_JODI" type="button">RED JODI SPECIAL</button>
+        <button class="tgl active" data-v="OTC" type="button">OTC</button>
+        <button class="tgl" data-v="OPEN" type="button">OPEN</button>
+        <button class="tgl" data-v="CLOSE" type="button">CLOSE</button>
+        <button class="tgl" data-v="TOTAL" type="button">TOTAL</button>
+        <button class="tgl" data-v="DIFF" type="button">DIFF</button>
+        <button class="tgl" data-v="RED_JODI" type="button">RED JODI</button>
       </div>
       <span class="pill" id="samplePill">N = 0</span>
     </div>
@@ -123,7 +124,7 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
   mSel.innerHTML = '<option value="ALL_MERGED">ALL MERGED (ACTIVE)</option>' +
     sortedMarkets(false).map(m => `<option value="${m.name}">${m.openTime} • ${m.name}</option>`).join('');
 
-  let view = 'ANK_SPLIT';
+  let view = 'OTC';
   const selectedGroupByKey = {};
 
   function calcGroupDelay(values, memberKeys){
@@ -134,6 +135,22 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       if (set.has(String(values[i]))) { lastPos = i; break; }
     }
     return lastPos === -1 ? n : (n - 1 - lastPos);
+  }
+
+  function calcGroupMaxDelay(values, memberKeys){
+    const n = values.length;
+    const set = new Set(memberKeys.map(String));
+    let maxGap = 0, run = 0;
+    for (let i = 0; i < n; i++){
+      if (set.has(String(values[i]))) {
+        if (run > maxGap) maxGap = run;
+        run = 0;
+      } else {
+        run++;
+      }
+    }
+    if (run > maxGap) maxGap = run;
+    return maxGap;
   }
 
   function rankDigitsAt(values){
@@ -160,7 +177,6 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
   function arrowBadge(prevTier, curTier){
     const rank = { T: 0, M: 1, R: 2 };
     if (!prevTier || rank[curTier] === rank[prevTier]) return `<span class="arrow-eq">•</span>`;
-    // IN = moved into a higher/colder tier (smaller rank index), OUT = moved out to a fresher tier
     return rank[curTier] < rank[prevTier]
       ? `<span class="arrow-in">↑</span>`
       : `<span class="arrow-out">↓</span>`;
@@ -172,23 +188,37 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     const prev = n > 1 ? rankDigitsAt(values.slice(0, -1)) : { tierMap: new Map() };
     const latestVal = n ? String(values[n - 1]) : '--';
 
-    const items = cur.items.map(x => {
-      const tier = cur.tierMap.get(x.key) || 'M';
-      const prevTier = prev.tierMap.get(x.key) || tier;
+    const byKey = new Map(cur.items.map(x => [x.key, x]));
+    const seqKeys = ['1','2','3','4','5','6','7','8','9','0'];
+    const seqItems = seqKeys.map(k => {
+      const x = byKey.get(k) || { key: k, delay: n, count: 0, seen: false };
+      const tier = cur.tierMap.get(k) || 'M';
+      const prevTier = prev.tierMap.get(k) || tier;
       return { ...x, tier, prevTier, arrow: arrowBadge(prevTier, tier) };
     });
 
-    const top3 = items.slice(0, 3);
-    const mid4 = items.slice(3, 7);
-    const bot3 = items.slice(7, 10);
+    const top3 = cur.top3.map(x => ({ ...x, tier: 'T', arrow: arrowBadge(prev.tierMap.get(x.key) || 'T', 'T') }));
+    const mid4 = cur.mid4.map(x => ({ ...x, tier: 'M', arrow: arrowBadge(prev.tierMap.get(x.key) || 'M', 'M') }));
+    const bot3 = cur.bot3.map(x => ({ ...x, tier: 'R', arrow: arrowBadge(prev.tierMap.get(x.key) || 'R', 'R') }));
 
     const groups = [
-      { id: 'TOP', label: 'TOP (3)', cls: 'top', items: top3, delay: calcGroupDelay(values, top3.map(x=>x.key)) },
-      { id: 'MID', label: 'MID (4)', cls: 'mid', items: mid4, delay: calcGroupDelay(values, mid4.map(x=>x.key)) },
-      { id: 'RECENT', label: 'RECENT (3)', cls: 'bot', items: bot3, delay: calcGroupDelay(values, bot3.map(x=>x.key)) }
+      {
+        id: 'TOP', label: 'TOP', cls: 'top', items: top3,
+        delay: calcGroupDelay(values, top3.map(x=>x.key)),
+        maxDelay: calcGroupMaxDelay(values, top3.map(x=>x.key))
+      },
+      {
+        id: 'MID', label: 'MID', cls: 'mid', items: mid4,
+        delay: calcGroupDelay(values, mid4.map(x=>x.key)),
+        maxDelay: calcGroupMaxDelay(values, mid4.map(x=>x.key))
+      },
+      {
+        id: 'RECENT', label: 'RECENT', cls: 'bot', items: bot3,
+        delay: calcGroupDelay(values, bot3.map(x=>x.key)),
+        maxDelay: calcGroupMaxDelay(values, bot3.map(x=>x.key))
+      }
     ];
 
-    // Group IN/OUT arrow based on latest draw hit or net member tier movement
     groups.forEach(g => {
       const hitInLatest = g.items.some(x => x.key === latestVal);
       if (hitInLatest) { g.arrowHtml = `<span class="arrow-out">↓</span>`; return; }
@@ -201,7 +231,6 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       g.arrowHtml = net > 0 ? `<span class="arrow-in">↑</span>` : (net < 0 ? `<span class="arrow-out">↓</span>` : `<span class="arrow-eq">•</span>`);
     });
 
-    // Last 10 draws mapped to T / M / R using the point-in-time group before each draw
     const last10Slice = values.slice(-10);
     const startIdx = Math.max(0, n - last10Slice.length);
     const tmr10 = last10Slice.map((val, i) => {
@@ -214,7 +243,7 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     if (!selectedGroupByKey[streamKey]) selectedGroupByKey[streamKey] = 'TOP';
 
     return {
-      n, streamKey, items, groups,
+      n, streamKey, seqItems, groups,
       activeGroupId: selectedGroupByKey[streamKey],
       latestVal, tmr10
     };
@@ -241,7 +270,7 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
             <div class="title">${title}</div>
             <div class="sub">${subLabel} • Latest: <b>${res.latestVal}</b> • Draws: <b>${res.n}</b></div>
           </div>
-          <span class="pill ok">GRP D:${activeGrp.delay}${activeGrp.arrowHtml}</span>
+          <span class="pill ok">MAX D:${activeGrp.maxDelay}${activeGrp.arrowHtml}</span>
         </div>
 
         <div class="group-strip">
@@ -249,17 +278,16 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
             <div class="grp-pill ${g.cls} ${g.id === activeGrp.id ? 'active' : ''}" data-pick-grp="${g.id}">
               <div class="grp-top-row">
                 <span>${g.label}${g.arrowHtml}</span>
-                <span class="pill">D:${g.delay}</span>
+                <span class="pill">MAX:${g.maxDelay}</span>
               </div>
               <div class="grp-digits mono">${g.items.map(x=>x.key).join(' ')}</div>
-              <div class="grp-delay">Delay: <b>${g.delay}</b></div>
             </div>
           `).join('')}
         </div>
 
         <div class="two-line-box">
           <div class="row">
-            <span class="title" style="font-size:11px">${activeGrp.label} DIGITS (D:${activeGrp.delay})${activeGrp.arrowHtml}</span>
+            <span class="title" style="font-size:11px">${activeGrp.label} DIGITS${activeGrp.arrowHtml}</span>
             <span class="sub">↑ IN • ↓ OUT</span>
           </div>
           <div class="two-line-digits">${chipRow(line1)}</div>
@@ -267,9 +295,9 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
         </div>
 
         <div style="margin-top:10px">
-          <div class="row"><span class="title" style="font-size:11px">ALL 10 DIGITS (2 ROWS)</span><span class="sub">T / M / R</span></div>
+          <div class="row"><span class="title" style="font-size:11px">ALL 10 DIGITS (12345 / 67890)</span><span class="sub">T / M / R</span></div>
           <div class="all10-grid">
-            ${res.items.map(x => `
+            ${res.seqItems.map(x => `
               <div class="a10-cell ${tierCls(x.tier)}">
                 <b>${x.key}${x.arrow}</b>
                 <span>${x.tier} • D:${x.delay}</span>
@@ -303,34 +331,27 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 
     const openSeq = rows.filter(r => dig(r.openAnk) !== null).map(r => String(dig(r.openAnk)));
     const closeSeq = rows.filter(r => dig(r.closeAnk) !== null).map(r => String(dig(r.closeAnk)));
+    const otcSeq = [];
+    rows.forEach(r => {
+      if (dig(r.openAnk) !== null) otcSeq.push(String(dig(r.openAnk)));
+      if (dig(r.closeAnk) !== null) otcSeq.push(String(dig(r.closeAnk)));
+    });
     const totalSeq = comp.map(r => String((dig(r.openAnk) + dig(r.closeAnk)) % 10));
     const diffSeq = comp.map(r => String((dig(r.closeAnk) - dig(r.openAnk) + 10) % 10));
-
-    const openRes = compute343(openSeq, 'OPEN');
-    const closeRes = compute343(closeSeq, 'CLOSE');
-    const totalRes = compute343(totalSeq, 'TOTAL');
-    const diffRes = compute343(diffSeq, 'DIFF');
 
     document.getElementById('samplePill').textContent = `${mkt} • Games:${rows.length} (Comp:${comp.length})`;
 
     const body = document.getElementById('matrixBody');
-    if (view === 'ANK_SPLIT'){
-      body.innerHTML = `<div class="g2">` +
-        renderStreamCard('1. OPEN DIGIT (3-4-3)', 'Separate Open list', openRes) +
-        renderStreamCard('2. CLOSE DIGIT (3-4-3)', 'Separate Close list', closeRes) +
-        `</div>`;
-    } else if (view === 'TD_SPLIT'){
-      body.innerHTML = `<div class="g2">` +
-        renderStreamCard('1. JODI TOTAL (3-4-3)', '(Open + Close) % 10', totalRes) +
-        renderStreamCard('2. JODI DIFFERENCE (3-4-3)', '(Close - Open + 10) % 10', diffRes) +
-        `</div>`;
-    } else if (view === 'ALL_FOUR'){
-      body.innerHTML = `<div class="g2">` +
-        renderStreamCard('OPEN DIGIT', 'Open Ank', openRes) +
-        renderStreamCard('CLOSE DIGIT', 'Close Ank', closeRes) +
-        renderStreamCard('JODI TOTAL', '(O+C)%10', totalRes) +
-        renderStreamCard('JODI DIFF', '(C-O+10)%10', diffRes) +
-        `</div>`;
+    if (view === 'OTC') {
+      body.innerHTML = renderStreamCard('OTC DIGIT', 'Open + Close stream', compute343(otcSeq, 'OTC'));
+    } else if (view === 'OPEN') {
+      body.innerHTML = renderStreamCard('OPEN DIGIT', 'Open Ank stream', compute343(openSeq, 'OPEN'));
+    } else if (view === 'CLOSE') {
+      body.innerHTML = renderStreamCard('CLOSE DIGIT', 'Close Ank stream', compute343(closeSeq, 'CLOSE'));
+    } else if (view === 'TOTAL') {
+      body.innerHTML = renderStreamCard('JODI TOTAL', '(Open + Close) % 10', compute343(totalSeq, 'TOTAL'));
+    } else if (view === 'DIFF') {
+      body.innerHTML = renderStreamCard('JODI DIFF', '(Close - Open + 10) % 10', compute343(diffSeq, 'DIFF'));
     } else {
       const all20 = [...RED_JODIS, ...DOUBLE_JODIS];
       const jSeq = comp.map(r => String(dig(r.openAnk)) + String(dig(r.closeAnk)));
