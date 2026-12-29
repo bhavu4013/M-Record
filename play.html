@@ -19,7 +19,7 @@ body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-famil
 .pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
 .pill.ok{background:var(--green-soft);color:var(--green)}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}
-.pill.off{background:var(--red-soft);color:var(--red)}
+.pill.off,.pill.red{background:var(--red-soft);color:var(--red)}
 .btn{border:0;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:800;cursor:pointer;background:var(--primary);color:#fff}
 .btn.soft{background:var(--primary-soft);color:var(--primary)}
 .btn.green{background:var(--green);color:#fff}
@@ -29,11 +29,14 @@ body{margin:0;padding:0 0 78px;background:var(--bg);color:var(--text);font-famil
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(min-width:560px){.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.cell{border:1px solid var(--border);border-radius:10px;padding:8px 5px;text-align:center;background:#f8fafc}
-.cell b{display:block;font-size:15px}
-.cell span{display:block;font-size:9px;color:var(--muted);font-weight:800}
-.cell.hot{border-color:#fb923c;background:var(--warn-soft)}
-.cell.red{border-color:#fca5a5;background:var(--red-soft)}
+.cell,.tile{border:1px solid var(--border);border-radius:10px;padding:8px 5px;text-align:center;background:#f8fafc}
+.cell b,.tile b{display:block;font-size:15px}
+.cell span,.tile span{display:block;font-size:9px;color:var(--muted);font-weight:800}
+.cell.hot,.tile.mid{border-color:#cbd5e1;background:#f8fafc}
+.tile.top{border-color:#059669;background:#ecfdf5}
+.tile.recent{opacity:.65;background:#f1f5f9}
+.cell.red,.tile.red{border-color:#fca5a5;background:#fef2f2}
+.tile.pick{outline:2px solid #4338ca}
 .grid10{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 @media(min-width:620px){.grid10{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .item{border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -45,8 +48,8 @@ th{background:#f8fafc;font-weight:900}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .chip{padding:2px 6px;border-radius:5px;font-size:10px;font-weight:900}
 .chip.p{background:#dcfce7;color:#166534}.chip.f{background:#fee2e2;color:#991b1b}
-.cond-box{border:1.5px solid #c7d2fe;background:var(--primary-soft)}
-.cond-big{font-size:19px;font-weight:950;color:#312e81;margin:4px 0}
+.hero{border:1.5px solid #4338ca;background:linear-gradient(135deg,#eef2ff,#fff);border-radius:14px;padding:14px}
+.hero-big{font-size:26px;font-weight:950;color:#312e81;margin:4px 0}
 .group-lbl{font-size:10px;font-weight:900;color:#475569;text-transform:uppercase;margin-top:6px}
 .toggles{display:flex;gap:6px;flex-wrap:wrap}
 .tgl{border:1px solid var(--border);background:#fff;color:#334155;border-radius:9px;padding:7px 10px;font-size:10px;font-weight:900;cursor:pointer}
@@ -59,7 +62,7 @@ th{background:#f8fafc;font-weight:900}
     <div class="logo">M</div>
     <div>
       <div style="font-size:14px;font-weight:900">SMART PLAY</div>
-      <div class="sub">Timing-Sorted Active Markets & Recovery</div>
+      <div class="sub">Top / Mid / Recent Digits & Recovery</div>
     </div>
   </div>
   <div><span class="pill" id="playBadge">N=0</span></div>
@@ -117,10 +120,7 @@ th{background:#f8fafc;font-weight:900}
         pRows.forEach(r => {
           if (mode === 'OPEN' && dig(r.openAnk) !== null) ev.push(String(dig(r.openAnk)));
           else if (mode === 'CLOSE' && dig(r.closeAnk) !== null) ev.push(String(dig(r.closeAnk)));
-          else if (mode === 'OTC'){
-            if (dig(r.openAnk) !== null) ev.push(String(dig(r.openAnk)));
-            if (dig(r.closeAnk) !== null) ev.push(String(dig(r.closeAnk)));
-          }
+          else if (mode === 'OTC'){ if(dig(r.openAnk)!==null)ev.push(String(dig(r.openAnk))); if(dig(r.closeAnk)!==null)ev.push(String(dig(r.closeAnk))); }
         });
         document.getElementById('playBadge').textContent = `${pm} • ${mode} (N=${ev.length})`;
         if (!ev.length){ document.getElementById('playOutput').innerHTML = '<div class="card sub">No data yet.</div>'; return; }
@@ -128,12 +128,16 @@ th{background:#f8fafc;font-weight:900}
         const d10 = Array.from({length:10}, (_,i) => String(i));
         const oddCnt = ev.filter(x => Number(x) % 2 === 1).length;
         const duePar = oddCnt <= (ev.length - oddCnt) ? 'ODD' : 'EVEN';
-        const dStats = seriesStats(d10, ev, x => [x]).map(s => {
+        const ranked = seriesStats(d10, ev, x => [x]).map(s => {
           const isO = Number(s.key) % 2 === 1;
           return {...s, score: s.ratio * 40 + s.curDelay * 2.5 + ((isO && duePar==='ODD')||(!isO && duePar==='EVEN') ? 12 : 0)};
         }).sort((a,b) => b.score - a.score || b.curDelay - a.curDelay);
-        const top3 = dStats.slice(0, 3);
+
+        const top3 = ranked.slice(0, 3);
+        const mid4 = ranked.slice(3, 7);
+        const recent3 = ranked.slice().sort((a,b) => a.curDelay - b.curDelay).slice(0, 3);
         if (!selDig || !top3.some(x => x.key === selDig)) selDig = top3[0].key;
+        const best = top3.find(x => x.key === selDig) || top3[0];
 
         const compRows = pRows.filter(r => dig(r.openAnk) !== null && dig(r.closeAnk) !== null);
         const fKeys = Object.keys(JODI_GROUPS);
@@ -151,8 +155,7 @@ th{background:#f8fafc;font-weight:900}
           const sliceArr = arr.slice(-60), out = [];
           for (let i = 5; i < sliceArr.length; i++) out.push(pred(sliceArr.slice(0, i), sliceArr[i]));
           const l = out.slice(-30), p = l.filter(Boolean).length, f = l.length - p;
-          let cf = 0, mf = 0;
-          l.forEach(x => { if (x) cf = 0; else { cf++; if (cf > mf) mf = cf; } });
+          let cf = 0, mf = 0; l.forEach(x => { if (x) cf = 0; else { cf++; if (cf > mf) mf = cf; } });
           return {l, p, f, cf, mf};
         };
         const pfD = pf(ev, (h, act) => seriesStats(d10, h, x => [x]).sort((a,b) => (b.ratio*40+b.curDelay*2.5)-(a.ratio*40+a.curDelay*2.5)).slice(0,3).some(x => x.key === act));
@@ -168,12 +171,26 @@ th{background:#f8fafc;font-weight:900}
         const plan = bankrollPlan(Math.max(100, +document.getElementById('brBank').value || 5000), Math.max(10, +document.getElementById('brProfit').value || 100), +document.getElementById('brRate').value || 9.5, +document.getElementById('brPicks').value || 3);
         const stepNow = Math.min(7, pfD.cf + 1);
 
-        let html = `<section class="card"><div class="row" style="margin-bottom:8px"><div class="title">TOP 3 DIGITS</div><span class="pill ok">PARITY: ${duePar}</span></div><div class="g3">${top3.map(x => `<div class="cell" style="cursor:pointer;${x.key===selDig?'border-color:var(--primary);background:var(--primary-soft)':''}" data-dig="${x.key}"><b>${x.key}</b><span>D:${x.curDelay} R:${x.ratio.toFixed(1)}x</span></div>`).join('')}</div></section>`;
-        html += `<section class="card cond-box"><div class="title">JODI FAMILY #${bestF.key} (D:${bestF.curDelay})</div><div class="cond-big">${(JODI_GROUPS[bestF.key]||[]).filter(j => j.includes(selDig)).join(' · ')}</div><div class="sub">Full: ${(JODI_GROUPS[bestF.key]||[]).join(', ')}</div><div class="title" style="margin-top:8px">PANNA GROUP #${bestP.key} (HITS:${bestP.count})</div><div class="sub">${(pMap[bestP.key]||[]).join(' · ')}</div></section>`;
-        const pfBlock = (lbl, o) => o.l.length ? `<div style="margin-top:6px"><div class="row"><b style="font-size:11px">${lbl}</b><span class="pill">P:${o.p} F:${o.f} Max:${o.mf} Cur:${o.cf}</span></div><div class="chips">${o.l.map(x => `<span class="chip ${x?'p':'f'}">${x?'P':'F'}</span>`).join('')}</div></div>` : '';
+        const tiles = (arr, cls) => arr.map(x => `<div class="tile ${cls} ${x.key===selDig?'pick':''}" data-dig="${x.key}"><b>${x.key}</b><span>D:${x.curDelay} R:${x.ratio.toFixed(1)}x</span></div>`).join('');
+
+        let html = `
+          <section class="hero">
+            <div class="row"><div class="title">BEST PLAYABLE DIGIT</div><span class="pill ok">PARITY: ${duePar}</span></div>
+            <div class="row"><div class="hero-big">${best.key}</div><div class="sub">Gap <b>${best.curDelay}</b> • Ratio <b>${best.ratio.toFixed(1)}x</b> • Jodi Fam <b>#${bestF.key}</b></div></div>
+            <div class="sub">Jodis: ${(JODI_GROUPS[bestF.key]||[]).filter(j=>j.includes(selDig)).join(' · ')} • Panna #${bestP.key}: ${(pMap[bestP.key]||[]).join(' · ')}</div>
+          </section>
+          <section class="card">
+            <div class="title" style="margin-bottom:6px">TOP (PRIMARY PLAYABLE)</div>
+            <div class="g3">${tiles(top3, 'top')}</div>
+            <div class="title" style="margin:12px 0 6px;color:#475569">MID (WATCHLIST)</div>
+            <div class="g4">${tiles(mid4, 'mid')}</div>
+            <div class="title" style="margin:12px 0 6px;color:#64748b">RECENT (COOL-DOWN)</div>
+            <div class="g3">${tiles(recent3, 'recent')}</div>
+          </section>`;
+        const pfBlock = (lbl, o) => o.l.length ? `<div style="margin-top:6px"><div class="row"><b style="font-size:11px">${lbl}</b><span class="pill">P:${o.p} F:${o.f} Max:${o.mf} Cur:${o.cf}</span></div><div class="chips">${o.l.map(x=>`<span class="chip ${x?'p':'f'}">${x?'P':'F'}</span>`).join('')}</div></div>` : '';
         html += `<section class="card"><div class="title">LAST 30 WALK-FORWARD</div>${pfBlock('DIGIT', pfD)}${pfBlock('JODI', pfJ)}${pfBlock('PANNA', pfP)}</section>`;
         if (plan.length){
-          html += `<section class="card"><div class="row" style="margin-bottom:6px"><div class="title">STEP ${stepNow} LOSS-RECOVERY PLAN</div><span class="pill ok">NEXT: ₹${plan[stepNow-1]?.stake||0}/pick</span></div><div class="tbl-wrap"><table><thead><tr><th>STEP</th><th>STAKE</th><th>TOTAL</th><th>CUM LOSS</th><th>NET PROFIT</th><th>OK</th></tr></thead><tbody>${plan.map(s => `<tr style="${s.s===stepNow?'background:#eef2ff;font-weight:900':''}"><td>#${s.s}</td><td class="mono">₹${s.stake}</td><td class="mono">₹${s.total}</td><td class="mono">₹${s.cum}</td><td class="mono" style="color:var(--green)">+₹${s.net}</td><td>${s.ok?'OK':'OVER'}</td></tr>`).join('')}</tbody></table></div></section>`;
+          html += `<section class="card"><div class="row" style="margin-bottom:6px"><div class="title">STEP ${stepNow} LOSS-RECOVERY PLAN</div><span class="pill ok">NEXT: ₹${plan[stepNow-1]?.stake||0}/pick</span></div><div class="tbl-wrap"><table><thead><tr><th>STEP</th><th>STAKE</th><th>TOTAL</th><th>CUM LOSS</th><th>NET PROFIT</th><th>OK</th></tr></thead><tbody>${plan.map(s=>`<tr style="${s.s===stepNow?'background:#eef2ff;font-weight:900':''}"><td>#${s.s}</td><td class="mono">₹${s.stake}</td><td class="mono">₹${s.total}</td><td class="mono">₹${s.cum}</td><td class="mono" style="color:var(--green)">+₹${s.net}</td><td>${s.ok?'OK':'OVER'}</td></tr>`).join('')}</tbody></table></div></section>`;
         }
         const outEl = document.getElementById('playOutput');
         outEl.innerHTML = html;
