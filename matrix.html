@@ -120,32 +120,6 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
   let view = 'OTC';
   const selectedGroupByKey = {};
 
-  // Proper Group Reset / Delay & Max Delay:
-  // A group's current delay is 0 if the latest draw hit ANY digit in that group;
-  // otherwise it counts draws elapsed since the last hit of that group.
-  // Group maxDelay tracks the longest consecutive non-hit streak across the series.
-  function calcGroupStats(values, memberKeys){
-    const n = values.length;
-    const set = new Set(memberKeys.map(String));
-    let curRun = 0;
-    let maxGap = 0;
-    let lastHitIdx = -1;
-
-    for (let i = 0; i < n; i++){
-      if (set.has(String(values[i]))) {
-        if (curRun > maxGap) maxGap = curRun;
-        curRun = 0;
-        lastHitIdx = i;
-      } else {
-        curRun++;
-      }
-    }
-    if (curRun > maxGap) maxGap = curRun;
-
-    const delay = n === 0 ? 0 : (lastHitIdx === n - 1 ? 0 : (lastHitIdx === -1 ? n : (n - 1 - lastHitIdx)));
-    return { delay, maxDelay: maxGap, reset: lastHitIdx === n - 1 };
-  }
-
   function calcDigitMaxDelay(values, key){
     const n = values.length;
     let maxGap = 0, run = 0;
@@ -183,6 +157,47 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     return { items, tierMap, top3: items.slice(0, 3), mid4: items.slice(3, 7), bot3: items.slice(7, 10) };
   }
 
+  // Point-in-time group delay & max delay:
+  // At every draw i, classify values[i] by its tier BEFORE draw i (T / M / R).
+  // When values[n-1] came from tier T (or M or R), that tier's delay resets to 0!
+  function calcTierHistoryStats(values){
+    const n = values.length;
+    const stats = {
+      T: { delay: 0, maxDelay: 0, reset: false, lastHitDraw: -1 },
+      M: { delay: 0, maxDelay: 0, reset: false, lastHitDraw: -1 },
+      R: { delay: 0, maxDelay: 0, reset: false, lastHitDraw: -1 }
+    };
+    if (!n) return stats;
+
+    const runs = { T: 0, M: 0, R: 0 };
+    const hitTiers = [];
+
+    for (let i = 0; i < n; i++){
+      const hist = values.slice(0, i);
+      const rAt = rankDigitsAt(hist);
+      const hitTier = rAt.tierMap.get(String(values[i])) || 'M';
+      hitTiers.push(hitTier);
+
+      ['T', 'M', 'R'].forEach(t => {
+        if (t === hitTier) {
+          if (runs[t] > stats[t].maxDelay) stats[t].maxDelay = runs[t];
+          runs[t] = 0;
+          stats[t].lastHitDraw = i;
+        } else {
+          runs[t]++;
+        }
+      });
+    }
+
+    ['T', 'M', 'R'].forEach(t => {
+      if (runs[t] > stats[t].maxDelay) stats[t].maxDelay = runs[t];
+      stats[t].delay = runs[t];
+      stats[t].reset = (hitTiers[n - 1] === t);
+    });
+
+    return { stats, hitTiers };
+  }
+
   function arrowOnPrev(prevTier, curTier, posTier){
     const rank = { T: 0, M: 1, R: 2 };
     if (!prevTier || prevTier !== posTier || rank[curTier] === rank[prevTier]) return '';
@@ -196,6 +211,7 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     const cur = rankDigitsAt(values);
     const prev = n > 1 ? rankDigitsAt(values.slice(0, -1)) : { tierMap: new Map() };
     const latestVal = n ? String(values[n - 1]) : '--';
+    const { stats: tierStats, hitTiers } = calcTierHistoryStats(values);
 
     const outFromTier = { T: [], M: [], R: [] };
     cur.items.forEach(x => {
@@ -218,14 +234,10 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     const mid4 = cur.mid4.map(x => ({ ...x, tier: 'M', prevTier: prev.tierMap.get(x.key) || 'M', arrow: arrowOnPrev(prev.tierMap.get(x.key) || 'M', 'M', 'M') }));
     const bot3 = cur.bot3.map(x => ({ ...x, tier: 'R', prevTier: prev.tierMap.get(x.key) || 'R', arrow: arrowOnPrev(prev.tierMap.get(x.key) || 'R', 'R', 'R') }));
 
-    const topStats = calcGroupStats(values, top3.map(x=>x.key));
-    const midStats = calcGroupStats(values, mid4.map(x=>x.key));
-    const botStats = calcGroupStats(values, bot3.map(x=>x.key));
-
     const groups = [
-      { id: 'TOP', code: 'T', label: 'TOP', cls: 'top', items: top3, ...topStats, outList: outFromTier.T },
-      { id: 'MID', code: 'M', label: 'MID', cls: 'mid', items: mid4, ...midStats, outList: outFromTier.M },
-      { id: 'RECENT', code: 'R', label: 'RECENT', cls: 'bot', items: bot3, ...botStats, outList: outFromTier.R }
+      { id: 'TOP', code: 'T', label: 'TOP', cls: 'top', items: top3, ...tierStats.T, outList: outFromTier.T },
+      { id: 'MID', code: 'M', label: 'MID', cls: 'mid', items: mid4, ...tierStats.M, outList: outFromTier.M },
+      { id: 'RECENT', code: 'R', label: 'RECENT', cls: 'bot', items: bot3, ...tierStats.R, outList: outFromTier.R }
     ];
 
     groups.forEach(g => {
@@ -236,13 +248,11 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     });
 
     const last10Slice = values.slice(-10);
-    const startIdx = Math.max(0, n - last10Slice.length);
-    const tmr10 = last10Slice.map((val, i) => {
-      const hist = values.slice(0, startIdx + i);
-      const rAt = rankDigitsAt(hist);
-      const code = rAt.tierMap.get(String(val)) || 'M';
-      return { dig: String(val), code };
-    });
+    const last10Codes = hitTiers.slice(-10);
+    const tmr10 = last10Slice.map((val, i) => ({
+      dig: String(val),
+      code: last10Codes[i] || 'M'
+    }));
 
     if (!selectedGroupByKey[streamKey]) selectedGroupByKey[streamKey] = 'ALL';
 
