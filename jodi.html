@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<title>FAMILY JODI (5-5-5) — Top / Mid / Recent</title>
+<title>JODI &amp; FAMILY — Matrix Style</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--primary:#4338ca;--primary-soft:#eef2ff;--green:#059669;--green-soft:#ecfdf5;--red:#dc2626;--red-soft:#fef2f2;--warn:#d97706;--warn-soft:#fffbeb}
 *{box-sizing:border-box}
@@ -18,7 +18,6 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 .sub{font-size:11px;color:var(--muted)}
 .pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
 .pill.ok{background:var(--green-soft);color:var(--green)}
-.pill.warn{background:var(--warn-soft);color:var(--warn)}
 .pill.red{background:var(--red-soft);color:var(--red)}
 .select{border:1px solid #cbd5e1;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;background:#fff;color:var(--text)}
 .toggles{display:flex;gap:6px;flex-wrap:wrap}
@@ -26,37 +25,37 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 .tgl.active{background:var(--primary);color:#fff;border-color:var(--primary)}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 
-/* Horizontal 5-5-5 Family Group Strip */
-.fam-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-@media(max-width:640px){.fam-strip{grid-template-columns:1fr}}
-.f-pill{border:1.5px solid var(--border);border-radius:12px;padding:10px;background:#f8fafc;cursor:pointer;text-align:left}
-.f-pill.top{border-color:#059669;background:#ecfdf5}
-.f-pill.mid{border-color:#d97706;background:#fffbeb}
-.f-pill.recent{border-color:#64748b;background:#f1f5f9}
-.f-pill.active{outline:2.5px solid var(--primary);border-color:var(--primary)}
-.f-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;font-weight:950}
-.f-keys{font-size:14px;font-weight:950;margin-top:5px;color:#0f172a;letter-spacing:.8px}
-.f-meta{display:flex;justify-content:space-between;font-size:9.5px;font-weight:800;color:#475569;margin-top:4px}
+/* Matrix-style Top / Mid / Recent horizontal strip */
+.group-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(max-width:600px){.group-strip{gap:6px}}
+.grp-pill{border:1.5px solid var(--border);border-radius:12px;padding:9px 8px;background:#f8fafc;cursor:pointer;text-align:left}
+.grp-pill.active{outline:2.5px solid var(--primary);border-color:var(--primary);background:#eef2ff}
+.grp-pill.top{border-color:#059669;background:#ecfdf5}
+.grp-pill.mid{border-color:#d97706;background:#fffbeb}
+.grp-pill.bot{border-color:#64748b;background:#f1f5f9}
+.grp-top-row{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10px;font-weight:950}
+.grp-digits{font-size:13px;font-weight:950;letter-spacing:.8px;margin-top:4px;color:#0f172a}
+.grp-meta{font-size:9px;font-weight:800;color:#334155;margin-top:4px;display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
 
-/* Family cards grid */
-.fam-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-top:10px}
-.fam-card{border:1.5px solid var(--border);border-radius:12px;padding:10px;background:#fff}
-.fam-card.top{border-color:#059669;background:#ecfdf5}
-.fam-card.mid{border-color:#f59e0b;background:#fffbeb}
-.fam-card.recent{border-color:#94a3b8;background:#f8fafc}
-.fam-card.dimmed{opacity:.25;filter:grayscale(.55)}
-.fam-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.fam-top b{font-size:14px;font-weight:950}
-.fam-stats{font-size:9.5px;font-weight:800;color:#334155;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
-.fam-members{font-size:10.5px;font-weight:800;color:#0f172a;margin-top:6px;line-height:1.45}
+/* Family Jodi 3 rows */
+.fam-rows{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.fam-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+@media(max-width:640px){.fam-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fam-btn{border:1.5px solid var(--border);border-radius:10px;padding:8px 6px;background:#fff;cursor:pointer;text-align:center}
+.fam-btn.top{border-color:#059669;background:#ecfdf5}
+.fam-btn.mid{border-color:#f59e0b;background:#fffbeb}
+.fam-btn.recent{border-color:#94a3b8;background:#f8fafc}
+.fam-btn.active{outline:2.5px solid var(--primary);border-color:var(--primary)}
+.fam-btn b{display:block;font-size:13px;font-weight:950}
+.fam-btn span{display:block;font-size:9px;font-weight:800;color:#475569;margin-top:2px}
 
-/* 00-99 compact grid */
-.grid10{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+/* Selected Family Jodis only (others hidden) */
+.picked-jodi-box{border:1.5px solid #c7d2fe;background:#f8fafc;border-radius:12px;padding:10px 12px;margin-top:10px}
+.grid10{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
 @media(min-width:680px){.grid10{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .j-cell{border:1.5px solid var(--border);border-radius:10px;padding:7px 4px;text-align:center;background:#fff}
 .j-cell.red{border-color:#fca5a5;background:#fef2f2}
-.j-cell.fresh{opacity:.55;background:#f8fafc}
-.j-cell.hi{outline:2px solid var(--primary)}
+.j-cell.fresh{opacity:.65;background:#f8fafc}
 .j-cell b{display:block;font-size:15px;font-weight:950;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .j-cell span{display:block;font-size:8.5px;font-weight:800;color:#475569;margin-top:1px}
 </style>
@@ -66,8 +65,8 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
   <div class="brand">
     <div class="logo">J</div>
     <div>
-      <div style="font-size:14px;font-weight:900">JODI &amp; FAMILY (5-5-5)</div>
-      <div class="sub">15 Families → TOP 5 / MID 5 / RECENT 5 + 00–99</div>
+      <div style="font-size:14px;font-weight:900">JODI &amp; FAMILY</div>
+      <div class="sub">Top / Mid / Recent • 3-Row Family Jodi</div>
     </div>
   </div>
   <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -83,28 +82,24 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 <div class="wrap">
   <section class="card">
     <div class="row">
-      <div class="title">FAMILY JODI 5-5-5 GROUPS</div>
+      <div class="title">TOP / MID / RECENT (MATRIX STYLE)</div>
       <div style="display:flex;gap:6px;align-items:center">
         <span class="pill" id="jodiBadge">JODIS: 0</span>
-        <button class="tgl active" data-g="ALL" type="button">ALL 15</button>
+        <button class="tgl" id="btnClearFam" type="button">SHOW ALL 100</button>
       </div>
     </div>
 
-    <div class="fam-strip" id="famStrip"></div>
-    <div class="fam-grid" id="famCards"></div>
-  </section>
+    <div class="group-strip" id="groupStrip"></div>
 
-  <section class="card">
-    <div class="row">
-      <div class="toggles">
-        <button class="tgl active" data-f="ALL" type="button">ALL (100)</button>
-        <button class="tgl" data-f="RED" type="button">RED JODI (20)</button>
-        <button class="tgl" data-f="CUT" type="button">CUT-5 (10)</button>
-        <button class="tgl" data-f="DOUBLE" type="button">DOUBLE (10)</button>
+    <div class="fam-rows" id="famRows"></div>
+
+    <div class="picked-jodi-box" id="pickedBox">
+      <div class="row">
+        <span class="title" id="pickedTitle">ALL JODIS (00–99)</span>
+        <span class="pill ok" id="pickedMeta">100 JODIS</span>
       </div>
-      <span class="pill" id="grpFilterPill">SHOWING: ALL 15 FAMILIES</span>
+      <div class="grid10" id="jodiGrid"></div>
     </div>
-    <div class="grid10" id="jodiGrid"></div>
   </section>
 </div>
 
@@ -112,11 +107,11 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 <script src="nav.js"></script>
 <script>
 (function(){
-  const grid = document.getElementById('jodiGrid');
-  const famStrip = document.getElementById('famStrip');
-  const famCards = document.getElementById('famCards');
+  const stripEl = document.getElementById('groupStrip');
+  const famRowsEl = document.getElementById('famRows');
+  const gridEl = document.getElementById('jodiGrid');
   if (!window.MatkaStore) {
-    grid.innerHTML = '<div class="sub">storage.js not loaded.</div>';
+    gridEl.innerHTML = '<div class="sub">storage.js not loaded.</div>';
     return;
   }
 
@@ -126,11 +121,9 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
   mSel.innerHTML = '<option value="ALL_MERGED">ALL MERGED (ACTIVE)</option>' +
     sortedMarkets(false).map(m => `<option value="${m.name}">${m.openTime} • ${m.name}</option>`).join('');
 
-  let filter = 'ALL';
-  let activeGroup = 'ALL'; // ALL | TOP | MID | RECENT
+  let selectedFam = null;     // null = show all 100, string = only that family's jodis
+  let selectedGroup = null;   // null | TOP | MID | RECENT
 
-  const cutSet = new Set(RED_JODIS);
-  const dblSet = new Set(DOUBLE_JODIS);
   const red20Set = new Set([...RED_JODIS, ...DOUBLE_JODIS]);
   const ALL_100 = Array.from({length:100}, (_, i) => String(i).padStart(2, '0'));
   const FAM_KEYS = Object.keys(JODI_GROUPS).sort((a,b) => Number(a) - Number(b));
@@ -141,11 +134,7 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     const maxGap = new Map();
     const run = new Map();
 
-    ALL_100.forEach(k => {
-      lastIdx.set(k, -1);
-      maxGap.set(k, 0);
-      run.set(k, 0);
-    });
+    ALL_100.forEach(k => { lastIdx.set(k, -1); maxGap.set(k, 0); run.set(k, 0); });
 
     for (let i = 0; i < n; i++){
       const hit = jodiSeq[i];
@@ -171,12 +160,10 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     });
   }
 
-  function calcFamilies555(jodiSeq){
+  function calcFamilies(jodiSeq){
     const n = jodiSeq.length;
     const memberToFam = new Map();
-    FAM_KEYS.forEach(fk => {
-      (JODI_GROUPS[fk] || []).forEach(j => memberToFam.set(j, fk));
-    });
+    FAM_KEYS.forEach(fk => (JODI_GROUPS[fk] || []).forEach(j => memberToFam.set(j, fk)));
 
     const lastIdx = new Map();
     const maxGap = new Map();
@@ -202,31 +189,28 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       const maxDelay = Math.max(maxGap.get(fk), r);
       const li = lastIdx.get(fk);
       const delay = n === 0 ? 0 : (li === -1 ? n : (n - 1 - li));
-      const members = JODI_GROUPS[fk] || [];
-      return { key: fk, delay, maxDelay, reset: n > 0 && li === n - 1, members };
+      return { key: fk, delay, maxDelay, reset: n > 0 && li === n - 1, members: JODI_GROUPS[fk] || [] };
     }).sort((a,b) => (b.delay - a.delay) || (b.maxDelay - a.maxDelay) || (Number(a.key) - Number(b.key)));
 
     const top5 = ranked.slice(0, 5).map(x => ({ ...x, tier: 'TOP' }));
     const mid5 = ranked.slice(5, 10).map(x => ({ ...x, tier: 'MID' }));
     const recent5 = ranked.slice(10, 15).map(x => ({ ...x, tier: 'RECENT' }));
 
-    const tierMap = new Map();
-    [...top5, ...mid5, ...recent5].forEach(x => tierMap.set(x.key, x));
-
-    const summaryStats = (id, label, cls, arr) => {
-      const minD = arr.length ? Math.min(...arr.map(x=>x.delay)) : 0;
-      const maxD = arr.length ? Math.max(...arr.map(x=>x.maxDelay)) : 0;
-      const anyReset = arr.some(x => x.reset);
-      return { id, label, cls, arr, minD, maxD, anyReset };
-    };
+    const makeGroup = (id, label, cls, arr) => ({
+      id, label, cls, arr,
+      delay: arr.length ? Math.min(...arr.map(x=>x.delay)) : 0,
+      maxDelay: arr.length ? Math.max(...arr.map(x=>x.maxDelay)) : 0,
+      reset: arr.some(x => x.reset)
+    });
 
     const groups = [
-      summaryStats('TOP', 'TOP 5', 'top', top5),
-      summaryStats('MID', 'MID 5', 'mid', mid5),
-      summaryStats('RECENT', 'RECENT 5', 'recent', recent5)
+      makeGroup('TOP', 'TOP', 'top', top5),
+      makeGroup('MID', 'MID', 'mid', mid5),
+      makeGroup('RECENT', 'RECENT', 'bot', recent5)
     ];
 
-    return { groups, tierMap, allRanked: [...top5, ...mid5, ...recent5] };
+    const byKey = new Map([...top5, ...mid5, ...recent5].map(x => [x.key, x]));
+    return { groups, top5, mid5, recent5, byKey };
   }
 
   function render(){
@@ -237,93 +221,92 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 
     document.getElementById('jodiBadge').textContent = `${mkt} • ${jSeq.length} JODIS`;
 
-    const famData = calcFamilies555(jSeq);
-    const activeObj = famData.groups.find(g => g.id === activeGroup) || null;
-    const allowedFams = activeObj ? new Set(activeObj.arr.map(x => x.key)) : null;
+    const famData = calcFamilies(jSeq);
 
-    // Update ALL 15 toggle button state
-    document.querySelectorAll('.tgl[data-g]').forEach(b => b.classList.toggle('active', activeGroup === 'ALL'));
-
-    // Horizontal 5-5-5 strip
-    famStrip.innerHTML = famData.groups.map(g => `
-      <div class="f-pill ${g.cls} ${activeGroup === g.id ? 'active' : ''}" data-pick-g="${g.id}">
-        <div class="f-head">
+    // 1. Matrix-style Top / Mid / Recent horizontal strip
+    stripEl.innerHTML = famData.groups.map(g => `
+      <div class="grp-pill ${g.cls} ${selectedGroup === g.id ? 'active' : ''}" data-grp="${g.id}">
+        <div class="grp-top-row">
           <span>${g.label}</span>
-          <span class="pill ${g.anyReset ? 'red' : 'ok'}">${g.anyReset ? 'RESET 0' : 'MIN D:' + g.minD}</span>
+          <span class="pill">${g.reset ? 'RESET 0' : 'D:' + g.delay}</span>
         </div>
-        <div class="f-keys mono">${g.arr.map(x => '#' + x.key).join(' ')}</div>
-        <div class="f-meta">
-          <span>MAX GAP: <b>${g.maxD}</b></span>
-          <span>5 FAMILIES</span>
-        </div>
+        <div class="grp-digits mono">${g.arr.map(x => '#' + x.key).join(' ')}</div>
+        <div class="grp-meta"><span>D:<b>${g.delay}</b></span><span>MAX:<b>${g.maxDelay}</b></span></div>
       </div>
     `).join('');
 
-    // Family cards (filtered/highlighted by selected group)
-    famCards.innerHTML = famData.allRanked.map(f => {
-      const show = !allowedFams || allowedFams.has(f.key);
-      const cls = f.tier === 'TOP' ? 'top' : (f.tier === 'MID' ? 'mid' : 'recent');
-      return `
-        <div class="fam-card ${cls} ${!show ? 'dimmed' : ''}">
-          <div class="fam-top">
+    // 2. Family Jodi aligned in 3 rows (5 + 5 + 5)
+    const rowDefs = [
+      { cls: 'top', arr: famData.top5 },
+      { cls: 'mid', arr: famData.mid5 },
+      { cls: 'recent', arr: famData.recent5 }
+    ];
+    famRowsEl.innerHTML = rowDefs.map(rd => `
+      <div class="fam-row">
+        ${rd.arr.map(f => `
+          <button class="fam-btn ${rd.cls} ${selectedFam === f.key ? 'active' : ''}" data-fam="${f.key}" type="button">
             <b>FAM #${f.key}</b>
-            <span class="pill ${f.reset ? 'red' : ''}">${f.reset ? 'RESET 0' : f.tier}</span>
-          </div>
-          <div class="fam-stats">
-            <span>D:<b>${f.delay}</b></span>
-            <span>MAX:<b>${f.maxDelay}</b></span>
-          </div>
-          <div class="fam-members mono">${f.members.join(' · ')}</div>
-        </div>
-      `;
-    }).join('');
+            <span>${f.reset ? 'RESET 0' : 'D:' + f.delay} • MAX:${f.maxDelay}</span>
+          </button>
+        `).join('')}
+      </div>
+    `).join('');
 
-    // Allowed 00-99 jodis for selected family group
-    const allowedJodis = new Set();
-    if (allowedFams) {
-      allowedFams.forEach(fk => (JODI_GROUPS[fk] || []).forEach(j => allowedJodis.add(j)));
+    // 3. Show ONLY clicked family's jodis (hide others)
+    let list = calcAll100(jSeq);
+    if (selectedFam) {
+      const members = new Set(JODI_GROUPS[selectedFam] || []);
+      list = list.filter(x => members.has(x.key));
+      document.getElementById('pickedTitle').textContent = `FAMILY #${selectedFam} JODIS`;
+      document.getElementById('pickedMeta').textContent = `${list.length} JODIS`;
+    } else if (selectedGroup) {
+      const grp = famData.groups.find(g => g.id === selectedGroup);
+      const allowed = new Set();
+      (grp ? grp.arr : []).forEach(f => (JODI_GROUPS[f.key] || []).forEach(j => allowed.add(j)));
+      list = list.filter(x => allowed.has(x.key));
+      document.getElementById('pickedTitle').textContent = `${selectedGroup} GROUP JODIS`;
+      document.getElementById('pickedMeta').textContent = `${list.length} JODIS`;
+    } else {
+      document.getElementById('pickedTitle').textContent = 'ALL JODIS (00–99)';
+      document.getElementById('pickedMeta').textContent = `${list.length} JODIS`;
     }
 
-    document.getElementById('grpFilterPill').textContent = activeObj
-      ? `SHOWING: ${activeObj.label} (${allowedJodis.size} JODIS)`
-      : 'SHOWING: ALL 15 FAMILIES';
-
-    let list = calcAll100(jSeq);
-    if (filter === 'RED') list = list.filter(x => red20Set.has(x.key));
-    else if (filter === 'CUT') list = list.filter(x => cutSet.has(x.key));
-    else if (filter === 'DOUBLE') list = list.filter(x => dblSet.has(x.key));
-
     const sortBy = sSel.value;
-    if (sortBy === 'DELAY_DESC') list.sort((a, b) => (b.delay - a.delay) || a.key.localeCompare(b.key));
-    else if (sortBy === 'MAX_DESC') list.sort((a, b) => (b.maxDelay - a.maxDelay) || (b.delay - a.delay) || a.key.localeCompare(b.key));
+    if (sortBy === 'DELAY_DESC') list.sort((a,b) => (b.delay - a.delay) || a.key.localeCompare(b.key));
+    else if (sortBy === 'MAX_DESC') list.sort((a,b) => (b.maxDelay - a.maxDelay) || (b.delay - a.delay) || a.key.localeCompare(b.key));
 
-    grid.innerHTML = list.map(x => {
-      const inGrp = !allowedFams || allowedJodis.has(x.key);
-      const cls = x.delay === 0 ? 'fresh' : (x.isRed ? 'red' : '');
-      return `
-        <div class="j-cell ${cls} ${allowedFams && inGrp ? 'hi' : ''} ${!inGrp ? 'dimmed' : ''}" style="${!inGrp?'opacity:.22':''}">
-          <b>${x.key}</b>
-          <span>D:${x.delay}</span>
-          <span>MAX:${x.maxDelay}</span>
-        </div>
-      `;
-    }).join('');
+    gridEl.innerHTML = list.map(x => `
+      <div class="j-cell ${x.delay === 0 ? 'fresh' : (x.isRed ? 'red' : '')}">
+        <b>${x.key}</b>
+        <span>D:${x.delay}</span>
+        <span>MAX:${x.maxDelay}</span>
+      </div>
+    `).join('');
 
-    famStrip.querySelectorAll('[data-pick-g]').forEach(el => {
+    stripEl.querySelectorAll('[data-grp]').forEach(el => {
       el.onclick = () => {
-        const picked = el.dataset.pickG;
-        activeGroup = activeGroup === picked ? 'ALL' : picked;
+        const g = el.dataset.grp;
+        selectedFam = null;
+        selectedGroup = selectedGroup === g ? null : g;
+        render();
+      };
+    });
+
+    famRowsEl.querySelectorAll('[data-fam]').forEach(btn => {
+      btn.onclick = () => {
+        const fk = btn.dataset.fam;
+        selectedGroup = null;
+        selectedFam = selectedFam === fk ? null : fk;
         render();
       };
     });
   }
 
-  document.querySelectorAll('.tgl[data-g]').forEach(b => b.onclick = () => { activeGroup = 'ALL'; render(); });
-  document.querySelectorAll('.tgl[data-f]').forEach(b => b.onclick = () => {
-    filter = b.dataset.f;
-    document.querySelectorAll('.tgl[data-f]').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('btnClearFam').onclick = () => {
+    selectedFam = null;
+    selectedGroup = null;
     render();
-  });
+  };
   mSel.onchange = render;
   sSel.onchange = render;
   render();
