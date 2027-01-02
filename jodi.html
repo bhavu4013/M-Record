@@ -53,7 +53,7 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 .fam-btn b{display:block;font-size:13px;font-weight:950}
 .fam-btn span{display:block;font-size:9px;font-weight:800;color:#475569;margin-top:2px}
 
-/* Selected Family Jodis: 3-2-3 Top / Mid / Recent with Group Delay */
+/* Selected Family Jodis: 3-2-3 Top / Mid / Recent with Exact Group Delay */
 .picked-jodi-box{border:1.5px solid #c7d2fe;background:#f8fafc;border-radius:12px;padding:12px;margin-top:10px}
 .sub-323{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 @media(max-width:640px){.sub-323{grid-template-columns:1fr}}
@@ -206,11 +206,16 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     });
   }
 
-  // Group-level delay & maxDelay for a set of member jodis across jodiSeq
-  function calcGroupJodiDelay(jodiSeq, memberKeys){
+  // Exact delay & maxDelay strictly for the given group's member jodis
+  function calcExactGroupDelay(jodiSeq, groupKeys){
     const n = jodiSeq.length;
-    const set = new Set(memberKeys);
-    let run = 0, maxGap = 0, lastHit = -1;
+    const set = new Set((groupKeys || []).map(String));
+    if (!n || !set.size) return { delay: 0, maxDelay: 0, reset: false };
+
+    let run = 0;
+    let maxGap = 0;
+    let lastHit = -1;
+
     for (let i = 0; i < n; i++){
       if (set.has(jodiSeq[i])){
         if (run > maxGap) maxGap = run;
@@ -221,8 +226,10 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       }
     }
     if (run > maxGap) maxGap = run;
-    const delay = n === 0 ? 0 : (lastHit === n - 1 ? 0 : (lastHit === -1 ? n : (n - 1 - lastHit)));
-    return { delay, maxDelay: maxGap, reset: n > 0 && lastHit === n - 1 };
+
+    const reset = lastHit === n - 1;
+    const delay = reset ? 0 : (lastHit === -1 ? n : (n - 1 - lastHit));
+    return { delay, maxDelay: maxGap, reset };
   }
 
   function calcFamilyStats(keys, jodiSeq){
@@ -258,7 +265,6 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     }).sort((a,b) => (b.delay - a.delay) || (b.maxDelay - a.maxDelay) || (Number(a.key) - Number(b.key)));
   }
 
-  // Last 20 games: which 3-4-3 family group passed at each game (T / M / R, or X if Red Family)
   function calcLast20FamilyPass(jodiSeq){
     const n = jodiSeq.length;
     if (!n) return [];
@@ -329,12 +335,11 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     const mid4 = otherStats.slice(3, 7).map(x => ({ ...x, tier: 'MID' }));
     const rec3 = otherStats.slice(7, 10).map(x => ({ ...x, tier: 'RECENT' }));
 
-    const makeGrp = (id, label, cls, arr) => ({
-      id, label, cls, arr,
-      delay: arr.length ? Math.min(...arr.map(x=>x.delay)) : 0,
-      maxDelay: arr.length ? Math.max(...arr.map(x=>x.maxDelay)) : 0,
-      reset: arr.some(x => x.reset)
-    });
+    const makeGrp = (id, label, cls, arr) => {
+      const members = arr.flatMap(f => JODI_GROUPS[f.key] || []);
+      const st = calcExactGroupDelay(jSeq, members);
+      return { id, label, cls, arr, ...st };
+    };
 
     const groups = [
       makeGrp('TOP', 'TOP', 'top', top3),
@@ -372,7 +377,7 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       `;
     }).join('');
 
-    // 3. Selected Family Jodis divided 3-2-3 with GROUP DELAY & MAX DELAY
+    // 3. Selected Family Jodis divided 3-2-3 with exact group delay per group
     const activeFamKey = selectedFam || otherStats[0]?.key || '12';
     const activeMembers = (JODI_GROUPS[activeFamKey] || []).map(k => jMap.get(k) || { key: k, delay: 0, maxDelay: 0, isRed: red20Set.has(k) });
     const rankedMembers = activeMembers.slice().sort((a,b) => (b.delay - a.delay) || (b.maxDelay - a.maxDelay) || a.key.localeCompare(b.key));
@@ -381,9 +386,9 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     const rawMid = rankedMembers.slice(3, 5);
     const rawRec = rankedMembers.slice(5, 8);
 
-    const stTop = calcGroupJodiDelay(jSeq, rawTop.map(x=>x.key));
-    const stMid = calcGroupJodiDelay(jSeq, rawMid.map(x=>x.key));
-    const stRec = calcGroupJodiDelay(jSeq, rawRec.map(x=>x.key));
+    const stTop = calcExactGroupDelay(jSeq, rawTop.map(x => x.key));
+    const stMid = calcExactGroupDelay(jSeq, rawMid.map(x => x.key));
+    const stRec = calcExactGroupDelay(jSeq, rawRec.map(x => x.key));
 
     document.getElementById('pickedTitle').textContent = `FAMILY #${activeFamKey} JODIS (3-2-3)`;
     document.getElementById('pickedMeta').textContent = `${activeMembers.length} JODIS`;
