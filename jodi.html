@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<title>JODI &amp; FAMILY — Red Separate &amp; 3-4-3 / 3-2-3</title>
+<title>JODI &amp; FAMILY — 3-4-3 &amp; 3-2-3 + Last 20 T/M/R</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--primary:#4338ca;--primary-soft:#eef2ff;--green:#059669;--green-soft:#ecfdf5;--red:#dc2626;--red-soft:#fef2f2;--warn:#d97706;--warn-soft:#fffbeb}
 *{box-sizing:border-box}
@@ -50,11 +50,10 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 .fam-btn.recent{border-color:#94a3b8;background:#f8fafc}
 .fam-btn.red{border-color:#f87171;background:#fef2f2}
 .fam-btn.active{outline:2.5px solid var(--primary);border-color:var(--primary)}
-.fam-btn.hidden-fam{display:none}
 .fam-btn b{display:block;font-size:13px;font-weight:950}
 .fam-btn span{display:block;font-size:9px;font-weight:800;color:#475569;margin-top:2px}
 
-/* Selected Family Jodis: 3-2-3 Top / Mid / Recent */
+/* Selected Family Jodis: 3-2-3 Top / Mid / Recent with Group Delay */
 .picked-jodi-box{border:1.5px solid #c7d2fe;background:#f8fafc;border-radius:12px;padding:12px;margin-top:10px}
 .sub-323{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 @media(max-width:640px){.sub-323{grid-template-columns:1fr}}
@@ -62,13 +61,26 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
 .tier-col.top{border-color:#059669;background:#ecfdf5}
 .tier-col.mid{border-color:#d97706;background:#fffbeb}
 .tier-col.bot{border-color:#64748b;background:#f1f5f9}
-.tier-col-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:950;margin-bottom:6px}
+.tier-col-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:950;margin-bottom:4px}
+.tier-col-sub{display:flex;justify-content:space-between;font-size:9px;font-weight:800;color:#334155;margin-bottom:6px}
 .j-row{display:flex;flex-wrap:wrap;gap:6px}
-.j-cell{border:1.5px solid var(--border);border-radius:9px;padding:7px 8px;text-align:center;background:#fff;min-width:64px;flex:1}
+.j-cell{border:1.5px solid var(--border);border-radius:9px;padding:7px 6px;text-align:center;background:#fff;min-width:58px;flex:1}
 .j-cell.red{border-color:#fca5a5;background:#fef2f2}
 .j-cell.fresh{opacity:.7;background:#f8fafc}
 .j-cell b{display:block;font-size:15px;font-weight:950;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .j-cell span{display:block;font-size:8.5px;font-weight:800;color:#475569;margin-top:1px}
+
+/* Last 20 T/M/R Pass History */
+.tmr20-box{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:10px;background:#f8fafc}
+.tmr20-seq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:950;letter-spacing:2px;margin:6px 0 8px;color:#0f172a;word-break:break-all}
+.tmr20-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.tmr-cell{border-radius:7px;padding:5px 2px;text-align:center;font-weight:950;border:1px solid transparent}
+.tmr-cell.T{background:#dcfce7;color:#166534;border-color:#86efac}
+.tmr-cell.M{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.tmr-cell.R{background:#e2e8f0;color:#334155;border-color:#cbd5e1}
+.tmr-cell.X{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.tmr-cell .ltr{display:block;font-size:11px;line-height:1.1}
+.tmr-cell .dig{display:block;font-size:9px;opacity:.9;margin-top:1px}
 </style>
 </head>
 <body>
@@ -77,7 +89,7 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     <div class="logo">J</div>
     <div>
       <div style="font-size:14px;font-weight:900">JODI &amp; FAMILY</div>
-      <div class="sub">Red Family Separate • 10 Family (3-4-3) • Jodi (3-2-3)</div>
+      <div class="sub">Red Separate • 10 Family (3-4-3) • Jodi (3-2-3) • Last 20</div>
     </div>
   </div>
   <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -100,7 +112,6 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       </div>
     </div>
 
-    <!-- Separate Red Family Jodis (11, 22, 33, 44, 55) -->
     <div class="red-fam-box">
       <div class="row">
         <span class="title" style="color:var(--red)">RED FAMILY JODI (SEPARATE)</span>
@@ -109,19 +120,24 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       <div class="red-fam-grid" id="redFamGrid"></div>
     </div>
 
-    <!-- Remaining 10 Family Jodis in 3-4-3 (Top 3, Mid 4, Recent 3) -->
     <div class="group-strip" id="groupStrip"></div>
-
-    <!-- 3 rows for the 10 Family Jodis (Top 3 / Mid 4 / Recent 3) -->
     <div class="fam-rows" id="famRows"></div>
 
-    <!-- Selected Family's Jodis divided 3-2-3 into Top / Mid / Recent -->
     <div class="picked-jodi-box" id="pickedBox">
       <div class="row">
-        <span class="title" id="pickedTitle">TAP ANY FAMILY JODI ABOVE</span>
-        <span class="pill ok" id="pickedMeta">3-2-3 SPLIT</span>
+        <span class="title" id="pickedTitle">FAMILY JODIS (3-2-3)</span>
+        <span class="pill ok" id="pickedMeta">8 JODIS</span>
       </div>
       <div class="sub-323" id="jodi323Grid"></div>
+    </div>
+
+    <div class="tmr20-box">
+      <div class="row">
+        <span class="title" style="font-size:11px">LAST 20 FAMILY PASS HISTORY (T / M / R)</span>
+        <span class="sub">Old → New (X = Red Fam)</span>
+      </div>
+      <div class="tmr20-seq" id="tmr20Text">--</div>
+      <div class="tmr20-grid" id="tmr20Grid"></div>
     </div>
   </section>
 </div>
@@ -134,6 +150,9 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
   const stripEl = document.getElementById('groupStrip');
   const famRowsEl = document.getElementById('famRows');
   const jodi323El = document.getElementById('jodi323Grid');
+  const tmr20Text = document.getElementById('tmr20Text');
+  const tmr20Grid = document.getElementById('tmr20Grid');
+
   if (!window.MatkaStore) {
     jodi323El.innerHTML = '<div class="sub">storage.js not loaded.</div>';
     return;
@@ -153,8 +172,8 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
   const red20Set = new Set([...RED_JODIS, ...DOUBLE_JODIS]);
   const ALL_100 = Array.from({length:100}, (_, i) => String(i).padStart(2, '0'));
 
-  let selectedFam = null;     // null | family key (e.g. '12' or '11')
-  let selectedGroup = null;   // null | TOP | MID | RECENT
+  let selectedFam = null;
+  let selectedGroup = null;
 
   function calcAll100(jodiSeq){
     const n = jodiSeq.length;
@@ -185,6 +204,25 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       const delay = n === 0 ? 0 : (li === -1 ? n : (n - 1 - li));
       return { key: k, delay, maxDelay: m, isRed: red20Set.has(k) };
     });
+  }
+
+  // Group-level delay & maxDelay for a set of member jodis across jodiSeq
+  function calcGroupJodiDelay(jodiSeq, memberKeys){
+    const n = jodiSeq.length;
+    const set = new Set(memberKeys);
+    let run = 0, maxGap = 0, lastHit = -1;
+    for (let i = 0; i < n; i++){
+      if (set.has(jodiSeq[i])){
+        if (run > maxGap) maxGap = run;
+        run = 0;
+        lastHit = i;
+      } else {
+        run++;
+      }
+    }
+    if (run > maxGap) maxGap = run;
+    const delay = n === 0 ? 0 : (lastHit === n - 1 ? 0 : (lastHit === -1 ? n : (n - 1 - lastHit)));
+    return { delay, maxDelay: maxGap, reset: n > 0 && lastHit === n - 1 };
   }
 
   function calcFamilyStats(keys, jodiSeq){
@@ -220,6 +258,42 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
     }).sort((a,b) => (b.delay - a.delay) || (b.maxDelay - a.maxDelay) || (Number(a.key) - Number(b.key)));
   }
 
+  // Last 20 games: which 3-4-3 family group passed at each game (T / M / R, or X if Red Family)
+  function calcLast20FamilyPass(jodiSeq){
+    const n = jodiSeq.length;
+    if (!n) return [];
+    const memberToFam = new Map();
+    Object.keys(JODI_GROUPS).forEach(fk => (JODI_GROUPS[fk] || []).forEach(j => memberToFam.set(j, fk)));
+    const redSet = new Set(RED_FAM_KEYS);
+
+    const lastIdx = new Map();
+    OTHER_FAM_KEYS.forEach(fk => lastIdx.set(fk, -1));
+
+    const start = Math.max(0, n - 20);
+    const out = [];
+
+    for (let i = 0; i < n; i++){
+      const j = jodiSeq[i];
+      const fam = memberToFam.get(j) || '';
+      if (i >= start){
+        if (redSet.has(fam)){
+          out.push({ jodi: j, fam, code: 'X' });
+        } else {
+          const ranked = OTHER_FAM_KEYS.map(fk => {
+            const li = lastIdx.get(fk);
+            const d = li === -1 ? i : (i - 1 - li);
+            return { fk, d };
+          }).sort((a,b) => (b.d - a.d) || (Number(a.fk) - Number(b.fk)));
+          const idx = ranked.findIndex(x => x.fk === fam);
+          const code = idx >= 0 && idx < 3 ? 'T' : (idx >= 3 && idx < 7 ? 'M' : 'R');
+          out.push({ jodi: j, fam, code });
+        }
+      }
+      if (!redSet.has(fam) && lastIdx.has(fam)) lastIdx.set(fam, i);
+    }
+    return out;
+  }
+
   function sortJodis(arr){
     const mode = sSel.value;
     const copy = arr.slice();
@@ -249,7 +323,7 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       </button>
     `).join('');
 
-    // 2. Remaining 10 Families -> 3-4-3 (Top 3, Mid 4, Recent 3)
+    // 2. Remaining 10 Families -> 3-4-3
     const otherStats = calcFamilyStats(OTHER_FAM_KEYS, jSeq);
     const top3 = otherStats.slice(0, 3).map(x => ({ ...x, tier: 'TOP' }));
     const mid4 = otherStats.slice(3, 7).map(x => ({ ...x, tier: 'MID' }));
@@ -279,7 +353,6 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       </div>
     `).join('');
 
-    // 3 rows for the 10 Family Jodis
     const rowDefs = [
       { id: 'TOP', cls: 'top', arr: top3 },
       { id: 'MID', cls: 'mid', arr: mid4 },
@@ -299,23 +372,34 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       `;
     }).join('');
 
-    // 3. Selected Family Jodis divided 3-2-3 (Top 3 / Mid 2 / Recent 3)
+    // 3. Selected Family Jodis divided 3-2-3 with GROUP DELAY & MAX DELAY
     const activeFamKey = selectedFam || otherStats[0]?.key || '12';
     const activeMembers = (JODI_GROUPS[activeFamKey] || []).map(k => jMap.get(k) || { key: k, delay: 0, maxDelay: 0, isRed: red20Set.has(k) });
     const rankedMembers = activeMembers.slice().sort((a,b) => (b.delay - a.delay) || (b.maxDelay - a.maxDelay) || a.key.localeCompare(b.key));
 
-    const jTop3 = sortJodis(rankedMembers.slice(0, 3));
-    const jMid2 = sortJodis(rankedMembers.slice(3, 5));
-    const jRec3 = sortJodis(rankedMembers.slice(5, 8));
+    const rawTop = rankedMembers.slice(0, 3);
+    const rawMid = rankedMembers.slice(3, 5);
+    const rawRec = rankedMembers.slice(5, 8);
+
+    const stTop = calcGroupJodiDelay(jSeq, rawTop.map(x=>x.key));
+    const stMid = calcGroupJodiDelay(jSeq, rawMid.map(x=>x.key));
+    const stRec = calcGroupJodiDelay(jSeq, rawRec.map(x=>x.key));
 
     document.getElementById('pickedTitle').textContent = `FAMILY #${activeFamKey} JODIS (3-2-3)`;
     document.getElementById('pickedMeta').textContent = `${activeMembers.length} JODIS`;
 
-    const colHtml = (label, cls, arr) => `
+    const colHtml = (label, cls, arr, gSt) => `
       <div class="tier-col ${cls}">
-        <div class="tier-col-head"><span>${label}</span><span class="pill">${arr.length}</span></div>
+        <div class="tier-col-head">
+          <span>${label}</span>
+          <span class="pill ${gSt.reset ? 'red' : 'ok'}">${gSt.reset ? 'RESET 0' : 'D:' + gSt.delay}</span>
+        </div>
+        <div class="tier-col-sub">
+          <span>GRP D:<b>${gSt.delay}</b></span>
+          <span>MAX:<b>${gSt.maxDelay}</b></span>
+        </div>
         <div class="j-row">
-          ${arr.map(x => `
+          ${sortJodis(arr).map(x => `
             <div class="j-cell ${x.delay === 0 ? 'fresh' : (x.isRed ? 'red' : '')}">
               <b>${x.key}</b>
               <span>D:${x.delay}</span>
@@ -326,11 +410,20 @@ body{margin:0;padding:0 0 82px;background:var(--bg);color:var(--text);font-famil
       </div>`;
 
     jodi323El.innerHTML =
-      colHtml('TOP (3)', 'top', jTop3) +
-      colHtml('MID (2)', 'mid', jMid2) +
-      colHtml('RECENT (3)', 'bot', jRec3);
+      colHtml('TOP (3)', 'top', rawTop, stTop) +
+      colHtml('MID (2)', 'mid', rawMid, stMid) +
+      colHtml('RECENT (3)', 'bot', rawRec, stRec);
 
-    // Bind clicks
+    // 4. Last 20 games T / M / R pass sequence
+    const last20 = calcLast20FamilyPass(jSeq);
+    tmr20Text.textContent = last20.length ? last20.map(x => x.code).join('') : '--';
+    tmr20Grid.innerHTML = last20.length ? last20.map(x => `
+      <div class="tmr-cell ${x.code}" title="Jodi ${x.jodi} (#${x.fam})">
+        <span class="ltr">${x.code}</span>
+        <span class="dig mono">${x.jodi}</span>
+      </div>
+    `).join('') : '<div class="sub">No games yet</div>';
+
     document.querySelectorAll('[data-fam]').forEach(btn => {
       btn.onclick = () => {
         const fk = btn.dataset.fam;
